@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">dsh-market/</span><wbr><span class="name">dsh-market</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 43</b></span>
+        <span>Stars <b>★ 170</b></span>
         <span>Category <a href="/tools/">Tools & Capabilities</a></span>
         <span>Added <b>2026-08-14</b></span>
         <span>npm <a href="https://www.npmjs.com/package/dshmarket" rel="noopener" translate="no">dshmarket</a></span>
@@ -211,6 +211,7 @@ footer p+p{margin-top:.5rem}
 <li><strong>One-click install</strong> — confirm the source, watch live progress; most plugins go live after a page refresh, no restart</li>
 <li><strong>Updates</strong> — per-plugin update checks (npm version or pinned commit vs HEAD), one-click update, or update everything at once; the market updates itself the same way</li>
 <li><strong>Uninstall</strong> — two-step confirm; plugins installed this session are removed live</li>
+<li><strong>Restart when needed</strong> — changes that cannot hot-load show a one-click restart beside the pending-change banner; the action is restricted to same-origin loopback requests</li>
 <li><strong>Zero jargon</strong> — if a component is missing (pnpm), the market detects it and offers a one-click automatic setup</li>
 <li><strong>Log export</strong> — one click produces a sanitized plain-text log for bug reports (home paths and credential shapes are masked; nothing is ever sent anywhere)</li>
 </ul>
@@ -222,10 +223,19 @@ footer p+p{margin-top:.5rem}
 <li>Build scripts stay blocked by default (pnpm ≥10); allowing one is your explicit per-package choice</li>
 <li>Terminal/CLI-surface plugins are flagged before you install them into the web profile</li>
 <li>The install endpoint accepts same-origin POST only; the market never phones home</li>
+<li>The restart endpoint additionally requires a direct loopback client (forwarded requests are rejected) and relaunches the exact DSH entry, arguments, environment, and working directory</li>
+<li>One-click restart launches a detached replacement. If DSH is managed by systemd, launchd, pm2, or another supervisor, set the plugin option <code>allowRestart: false</code> and let the supervisor own restarts instead; the pending-change notice remains visible but the button is hidden</li>
+<li>For terminal-attached launches, the detached replacement keeps running after the original terminal closes</li>
 <li>Listing ≠ endorsement: plugins are third-party code, install sources you trust</li>
 </ul>
+<h3>Submit your plugin</h3>
+<p><strong>This repo is the market app, not the catalog.</strong> The plugin list comes from the curated <a href="https://github.com/awesome-dsh-plugin/awesome-dsh-plugin">awesome-dsh-plugin</a> registry — to get your plugin listed in the market, open a PR <strong>there</strong> (one entry in the list; the site and this market pick it up automatically, usually within a day). Please don&#39;t PR plugin entries against this repo.</p>
 <h3>Data source</h3>
 <p>Live from <a href="https://awesome-dsh-plugin.com/plugins.json">awesome-dsh-plugin.com/plugins.json</a> — curated entries, npm mapping, and star counts refreshed daily by CI — with a bundled snapshot as offline fallback.</p>
+<h3>Related projects</h3>
+<h4>DeepSeek Harness Desktop</h4>
+<p><a href="https://github.com/anywhere-labs/deepseek-harness-desktop">DeepSeek Harness Desktop</a> is a modern desktop client for the DeepSeek Harness ecosystem — start and manage a local Harness service without installing Node.js or touching the command line. Plugin marketplace, mobile remote control, and IM Channels are on its roadmap.</p>
+<p><a href="https://www.dshdesktop.cn">Website</a> · <a href="https://github.com/anywhere-labs/deepseek-harness-desktop">GitHub</a></p>
 <h3>License</h3>
 <p>MIT · <a href="https://dshmarket.com">dshmarket.com</a></p>
 
@@ -245,12 +255,12 @@ footer p+p{margin-top:.5rem}
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1261</span></h3><a class="desc-link" href="/p/liustack/modlens/" tabindex="-1"><p>Vision bridge for text-only models: paste an image, get structured JSON evidence (OCR, layout, semantics).</p></a></li>
-      <li><h3><a href="/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 323</span></h3><a class="desc-link" href="/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>Vision tasks for text-only models: intent-aware image Q&amp;A, long-screenshot OCR, UI reproduction, grounding, and pixel diff.</p></a></li>
-      <li><h3><a href="/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 138</span></h3><a class="desc-link" href="/p/zhaoolee/notes/" tabindex="-1"><p>Export DSH conversations as Smartisan Notes-style PNGs, or create and update Markdown notes in a configured account-scoped workspace.</p></a></li>
-      <li><h3><a href="/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 89</span></h3><a class="desc-link" href="/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome sidebar extension that lets DSH operate your browser directly, no vision capabilities required.</p></a></li>
-      <li><h3><a href="/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 88</span></h3><a class="desc-link" href="/p/liustack/modsearch/" tabindex="-1"><p>Web search bridge for text-only agents: ask the web or X, get structured JSON evidence (search, fetch, citations).</p></a></li>
-      <li><h3><a href="/p/taxueseek/argo/" translate="no">taxueseek/argo</a><span class="stars" translate="no">★ 69</span></h3><a class="desc-link" href="/p/taxueseek/argo/" tabindex="-1"><p>Search built for agents: multilingual coverage across web, academic, code, shopping, finance, news, and encyclopedias.</p></a></li>
+      <li><h3><a href="/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1565</span></h3><a class="desc-link" href="/p/liustack/modlens/" tabindex="-1"><p>Vision bridge for text-only models: paste an image, get structured JSON evidence (OCR, layout, semantics).</p></a></li>
+      <li><h3><a href="/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 390</span></h3><a class="desc-link" href="/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>Vision tasks for text-only models: intent-aware image Q&amp;A, long-screenshot OCR, UI reproduction, grounding, and pixel diff.</p></a></li>
+      <li><h3><a href="/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 141</span></h3><a class="desc-link" href="/p/zhaoolee/notes/" tabindex="-1"><p>Export DSH conversations as Smartisan Notes-style PNGs, or create and update Markdown notes in a configured account-scoped workspace.</p></a></li>
+      <li><h3><a href="/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 124</span></h3><a class="desc-link" href="/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome sidebar extension that lets DSH operate your browser directly, no vision capabilities required.</p></a></li>
+      <li><h3><a href="/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 101</span></h3><a class="desc-link" href="/p/liustack/modsearch/" tabindex="-1"><p>Web search bridge for text-only agents: ask the web or X, get structured JSON evidence (search, fetch, citations).</p></a></li>
+      <li><h3><a href="/p/ysr666/dsh-vision-router/" translate="no">ysr666/dsh-vision-router</a><span class="stars" translate="no">★ 96</span></h3><a class="desc-link" href="/p/ysr666/dsh-vision-router/" tabindex="-1"><p>Free vision for text-only agents: built-in keyless vision chain plus pixel tools (Q&amp;A, grounding, crop, pixel diff, colors, OCR, SVG trace, cutout, screenshots); paste an image to use it.</p></a></li>
     </ul>
     <a class="morelink" href="/tools/">View the whole category →</a>
   </section>

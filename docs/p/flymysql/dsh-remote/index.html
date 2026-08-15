@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">flymysql/</span><wbr><span class="name">dsh-remote</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 6</b></span>
+        <span>Stars <b>★ 11</b></span>
         <span>Category <a href="/tools/">Tools & Capabilities</a></span>
         <span>Added <b>2026-08-14</b></span>
       </div>
@@ -189,23 +189,35 @@ footer p+p{margin-top:.5rem}
   <section class="panel readme">
     <h2>README</h2>
     <div class="md" translate="no">
+<p><strong>English</strong> · <a href="https://github.com/flymysql/dsh-remote/blob/main/README.zh.md">中文</a></p>
+<hr>
+<h2>dsh-remote</h2>
+<p><a href="https://www.npmjs.com/package/dsh-remote"><img src="https://img.shields.io/npm/v/dsh-remote" alt="npm version"></a>
+<a href="https://github.com/flymysql/dsh-remote/blob/main/LICENSE"><img src="https://img.shields.io/github/license/flymysql/dsh-remote" alt="license"></a>
+<a href="https://github.com/topics/dsh-plugin"><img src="https://img.shields.io/badge/topic-dsh--plugin-7a3ef3" alt="dsh-plugin"></a></p>
 <p><strong>Remote-work assistant for <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a> (DSH).</strong></p>
 <p>Manage several SSH machines, then pick a <strong>remote workspace</strong> (or a <strong>local</strong> one) and let the agent operate right there without leaving the harness — listing files, reading code, running builds &amp; commands over the remote host, and keeping that remote directory mirrored into a real local workspace object.</p>
 <p>The harness Web UI intentionally binds <code>127.0.0.1</code> (the CLI rejects <code>--host 0.0.0.0</code> for safety). This plugin goes the other way: <strong>you connect out</strong> to the machines you maintain, pick a workspace, and work in it through the normal DSH workspace + agent fs flows — no changes to <code>dsh-workspace</code> or the harness core.</p>
 <h3>Screen previews</h3>
 <p>Settings → <strong>远程工作区</strong> — a multi-machine SSH registry (add / edit / delete / set-current, password stored locally):</p>
-<p>The native <strong>&quot;Add workspace&quot; / &quot;Select workspace&quot;</strong> flow — one dialog, two tabs (本地 local / 远程 remote):</p>
+<p>The native <strong>&quot;Add workspace&quot; / &quot;Select workspace&quot;</strong> flow — a centered modal, two tabs, opens on <strong>本机 (local)</strong>; switch to <strong>远程 (remote)</strong>:</p>
+<ul>
+<li><strong>远程</strong> — a <strong>machine <code>&lt;select&gt;</code></strong>, a path field that <strong>auto-prefills <code>/</code> and live-completes</strong> directories (picking one immediately reveals its next level, OS/VSCode-style), plus a <strong>浏览…</strong> floating browser that fills the field without committing — you review, edit, then <strong>设为远程工作区</strong>.</li>
+</ul>
+<p>Real capture (host scrubbed to a placeholder):</p>
 <hr>
 <h3>Features</h3>
 <ul>
 <li><strong>Multi-machine SSH</strong> — save any number of hosts (<code>host</code>/<code>port</code>/<code>user</code> + <strong>private key</strong> or <strong>password</strong>). Passwords are stored locally and never shown back in the UI. Switch with one click in Settings.</li>
 <li><strong>Two-tab workspace picker</strong> (fills the native &quot;Add workspace&quot; flow):<ul>
 <li><strong>本机 / Local</strong> — opens the <strong>native OS folder chooser</strong> over the host, or lets you type a local path → adopted directly as a normal DSH local workspace (local workspaces fully coexist).</li>
-<li><strong>远程 / Remote</strong> — pick a <strong>machine</strong>, then browse its directories (or type a path) 🡺 on confirm it creates a <strong>real local mirror</strong> (<code>~/.dsh/remote-workspaces/&lt;host&gt;/&lt;base&gt;-&lt;hash&gt;</code>) that passes <code>fs.realpath</code> → the harness adopts it as a real workspace while dsh-remote keeps it synced over SFTP.</li>
+<li><strong>远程 / Remote</strong> — the picker is a <strong>centered modal</strong> (never squeezed into a narrow sidebar). Pick a <strong>machine</strong> → the path field is <strong>pre-filled with <code>/</code></strong> and live <strong>autocompletes</strong> directories; <strong>selecting a directory immediately lists its next level</strong> (OS/VSCode-style cascade). A <strong>浏览…</strong> floating browser (opaque, height-capped, scrollable, follows symlinks) fills the field without committing — you review, edit, then confirm. On confirm it creates a <strong>real local mirror</strong> (<code>~/.dsh/remote-workspaces/&lt;host&gt;/&lt;base&gt;-&lt;hash&gt;</code>) that passes <code>fs.realpath</code> → the harness adopts it as a real workspace while dsh-remote keeps it synced over SFTP.</li>
 </ul>
 </li>
 <li><strong>Bidirectional SFTP sync</strong> — <code>rw_sync</code> (remote → mirror) and <code>rw_push</code> (mirror → remote) round-trip your local-mirror edits back to the machine.</li>
-<li><strong>Model tools</strong> — <code>rw_info</code>, <code>rw_connect</code>, <code>rw_pick_workspace</code>, <code>rw_list_dir</code>, <code>rw_read_file</code>, <code>rw_exec</code>, <code>rw_sync</code>, <code>rw_push</code>.</li>
+<li><strong>Model tools</strong> — <code>rw_info</code>, <code>rw_connect</code>, <code>rw_pick_workspace</code>, <code>rw_list_dir</code>, <code>rw_read_file</code>, <code>rw_write_file</code>, <code>rw_exec</code>, <code>rw_sync</code>, <code>rw_push</code>, <code>rw_disconnect</code>.</li>
+<li><strong>Write directly to a remote file</strong> — <code>rw_write_file</code> creates or overwrites a remote file (making parent directories), so you don&#39;t have to round-trip through a local mirror for a single-file edit.</li>
+<li><strong>Connection health</strong> — a <strong>「测试连接」 test-connection</strong> button in the Settings page validates host/user/key/password before you save a machine.</li>
 <li>The active <code>user@host:/path</code> is injected into every system prompt so the agent knows its working root.</li>
 <li><strong>No official <code>dsh-workspace</code> core is modified</strong> — everything is delivered as a normal plugin (directory-flow holes filled by the client half at <code>priority -100</code>).</li>
 </ul>
@@ -223,6 +235,7 @@ footer p+p{margin-top:.5rem}
 </li>
 <li><strong>Work with the agent</strong> — treat it like any workspace:<ul>
 <li><code>rw_list_dir(path?)</code>/<code>rw_read_file</code> — inspect remote files</li>
+<li><code>rw_write_file(path, content)</code> — create or overwrite a remote file directly</li>
 <li><code>rw_exec(command)</code> — run remote shell commands</li>
 <li><code>rw_sync</code> / <code>rw_push</code> — pull/push the local mirror to and from the remote</li>
 </ul>
@@ -325,6 +338,8 @@ npx --yes @deepseek-ai/dsh plugin --profile web remove dsh-remote   # back to re
 <p>Giving the plugin a machine&#39;s credentials lets the agent run <strong>shell commands as your user</strong> on that host. Only add machines you trust. Passwords are saved on the local machine file; treat it as sensitive (you may lock file ACLs).</p>
 <h3>License</h3>
 <p>MIT</p>
+<h3>Changelog</h3>
+<p>See <a href="https://github.com/flymysql/dsh-remote/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
 
     </div>
     <p class="note"><a href="https://github.com/flymysql/dsh-remote/blob/main/README.md" rel="noopener">Content from the project README on GitHub ↗</a></p>
@@ -341,12 +356,12 @@ npx --yes @deepseek-ai/dsh plugin --profile web remove dsh-remote   # back to re
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1261</span></h3><a class="desc-link" href="/p/liustack/modlens/" tabindex="-1"><p>Vision bridge for text-only models: paste an image, get structured JSON evidence (OCR, layout, semantics).</p></a></li>
-      <li><h3><a href="/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 323</span></h3><a class="desc-link" href="/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>Vision tasks for text-only models: intent-aware image Q&amp;A, long-screenshot OCR, UI reproduction, grounding, and pixel diff.</p></a></li>
-      <li><h3><a href="/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 138</span></h3><a class="desc-link" href="/p/zhaoolee/notes/" tabindex="-1"><p>Export DSH conversations as Smartisan Notes-style PNGs, or create and update Markdown notes in a configured account-scoped workspace.</p></a></li>
-      <li><h3><a href="/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 89</span></h3><a class="desc-link" href="/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome sidebar extension that lets DSH operate your browser directly, no vision capabilities required.</p></a></li>
-      <li><h3><a href="/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 88</span></h3><a class="desc-link" href="/p/liustack/modsearch/" tabindex="-1"><p>Web search bridge for text-only agents: ask the web or X, get structured JSON evidence (search, fetch, citations).</p></a></li>
-      <li><h3><a href="/p/taxueseek/argo/" translate="no">taxueseek/argo</a><span class="stars" translate="no">★ 69</span></h3><a class="desc-link" href="/p/taxueseek/argo/" tabindex="-1"><p>Search built for agents: multilingual coverage across web, academic, code, shopping, finance, news, and encyclopedias.</p></a></li>
+      <li><h3><a href="/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1565</span></h3><a class="desc-link" href="/p/liustack/modlens/" tabindex="-1"><p>Vision bridge for text-only models: paste an image, get structured JSON evidence (OCR, layout, semantics).</p></a></li>
+      <li><h3><a href="/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 390</span></h3><a class="desc-link" href="/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>Vision tasks for text-only models: intent-aware image Q&amp;A, long-screenshot OCR, UI reproduction, grounding, and pixel diff.</p></a></li>
+      <li><h3><a href="/p/dsh-market/dsh-market/" translate="no">dsh-market/dsh-market</a><span class="stars" translate="no">★ 170</span></h3><a class="desc-link" href="/p/dsh-market/dsh-market/" tabindex="-1"><p>The plugin market inside DSH: a Settings page to browse and search the full community catalog by category, with confirmed one-click installs and an installed-plugins view.</p></a></li>
+      <li><h3><a href="/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 141</span></h3><a class="desc-link" href="/p/zhaoolee/notes/" tabindex="-1"><p>Export DSH conversations as Smartisan Notes-style PNGs, or create and update Markdown notes in a configured account-scoped workspace.</p></a></li>
+      <li><h3><a href="/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 124</span></h3><a class="desc-link" href="/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome sidebar extension that lets DSH operate your browser directly, no vision capabilities required.</p></a></li>
+      <li><h3><a href="/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 101</span></h3><a class="desc-link" href="/p/liustack/modsearch/" tabindex="-1"><p>Web search bridge for text-only agents: ask the web or X, get structured JSON evidence (search, fetch, citations).</p></a></li>
     </ul>
     <a class="morelink" href="/tools/">View the whole category →</a>
   </section>

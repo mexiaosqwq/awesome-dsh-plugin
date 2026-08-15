@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness 插件</p>
       <h1 translate="no"><span class="owner">suntianc/</span><wbr><span class="name">dsh-codex-auth</span></h1>
       <div class="specrow">
-        <span>Star 数 <b>★ 1</b></span>
+        <span>Star 数 <b>★ 2</b></span>
         <span>分类 <a href="/zh/model/">模型与账号接入</a></span>
         <span>收录于 <b>2026-08-14</b></span>
         <span>npm <a href="https://www.npmjs.com/package/dsh-codex-auth" rel="noopener" translate="no">dsh-codex-auth</a></span>
@@ -195,24 +195,144 @@ footer p+p{margin-top:.5rem}
 <p><a href="https://awesome-dsh-plugin.com"><img src="https://awesome-dsh-plugin.com/badge.svg" alt="awesome · DSH plugin"></a></p>
 <p><a href="https://github.com/suntianc/dsh-codex-auth/blob/main/README.md">English</a> | 中文</p>
 <p>这是一个自包含的 <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a>
-插件：复用官方 <strong>Codex CLI</strong> 维护的 ChatGPT 登录态（<code>~/.codex/auth.json</code>，或
-<code>$CODEX_HOME/auth.json</code>），注册 <code>openai-codex</code> LLM 路由，并在 Harness 设置中增加
-原生风格的独立 <strong>GPT Auth</strong> 分区。</p>
+<strong>Codex 能力包</strong>。它复用官方 <strong>Codex CLI</strong> 维护的 ChatGPT 登录态
+（<code>~/.codex/auth.json</code>，或 <code>$CODEX_HOME/auth.json</code>），同时提供：</p>
+<ul>
+<li><code>openai-codex</code> LLM 路由；</li>
+<li>接入 DSH 内置 <code>web_search</code> 工具的全局 Codex 搜索提供方；</li>
+<li>面向支持图片模型的持久化 <code>generate_image</code> 与 <code>list_images</code> 工具；</li>
+<li>一个原生 <strong>GPT Auth</strong> 设置分区，内含「登录」「网页搜索」「图片创作」三张卡片。</li>
+</ul>
 <blockquote>
-<p><strong>⚠️ 非官方通道——仅限个人开发。</strong> pi-ai 的 Codex provider 使用非官方
-<code>chatgpt.com/backend-api</code>，可能随时被限流、撤销或变更，不得用于生产。</p>
+<p><strong>⚠️ 非官方通道——仅限个人开发。</strong> 私有、受账户权限控制的
+<code>chatgpt.com/backend-api</code> 未获官方支持、可随时撤销，也可能在没有通知的情况下被限流
+或变更。请勿依赖它承载生产任务。</p>
 </blockquote>
 <h3>功能</h3>
+<h4>共享 Codex 登录态</h4>
 <ul>
-<li>使用已安装的 pi-ai provider 注册 <code>openai-codex</code> 路由。</li>
-<li>仅在需要时读取 Codex access token，并在到期前通过官方 OAuth token 端点刷新。</li>
-<li>启动官方 <code>codex login</code> 浏览器登录或设备码登录流程。</li>
-<li>使用 DSH 原生按钮、状态点和语义 token，提供独立 <code>GPT Auth</code> 设置分区；菜单使用
-DSH 默认齿轮图标。</li>
-<li>使用插件自有、仅允许 loopback 的 <code>/codex-auth</code> Connection RPC。</li>
-<li>token 值不会发送到浏览器、Harness 设置或日志。</li>
-<li>不修改 Harness Web shell、apiproxy 或源码。</li>
+<li>LLM、搜索与图片操作共用一个仅运行于 Host 的认证协调器。</li>
+<li>通过绑定文件版本的认证快照、短时内存缓存解析凭证，并在到期前主动刷新。</li>
+<li>进程内合并并发刷新；OAuth 网络请求前后各使用一段短跨进程锁，且只有账户与
+refresh token 谱系仍和决策快照一致时才写入响应。</li>
+<li>可启动官方 <code>codex login</code> 浏览器登录或设备码登录流程。</li>
+<li>设置页显示连接状态，以及尽力获取的周剩余额度和重置时间。固定的
+<code>/backend-api/wham/usage</code> 探测有 10 秒 Host 截止时间，并按窗口时长识别七天窗口。</li>
+<li>插件自有、仅允许 loopback 的 <code>/codex-auth</code> Connection RPC 不会向浏览器发送任何 token 值。</li>
 </ul>
+<h4>网页搜索</h4>
+<p><code>codex-search</code> Host 行通过 <code>@deepseek-ai/dsh-web</code> 注册 ID 为 <code>codex</code> 的提供方。
+bundle patch 会将它选为部署全局搜索提供方；用户后续 profile patch 仍可覆盖该选择。
+每次搜索向官方独立搜索端点发起请求：</p>
+<pre><code class="language-text">https://chatgpt.com/backend-api/codex/alpha/search
+</code></pre>
+<p>若调用方是 <code>openai-codex</code> Agent，搜索会使用该 Agent 的当前模型；其他 provider
+或无法解析调用方时使用设置中的备用模型。结果只包含后端生成的输出，以及从已识别字段
+中提取、去重并验证过的 HTTP(S) 来源；不会编造标题、日期、摘要，也不会继续抓取网页。</p>
+<p>网络错误与 HTTP 5xx 使用可取消的指数退避，最多尝试五次；HTTP 429 立即返回。</p>
+<p>可实时生效的搜索设置：</p>
+<table>
+<thead>
+<tr>
+<th>设置</th>
+<th align="right">默认值</th>
+<th>可选值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>启用</td>
+<td align="right"><code>true</code></td>
+<td>开 / 关</td>
+</tr>
+<tr>
+<td>模式</td>
+<td align="right"><code>live</code></td>
+<td><code>live</code>、<code>cached</code>、<code>indexed</code></td>
+</tr>
+<tr>
+<td>上下文大小</td>
+<td align="right"><code>medium</code></td>
+<td><code>low</code>、<code>medium</code>、<code>high</code></td>
+</tr>
+<tr>
+<td>备用模型</td>
+<td align="right"><code>gpt-5.4</code></td>
+<td>Codex 模型 ID</td>
+</tr>
+<tr>
+<td>最大输出 Token</td>
+<td align="right"><code>2048</code></td>
+<td>正整数</td>
+</tr>
+</tbody></table>
+<h4>图片创作</h4>
+<p><code>generate_image</code> 对模型呈现为单一操作，并按有无参考图分发到官方 Codex 图片端点：</p>
+<pre><code class="language-text">POST https://chatgpt.com/backend-api/codex/images/generations
+POST https://chatgpt.com/backend-api/codex/images/edits
+</code></pre>
+<p>参数包括必填 prompt、最多五个显式参考图、1–10 张输出、受支持的尺寸/质量/背景选项，
+以及可选模型覆盖。参考图必须明确区分来源：</p>
+<pre><code class="language-json">{ &quot;kind&quot;: &quot;session&quot;, &quot;handle&quot;: &quot;image:&lt;attachmentId&gt;&quot; }
+{ &quot;kind&quot;: &quot;workspace&quot;, &quot;path&quot;: &quot;assets/reference.png&quot; }
+</code></pre>
+<p>Session handle 只有在当前会话历史中的持久 ImageBlock 已授权对应附件时才可解析。
+工作区读取必须留在当前 workspace 内，通过 <code>ctx.fs</code> 执行，并在远程请求前提升到附件存储。
+不接受 HTTP(S) 参考图 URL。</p>
+<p>后端返回的 base64 会经过编码大小限制、解码、文件签名检查、部署媒体策略验证，并通过
+<code>ctx.attachments.saveImage(...)</code> 持久保存。多图响应会保留有效图片，并为缺失或无效条目
+返回结构化 warning；只有一张有效图片都没有或响应 envelope 不可用时，整次调用才失败。
+图片请求一旦发出便不会自动重试。</p>
+<p><code>list_images</code> 按最新优先分页列出当前会话的持久图片（默认 5 张、最多 10 张），支持不透明
+cursor 和来源筛选，同时返回稳定 Image Handle 与真实 ImageBlock，使支持图片的模型在压缩
+上下文后仍能查看旧图片。</p>
+<p>图片工具只注册到使用 <code>openai-codex</code> 且明确声明支持图片输入的 Agent scope；执行时会再次
+校验相同的路由、模型、登录态和套餐条件。若本地明确识别为 Free 套餐，会标记为不可用；
+套餐未知时仍允许尝试，以后端结果为准。</p>
+<p>可实时生效的图片设置：</p>
+<table>
+<thead>
+<tr>
+<th>设置</th>
+<th align="right">默认值</th>
+<th>可选值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>启用</td>
+<td align="right"><code>true</code></td>
+<td>开 / 关</td>
+</tr>
+<tr>
+<td>图片模型</td>
+<td align="right"><code>gpt-image-2</code></td>
+<td>图片模型 ID</td>
+</tr>
+<tr>
+<td>图片数量</td>
+<td align="right"><code>1</code></td>
+<td>1–10</td>
+</tr>
+<tr>
+<td>尺寸</td>
+<td align="right"><code>auto</code></td>
+<td><code>auto</code>、<code>1024x1024</code>、<code>1536x1024</code>、<code>1024x1536</code></td>
+</tr>
+<tr>
+<td>质量</td>
+<td align="right"><code>auto</code></td>
+<td><code>auto</code>、<code>low</code>、<code>medium</code>、<code>high</code></td>
+</tr>
+<tr>
+<td>背景</td>
+<td align="right"><code>auto</code></td>
+<td><code>auto</code>、<code>opaque</code>、<code>transparent</code></td>
+</tr>
+</tbody></table>
+<p>成功的 <code>generate_image</code> 结果只展示 DSH 标准图片画廊；<code>list_images</code> 是供模型使用的目录状态，
+不提供面向用户的结果视图。插件通过公开的会话授权附件 API 读取图片，使用有界 Blob URL 缓存，
+并在连接重置、淘汰和插件卸载时回收自身 URL。生成图会作为对话附件持久保存。
+DeepSeek Harness <code>0.1.0-rc.6</code> 尚未提供二进制工作区写入 API，因此界面不提供工作区导出操作；
+插件也不会通过 Node 文件系统绕过 DSH 的文件策略。</p>
 <h3>环境要求</h3>
 <ul>
 <li>DeepSeek Harness <code>0.1.0-rc.6</code> 或兼容的后续 <code>0.1.x</code> 版本。</li>
@@ -226,32 +346,54 @@ DSH 默认齿轮图标。</li>
 </code></pre>
 <p>重启 <code>dsh web</code>，打开设置并选择 <strong>GPT Auth</strong>。</p>
 <h3>安装预构建 Release</h3>
-<p>Release tarball 已包含 Host 与浏览器构建产物，不需要安装期构建权限：</p>
-<pre><code class="language-sh">dsh plugin --profile web add https://github.com/suntianc/dsh-codex-auth/releases/download/v0.1.0/dsh-codex-auth-0.1.0.tgz
+<pre><code class="language-sh">dsh plugin --profile web add https://github.com/suntianc/dsh-codex-auth/releases/download/v0.2.0/dsh-codex-auth-0.2.0.tgz
 </code></pre>
 <p>重启 <code>dsh web</code>，打开设置并选择 <strong>GPT Auth</strong>。</p>
 <h3>从 GitHub 源码安装</h3>
-<p>安装到实际运行的 profile：</p>
 <pre><code class="language-sh">dsh plugin --profile web add github:suntianc/dsh-codex-auth
 </code></pre>
-<p>Git 依赖会通过包内 <code>prepare</code> 脚本从源码构建。pnpm 10+ 默认阻止该脚本，因此第一次
-安装可能打印 <code>allowBuilds</code> 键并停止。把 <strong>dsh 输出的完整键</strong> 加到
-<code>~/.dsh/profiles/web/pnpm-workspace.yaml</code> 的 <code>allowBuilds</code> 下，再重新执行安装。只应在
-审查并信任源码后授权。</p>
+<p>Git 依赖会通过包内 <code>prepare</code> 脚本从源码构建。pnpm 10+ 默认阻止该脚本，因此第一次安装
+可能打印 <code>allowBuilds</code> 键并停止。把 <strong>dsh 输出的完整键</strong> 加到
+<code>~/.dsh/profiles/web/pnpm-workspace.yaml</code> 的 <code>allowBuilds</code> 下，再重新执行安装。只应在审查并
+信任源码后授权。</p>
 <p>需要可复现安装时，固定 release tag 或 commit：</p>
-<pre><code class="language-sh">dsh plugin --profile web add github:suntianc/dsh-codex-auth#v0.1.0
+<pre><code class="language-sh">dsh plugin --profile web add github:suntianc/dsh-codex-auth#v0.2.0
 </code></pre>
-<p>重启 <code>dsh web</code>，打开设置并选择 <strong>GPT Auth</strong>。</p>
 <h3>从 tarball 安装</h3>
-<p>Tarball 已包含 Host 与浏览器构建产物，不需要安装期构建权限：</p>
 <pre><code class="language-sh">git clone https://github.com/suntianc/dsh-codex-auth.git
 cd dsh-codex-auth
 pnpm install
 pnpm pack
-dsh plugin --profile web add ./dsh-codex-auth-0.1.0.tgz
+dsh plugin --profile web add ./dsh-codex-auth-0.2.0.tgz
 </code></pre>
-<h3>配置</h3>
-<p>插件行字段全部可选：</p>
+<h3>Host 配置</h3>
+<p>能力包 patch 按依赖顺序启用三条独立 Host 行：</p>
+<table>
+<thead>
+<tr>
+<th>行</th>
+<th>Export</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>llm-codex-auth</code></td>
+<td><code>dsh-codex-auth</code></td>
+<td>共享认证协调器与 LLM 路由</td>
+</tr>
+<tr>
+<td><code>codex-search</code></td>
+<td><code>dsh-codex-auth/search</code></td>
+<td>全局搜索提供方</td>
+</tr>
+<tr>
+<td><code>codex-image</code></td>
+<td><code>dsh-codex-auth/image</code></td>
+<td>Agent scope 图片工具</td>
+</tr>
+</tbody></table>
+<p>认证 / LLM 行字段全部可选。设置 <code>llmEnabled: false</code> 后仍保留供搜索/图片能力使用的
+共享登录状态协调器，但不再注册 LLM 路由：</p>
 <table>
 <thead>
 <tr>
@@ -261,6 +403,11 @@ dsh plugin --profile web add ./dsh-codex-auth-0.1.0.tgz
 </tr>
 </thead>
 <tbody><tr>
+<td><code>llmEnabled</code></td>
+<td><code>true</code></td>
+<td>注册 <code>openai-codex</code> LLM 路由</td>
+</tr>
+<tr>
 <td><code>authJsonPath</code></td>
 <td><code>&#39;&#39;</code> → <code>$CODEX_HOME</code>/<code>~/.codex/auth.json</code></td>
 <td>Codex 登录文件</td>
@@ -285,20 +432,37 @@ dsh plugin --profile web add ./dsh-codex-auth-0.1.0.tgz
 <td><code>OpenAI Codex (chatgpt)</code></td>
 <td>模型选择器中的 provider 名称</td>
 </tr>
+<tr>
+<td><code>transport</code></td>
+<td><code>sse</code></td>
+<td>流式传输方式：<code>sse</code>、<code>websocket</code> 或 <code>auto</code>（优先 WebSocket、失败回退 SSE）。默认 SSE：WebSocket 升级在常见 HTTP 代理下不稳定，且 <code>auto</code> 模式下每个新对话都要先付出连接超时才会回退</td>
+</tr>
+<tr>
+<td><code>websocketConnectTimeoutMs</code></td>
+<td><code>5000</code></td>
+<td>WebSocket 连接超时（毫秒，仅当 <code>transport</code> 不是 <code>sse</code> 时生效；<code>0</code> 表示禁用）</td>
+</tr>
+<tr>
+<td><code>timeoutMs</code></td>
+<td><code>120000</code></td>
+<td>请求超时（毫秒，SSE 响应头阶段；同时作为 WebSocket 消息空闲间隔；<code>0</code> 表示禁用）</td>
+</tr>
 </tbody></table>
-<p>本包自带 <code>dsh.bundle</code> patch，<code>dsh plugin</code> 会同时安装并启用。不要再在
-<code>llm-pi-ai.providers</code> 下添加 <code>openai-codex</code>，重复注册会冲突。</p>
+<p>不要再在 <code>llm-pi-ai.providers</code> 下添加 <code>openai-codex</code>，也不要同时安装 <code>dsh-codex</code>；
+重复路由所有权会得到明确诊断并被拒绝。</p>
 <h3>安全与限制</h3>
 <ul>
-<li>token 内容不会跨越专用 RPC；状态仅含可用性、登录方式、到期时间、刷新时间和
-非敏感引用。</li>
+<li>token 值不会进入浏览器、设置、日志、会话事件、工具 metadata、搜索参数或图片结果；
+只有 Host 侧请求会收到认证 header。</li>
+<li>状态可包含本地解码的账户 ID 和套餐 claim；它们是身份/状态信息，不是凭证。</li>
 <li>刷新写回会保留未知字段，并以仅属主可读写（<code>0600</code>）权限原子替换登录文件。</li>
-<li>RPC 通道只接受 loopback authority。</li>
+<li>状态/登录 RPC 通道只接受 loopback authority。</li>
+<li>图片附件 ID 不是 bearer capability；会话历史中必须存在对应的持久 ImageBlock。</li>
 <li>若 Codex 只把凭证放在系统钥匙串，<code>auth.json</code> 可能没有可用 token。可在
 <code>~/.codex/config.toml</code> 设置 <code>cli_auth_credentials_store = &quot;file&quot;</code>，再执行
 <code>codex login</code>。</li>
-<li>登录缺失或刷新失败会产生 <code>MISSING_CREDENTIAL</code> 诊断；Codex CLI 缺失时登录按钮
-会被禁用。</li>
+<li>在 DSH 提供受策略约束的二进制写入 API 之前，二进制 Workspace Export 暂不可用；
+对话附件持久化已经完整支持。</li>
 </ul>
 <h3>开发</h3>
 <pre><code class="language-sh">pnpm install
@@ -306,14 +470,15 @@ pnpm run check
 </code></pre>
 <p><code>pnpm run build</code> 生成：</p>
 <ul>
-<li><code>lib/index.js</code>：Host 插件</li>
-<li><code>lib/invariant.js</code>：invariant companion</li>
-<li><code>lib/client.js</code>：兼容 DSH Loader、内联 CSS Modules 的浏览器插件</li>
-<li><code>lib/types/**</code>：类型声明</li>
+<li><code>lib/index.js</code>：认证 / LLM Host 插件；</li>
+<li><code>lib/search.js</code>：搜索 Host 插件；</li>
+<li><code>lib/image.js</code>：图片 Host 插件；</li>
+<li><code>lib/invariant.js</code>：invariant companion；</li>
+<li><code>lib/client.js</code>：兼容 Loader、内联 CSS Modules 的浏览器插件；</li>
+<li><code>lib/types/**</code>：类型声明。</li>
 </ul>
-<p><code>build/client-bundle.ts</code> 内置本双面插件所需的最小 Web Loader 与 CSS 构建契约，
-不依赖旁边存在 DeepSeek Harness 源码 checkout。</p>
-<p>设计记录与术语见 <a href="https://github.com/suntianc/dsh-codex-auth/blob/main/docs/design.md"><code>docs/design.md</code></a>。</p>
+<p>另见 <a href="https://github.com/suntianc/dsh-codex-auth/blob/main/docs/design.md"><code>docs/design.md</code></a>、<a href="https://github.com/suntianc/dsh-codex-auth/blob/main/CONTEXT.md"><code>CONTEXT.md</code></a> 与
+<a href="https://github.com/suntianc/dsh-codex-auth/blob/main/docs/adr/">架构决策记录</a>。</p>
 <h3>友情链接</h3>
 <ul>
 <li><a href="https://linux.do/">L 站</a></li>
@@ -335,12 +500,12 @@ pnpm run check
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/franksong2702/dsh-codex-connect/" translate="no">franksong2702/dsh-codex-connect</a><span class="stars" translate="no">★ 5</span></h3><a class="desc-link" href="/zh/p/franksong2702/dsh-codex-connect/" tabindex="-1"><p>通过 ChatGPT OAuth 将 OpenAI Codex 模型接入 DeepSeek Harness，并提供可选的搜索与图片工具。</p></a></li>
+      <li><h3><a href="/zh/p/feibi-mochi/deepseek-harness-wallet/" translate="no">feibi-mochi/deepseek-harness-wallet</a><span class="stars" translate="no">★ 8</span></h3><a class="desc-link" href="/zh/p/feibi-mochi/deepseek-harness-wallet/" tabindex="-1"><p>多供应商钱包标签：官方 DeepSeek 余额、本会话花费与 token、第三方合计 token、一键充值、低余额提醒。</p></a></li>
+      <li><h3><a href="/zh/p/franksong2702/dsh-codex-connect/" translate="no">franksong2702/dsh-codex-connect</a><span class="stars" translate="no">★ 7</span></h3><a class="desc-link" href="/zh/p/franksong2702/dsh-codex-connect/" tabindex="-1"><p>通过 ChatGPT OAuth 将 OpenAI Codex 模型接入 DeepSeek Harness，并提供可选的搜索与图片工具。</p></a></li>
+      <li><h3><a href="/zh/p/btspoony/dsh-llm-fallbacks/" translate="no">btspoony/dsh-llm-fallbacks</a><span class="stars" translate="no">★ 4</span></h3><a class="desc-link" href="/zh/p/btspoony/dsh-llm-fallbacks/" tabindex="-1"><p>基于角色的模型重试与备用策略。</p></a></li>
       <li><h3><a href="/zh/p/omdsh-dev/Qwen-MM-Plugins/" translate="no">omdsh-dev/Qwen-MM-Plugins</a><span class="stars" translate="no">★ 4</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/Qwen-MM-Plugins/" tabindex="-1"><p>Qwen 多模态插件支持。</p></a></li>
-      <li><h3><a href="/zh/p/feibi-mochi/deepseek-harness-wallet/" translate="no">feibi-mochi/deepseek-harness-wallet</a><span class="stars" translate="no">★ 4</span></h3><a class="desc-link" href="/zh/p/feibi-mochi/deepseek-harness-wallet/" tabindex="-1"><p>多供应商钱包标签：官方 DeepSeek 余额、本会话花费与 token、第三方合计 token、一键充值、低余额提醒。</p></a></li>
       <li><h3><a href="/zh/p/dylan121322/llm-adaptive/" translate="no">dylan121322/llm-adaptive</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/dylan121322/llm-adaptive/" tabindex="-1"><p>自适应模型路由：请求级复杂度分类，按配置链自动选择后端 provider。</p></a></li>
-      <li><h3><a href="/zh/p/btspoony/dsh-llm-fallbacks/" translate="no">btspoony/dsh-llm-fallbacks</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/btspoony/dsh-llm-fallbacks/" tabindex="-1"><p>基于角色的模型重试与备用策略。</p></a></li>
-      <li><h3><a href="/zh/p/kam74515-boop/dsh-everything-oauth/" translate="no">kam74515-boop/dsh-everything-oauth</a><span class="stars" translate="no">★ 1</span></h3><a class="desc-link" href="/zh/p/kam74515-boop/dsh-everything-oauth/" tabindex="-1"><p>把本机 Codex / Grok / Claude / OpenCode / CC Switch 登录态导入 DSH，在设置里自选来源并启用模型。</p></a></li>
+      <li><h3><a href="/zh/p/superboy911/dsh-model-router/" translate="no">superboy911/dsh-model-router</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/superboy911/dsh-model-router/" tabindex="-1"><p>DSH 关键词路由与隔离生图插件：确定性关键词路由、白名单模型切换与隔离的 image_gen 生图通道。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/model/">查看整个分类 →</a>
   </section>

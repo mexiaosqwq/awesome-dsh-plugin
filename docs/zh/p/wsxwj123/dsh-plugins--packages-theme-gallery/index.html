@@ -295,87 +295,10 @@ footer p+p{margin-top:.5rem}
 <ol>
 <li>打开 DSH 设置；</li>
 <li>进入“通用”；</li>
-<li>在“精选外观”下看到两条轨道：<ul>
-<li><strong>主题</strong> — 上面 15 个主题家族；</li>
-<li><strong>皮肤</strong> — 9 款完整的 dsh-web-ui 皮肤复刻（见下节）；</li>
-</ul>
-</li>
-<li>搜索或点击一个卡片；</li>
+<li>找到“精选主题”；</li>
+<li>搜索或点击一个主题卡片；</li>
 <li>在 DSH 原生“外观”设置中选择浅色、深色或跟随系统。</li>
 </ol>
-<p>主题轨道与皮肤轨道互斥：激活其中一条会自动清退另一条。皮肤是<strong>会话级尝试（try-on）</strong>，
-刷新页面回到默认外观；若要永久皮肤请继续使用官方皮肤中心（<code>dsh-skin use</code>）。本插件不会
-改写官方 <code>skin-center</code> 的配置。</p>
-<h3>皮肤轨道</h3>
-<p>9 款皮肤 bundle 在构建期完整内嵌、运行期按需执行（不依赖任何外部/动态 URL）。每款皮肤都是
-上游 <code>apply()</code> 的忠实复刻（body 属性 + 注入 CSS + chrome DOM），由一层轻量引擎保证
-加载 → 应用 → 互斥切换 → 插件停止时全量回收。每款皮肤附带一份<strong>可访问性修正层</strong>
-（<code>skins/&lt;id&gt;/a11y.css</code>），只修对比度（WCAG AA）：主按钮白字在浅色/悬停填充、半透明代码块
-底色实体化。修正层绝不删除上游皮肤素材。</p>
-<table>
-<thead>
-<tr>
-<th>id</th>
-<th>中文名</th>
-<th>作者（skin.json）</th>
-<th>主色</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>qq98</td>
-<td>QQ2008 怀旧版</td>
-<td>dsh-web-ui</td>
-<td>#2b7cd9</td>
-</tr>
-<tr>
-<td>ths</td>
-<td>同花顺风格</td>
-<td>dsh-web-ui</td>
-<td>#e60012</td>
-</tr>
-<tr>
-<td>xp</td>
-<td>Windows XP (Luna)</td>
-<td>dsh-web-ui</td>
-<td>#316ac5</td>
-</tr>
-<tr>
-<td>blue-fantasy</td>
-<td>蓝色幻想</td>
-<td>powerdog996（DreamSkin 社区）· dsh-web-ui 适配</td>
-<td>#4a5fa8</td>
-</tr>
-<tr>
-<td>dragon-heir</td>
-<td>龙的传人</td>
-<td>dsh-web-ui</td>
-<td>#c3272b</td>
-</tr>
-<tr>
-<td>minecraft</td>
-<td>Minecraft 方块世界</td>
-<td>dsh-web-ui</td>
-<td>#7cbd4b</td>
-</tr>
-<tr>
-<td>whale-song</td>
-<td>鲸吟</td>
-<td>dsh-web-ui</td>
-<td>#4d8fd4</td>
-</tr>
-<tr>
-<td>trading</td>
-<td>交易终端</td>
-<td>dsh-web-ui</td>
-<td>#f23645</td>
-</tr>
-<tr>
-<td>miku</td>
-<td>初音未来 · 电子歌姬</td>
-<td>涂山苏苏</td>
-<td>#2e9bff</td>
-</tr>
-</tbody></table>
 <h3>安装</h3>
 <pre><code class="language-bash">git clone &lt;repository-url&gt;
 cd dsh-plugins
@@ -406,18 +329,12 @@ dsh plugin --profile web add &quot;link:$PWD/packages/theme-gallery&quot;
 <p>插件停止时会自动清理：</p>
 <ul>
 <li>主题 token 覆盖；</li>
-<li>皮肤轨道的全部副作用（body 属性、皮肤内置样式、a11y 样式、chrome DOM、模块表注册）；</li>
 <li>设置页面中的主题画廊；</li>
 <li>插入的样式；</li>
 <li>事件监听器。</li>
 </ul>
-<h3>致谢与许可证</h3>
-<p>本插件自身胶水代码（主题引擎、皮肤引擎、可访问性修正层、UI、构建）为 <strong>MIT</strong>。</p>
-<p>内置的 9 款皮肤资产来自上游仓库 <code>github.com/zhu1090093659/dsh-web-ui</code>（聚合包
-<code>@linxin666/dsh-skins</code>），为 <strong>BSD 3-Clause</strong> 作品，版权归 zhu1090093659（Copyright (c) 2026）。
-逐皮肤作者以各 <code>skin.json</code> 的 <code>author</code> 字段为准：<code>dsh-web-ui</code>（聚合包）、<code>powerdog996</code>
-（blue-fantasy，DreamSkin 社区）、<code>涂山苏苏</code>（miku）。完整 BSD-3 全文见 <code>skins/NOTICE.md</code>，
-每款皮肤对应 <code>skins/&lt;id&gt;/LICENSE</code>。</p>
+<h3>许可证</h3>
+<p>MIT</p>
 
     </div>
     <p class="note"><a href="https://github.com/wsxwj123/dsh-plugins/blob/main/packages/theme-gallery/README.zh-CN.md" rel="noopener">内容来自项目 README（GitHub）↗</a></p>
@@ -434,11 +351,11 @@ dsh plugin --profile web add &quot;link:$PWD/packages/theme-gallery&quot;
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/Small-tailqwq/dsh-deep-whale/" translate="no">Small-tailqwq/dsh-deep-whale</a><span class="stars" translate="no">★ 574</span></h3><a class="desc-link" href="/zh/p/Small-tailqwq/dsh-deep-whale/" tabindex="-1"><p>DSH Web 鲸鱼娘皮肤系列（深海女仆工坊 maid-atelier）。</p></a></li>
-      <li><h3><a href="/zh/p/KinGao294/dsh-skin/" translate="no">KinGao294/dsh-skin</a><span class="stars" translate="no">★ 9</span></h3><a class="desc-link" href="/zh/p/KinGao294/dsh-skin/" tabindex="-1"><p>Codex 风格皮肤切换器 + 自定义壁纸层，可调透明度与模糊。</p></a></li>
-      <li><h3><a href="/zh/p/starslittle/dsh-blue-whale/" translate="no">starslittle/dsh-blue-whale</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/starslittle/dsh-blue-whale/" tabindex="-1"><p>复刻 DeepSeek Chat 蓝鲸配色的皮肤：主色 #4D6BFE，亮色/深色跟随系统外观。</p></a></li>
-      <li><h3><a href="/zh/p/PAKIKNOWLEDGE/dsh-client-ui-skin-claude/" translate="no">PAKIKNOWLEDGE/dsh-client-ui-skin-claude</a><span class="stars" translate="no">★ 1</span></h3><a class="desc-link" href="/zh/p/PAKIKNOWLEDGE/dsh-client-ui-skin-claude/" tabindex="-1"><p>Claude 风格皮肤：暖黑画布、陶橙点缀、衬线 UI，跟随原生亮/暗主题。</p></a></li>
-      <li><h3><a href="/zh/p/tianyhjg-lab/dsh-font/" translate="no">tianyhjg-lab/dsh-font</a><span class="stars" translate="no">★ 1</span></h3><a class="desc-link" href="/zh/p/tianyhjg-lab/dsh-font/" tabindex="-1"><p>DSH Web GUI 字体切换器：99 个界面字体与 31 个代码字体，中西文自动搭配，即选即生效，localStorage 持久化。</p></a></li>
+      <li><h3><a href="/zh/p/Small-tailqwq/dsh-deep-whale/" translate="no">Small-tailqwq/dsh-deep-whale</a><span class="stars" translate="no">★ 762</span></h3><a class="desc-link" href="/zh/p/Small-tailqwq/dsh-deep-whale/" tabindex="-1"><p>DSH Web 鲸鱼娘皮肤系列（深海女仆工坊 maid-atelier）。</p></a></li>
+      <li><h3><a href="/zh/p/KinGao294/dsh-skin/" translate="no">KinGao294/dsh-skin</a><span class="stars" translate="no">★ 11</span></h3><a class="desc-link" href="/zh/p/KinGao294/dsh-skin/" tabindex="-1"><p>Codex 风格皮肤切换器 + 自定义壁纸层，可调透明度与模糊。</p></a></li>
+      <li><h3><a href="/zh/p/tianyhjg-lab/dsh-font/" translate="no">tianyhjg-lab/dsh-font</a><span class="stars" translate="no">★ 5</span></h3><a class="desc-link" href="/zh/p/tianyhjg-lab/dsh-font/" tabindex="-1"><p>DSH Web GUI 字体切换器：99 个界面字体与 31 个代码字体，中西文自动搭配，即选即生效，localStorage 持久化。</p></a></li>
+      <li><h3><a href="/zh/p/starslittle/dsh-blue-whale/" translate="no">starslittle/dsh-blue-whale</a><span class="stars" translate="no">★ 4</span></h3><a class="desc-link" href="/zh/p/starslittle/dsh-blue-whale/" tabindex="-1"><p>复刻 DeepSeek Chat 蓝鲸配色的皮肤：主色 #4D6BFE，亮色/深色跟随系统外观。</p></a></li>
+      <li><h3><a href="/zh/p/PAKIKNOWLEDGE/dsh-client-ui-skin-claude/" translate="no">PAKIKNOWLEDGE/dsh-client-ui-skin-claude</a><span class="stars" translate="no">★ 3</span></h3><a class="desc-link" href="/zh/p/PAKIKNOWLEDGE/dsh-client-ui-skin-claude/" tabindex="-1"><p>Claude 风格皮肤：暖黑画布、陶橙点缀、衬线 UI，跟随原生亮/暗主题。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/theme/">查看整个分类 →</a>
   </section>

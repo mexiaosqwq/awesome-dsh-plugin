@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness 插件</p>
       <h1 translate="no"><span class="owner">ysr666/</span><wbr><span class="name">dsh-vision-router</span></h1>
       <div class="specrow">
-        <span>Star 数 <b>★ 48</b></span>
+        <span>Star 数 <b>★ 96</b></span>
         <span>分类 <a href="/zh/tools/">工具与能力</a></span>
         <span>收录于 <b>2026-08-14</b></span>
       </div>
@@ -189,10 +189,15 @@ footer p+p{margin-top:.5rem}
   <section class="panel readme">
     <h2>README</h2>
     <div class="md" translate="no">
+<blockquote>
+<p>[!WARNING]
+📌 <strong>公告（v1.1.1）</strong></p>
+<p>现在安装后会<strong>自动包装 DSH 已有模型</strong>：纯文本路由自动获得同名的「+ 自动识图」模型组，原生多模态模型保留原图直传，仅在需要精确定位 / OCR / 像素验证时按需使用 Vision Router 工具。<strong>发图时请在聊天页右下角切换到带「+ 自动识图」的模型组；原模型组不会被修改。</strong> 模型与包装范围后续会热更新，无需重启。另修复 Windows sharp/libvips 启动冲突，并补齐 npm/npx 与源码 pnpm 两套安装/升级指引。</p>
+</blockquote>
 <h3>为什么做这个</h3>
 <p>大多数 DSH 视觉插件把图片“翻译”成一段文字描述再喂给 DeepSeek——有损、一次性、看不见像素。本插件把<strong>原图像素留在视觉模型侧</strong>、把推理留在 DeepSeek 侧，并把“看图”变成一次<strong>普通的工具调用</strong>：</p>
 <ul>
-<li><strong>一条命令安装，纯增量。</strong> 包自带组合补丁（<code>dsh.bundle.patch</code>）：<code>dsh plugin add</code> 只挂载插件行，不禁用、不覆写任何核心行（issue #34）。</li>
+<li><strong>一条命令安装。</strong> 包自带组合补丁（<code>dsh.bundle.patch</code>）：<code>dsh plugin add</code> 自动完成插件行挂载、准入包装与附件限制放宽——不用手改任何文件。是否接管官方 DeepSeek 路由由「隐身模式」开关决定（默认关）。</li>
 <li><strong>默认免费。</strong> 视觉链内置 OVHcloud 匿名端点（<code>Qwen2.5-VL-72B-Instruct</code>，免注册、免 Key，每 IP 2 次/分钟）。付费链路（OpenRouter、Pi-AI 供应商、任意 OpenAI 兼容直连端点）是可选升级。</li>
 <li><strong>无 Python。</strong> 整条管线——缩放、定位、裁剪、像素对比、取色、OCR、SVG 矢量化、抠图、HTML 截图——全部基于 sharp / potrace / tesseract / 系统 Chrome。</li>
 <li><strong>可连续多步看图。</strong> 图片轮 = 调用工具的文本轮：<code>vision_ground</code> → <code>vision_crop</code> → <code>vision_describe</code> → <code>vision_pixel_diff</code> → 修复 → 再截图，Agent 可以一直迭代到任务完成。</li>
@@ -200,86 +205,87 @@ footer p+p{margin-top:.5rem}
 <li><strong>界面无感。</strong> 上传的图片在会话界面里照常显示为图片；指向视觉工具的改写只发生在模型输入层，从不写入会话日志。</li>
 </ul>
 <h3>对比同类插件</h3>
-<p>大多数 DSH 视觉插件是把图片转成<strong>文字描述</strong>再喂给 DeepSeek。本插件让视觉模型<strong>直接读原图像素</strong>，内置<strong>免费视觉链</strong>，并把看图变成一次<strong>普通工具调用</strong>——粘贴图片即可用，可连续多步做到完成为止。</p>
+<p>最接近的同类是 <a href="https://github.com/Anionex/dsh-vision-toolkit">@anionex/dsh-vision-toolkit</a>（Anionex），它是知名 <code>agent-vision-toolkit</code> 系列的 DSH 原生版。两者都提供 <code>vision-tools</code> 技能和一组像素级工具，区别在理念：<strong>零配置粘贴即用</strong> vs <strong>Agent 主导的视觉工程</strong>：</p>
 <table>
 <thead>
 <tr>
 <th></th>
-<th>手动切换模型</th>
-<th>描述桥（dsh-vision-sidecar · dsh-vision-proxy · dsh-vision · dsh-tool-vision）</th>
-<th>@anionex/dsh-vision-toolkit</th>
-<th>modlens</th>
 <th>dsh-vision-router</th>
+<th>@anionex/dsh-vision-toolkit</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>开箱即用、免 Key</td>
-<td>❌</td>
-<td>部分</td>
-<td>❌ 远程工具需自备 Key</td>
-<td>❌ 需自备 Key</td>
-<td>✅ 内置免 Key 视觉链</td>
+<td>开箱图片问答</td>
+<td>✅ 内置免费视觉链（OVHcloud 匿名端点），免注册免 Key</td>
+<td>远程工具需自备视觉 API Key（本地像素工具免 Key）</td>
 </tr>
 <tr>
-<td>原图像素保真</td>
-<td>✅ 切换后</td>
-<td>❌ 只有文字描述</td>
-<td>✅</td>
-<td>✅ 结构化证据</td>
-<td>✅ 原图像素 + 像素工具</td>
+<td>运行时</td>
+<td>✅ 纯 Node，无需 Python</td>
+<td>需要 Python 3.11+ 受管运行时</td>
 </tr>
 <tr>
-<td>免手动逐轮切换</td>
-<td>❌</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅ 自动挂载工具 + 隐身路由</td>
+<td>图片怎么进来</td>
+<td>✅ 选一次「+ 自动识图」模型组后直接粘贴</td>
+<td>工作区路径 + <code>/vision-tools</code> 命令，再显式调用工具</td>
 </tr>
 <tr>
-<td>日常模型不受影响</td>
-<td>❌ 整会话切换</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅ DeepSeek 始终是大脑</td>
+<td>轮次路由</td>
+<td>✅ 图片轮切视觉、文本轮切回 DeepSeek——可选隐身接管，模型选择器与官方一致</td>
+<td>工具驱动，无整轮自动路由</td>
 </tr>
 <tr>
-<td>多供应商降级 + 分类报错</td>
-<td>❌</td>
-<td>❌</td>
-<td>部分</td>
-<td>—</td>
-<td>✅ 降级链 + 429 退避 + 自动压缩</td>
+<td>支持 profile</td>
+<td>Web</td>
+<td>Web + Headless</td>
 </tr>
 <tr>
-<td>无需 Python</td>
-<td>✅</td>
-<td>✅</td>
-<td>❌ Python 3.11+</td>
-<td>✅</td>
-<td>✅ 纯 Node</td>
+<td>玩法库</td>
+<td>像素循环：定位 → 裁剪 → 对比 → 修复 → 再截图</td>
+<td>更丰富的案例库（长截图 OCR、UI 还原、GUI 自动化）</td>
 </tr>
 <tr>
-<td>一条命令安装</td>
-<td>—</td>
-<td>—</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅ bundle 补丁零手改</td>
+<td>测试</td>
+<td>86</td>
+<td>162</td>
+</tr>
+<tr>
+<td>安装</td>
+<td>一条命令</td>
+<td>一条命令（npm）</td>
 </tr>
 </tbody></table>
-<p>想要像素闭环？五条路线最终都落在同一套 <code>vision_*</code> 工具族上——定位、裁剪、像素对比、取色、OCR、矢量化、抠图、截图——按需混用即可。</p>
+<p>两者都是 MIT 许可、一条命令安装。想要图片<strong>粘贴即用</strong>、零配置就选本插件；需要 Headless 部署或更丰富的案例库，可以看 @anionex/dsh-vision-toolkit。（功能对比以其 README 2026-08 状态为准。）</p>
 <h3>快速开始</h3>
-<pre><code class="language-sh">dsh plugin --profile web add dsh-vision-router
+<h4>1. 安装并让插件加载</h4>
+<p>普通 npm / npx 安装方式推荐这样用（与 DSH 官方 README 的启动方式一致）：</p>
+<pre><code class="language-sh">npx @deepseek-ai/dsh plugin --profile web add dsh-vision-router
+npx @deepseek-ai/dsh web
 </code></pre>
-<p>重启 <code>dsh web</code>——完成，零配置：</p>
-<ul>
-<li>插件的 bundle 补丁只挂载插件行：官方 DeepSeek 路由保持原样，图片入口使用选择器里的「自动识图」包装条目（或你在设置里配置的额外包装）；</li>
-<li>默认视觉链就是内置免费端点；</li>
-<li>全部配置可在 <strong>设置 → 插件 → 插件配置 → 视觉路由（自动识图）</strong> 实时修改。</li>
-</ul>
-<p>然后直接往对话里贴一张图。Agent 自动挂载视觉工具，通过 <code>vision_describe</code>（以及其余 8 个工具）看图，需要时连续多步。</p>
+<p>如果你是从 DeepSeek Harness 源码仓库通过 pnpm 运行，<code>dsh</code> 不一定在系统 <code>PATH</code> 里，请改用工作区脚本：</p>
+<pre><code class="language-sh">cd deepseek-harness
+pnpm dsh plugin --profile web add dsh-vision-router
+pnpm dsh web
+</code></pre>
+<p>如果你已经全局安装 DSH CLI，并且终端里能直接执行 <code>dsh</code>，也可以继续使用较短的 <code>dsh ...</code> 写法。</p>
+<blockquote>
+<p>[!NOTE]
+如果你是把插件<strong>首次安装进一个已经长期运行的 Web 进程</strong>，需要让 DSH Web 进程重新加载一次插件本体。插件加载完成后，新增/删除模型、修改自动识图包装范围都会<strong>热更新，无需再重启 DSH</strong>。</p>
+</blockquote>
+<h4>2. 在聊天页切换到「+ 自动识图」模型组</h4>
+<p>插件加载后会自动发现 <strong>设置 → 模型</strong> 里已启用的模型组，并为它们额外创建同名的自动识图入口。例如：</p>
+<pre><code class="language-text">opencode-go                 ← 原模型组，保持不变
+opencode-go + 自动识图       ← 发图片时选这个
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>发图前，请点击聊天页输入区右下角的模型选择器，选择带「+ 自动识图」的模型组。</strong></p>
+<p>Vision Router 故意<strong>不修改原模型组</strong>。因此如果当前仍选着原来的纯文本 <code>opencode-go</code> / DeepSeek 路由，DSH 会在插件处理图片之前先提示“当前模型不支持图片”。这不是视觉后端配置失败，只是还没有切到自动识图入口。</p>
+</blockquote>
+<p>这个模型组的模型列表会跟随 DSH 的模型目录实时同步；新增模型或修改包装范围后无需重启。</p>
+<h4>3. 直接粘贴或上传图片</h4>
+<p>选好「+ 自动识图」模型组后，直接往对话里贴图即可。Agent 会自动挂载视觉工具，通过 <code>vision_describe</code>、<code>vision_ground</code>、<code>vision_crop</code> 等工具看图，需要时连续多步操作。</p>
+<p>默认已经有内置 OVH 匿名视觉兜底，无需注册、无需 Key。<strong>聊天页右下角只选择“脑子/会话模型”</strong>；视觉模型不要在那里选。高级配置在 <strong>设置 → 插件 → 插件配置 → 视觉路由（自动识图）</strong>：视觉后端链每一行只选择一个你在 <strong>设置 → 模型</strong> 中已经配置且支持图片输入的用户模型；一行都不填也可以，OVH 免费链会固定在最后兜底。插件内部的 <code>Vision HTTP</code> 只是传输实现，不是用户需要选择的模型组。</p>
 <h4>实际效果</h4>
 <p><em>左：一次图片轮——用户发图，Agent 通过免费链路调用 <code>vision_describe</code> 并作答。右：最终的结构化解读。</em></p>
 <h3>亮点</h3>
@@ -355,6 +361,11 @@ footer p+p{margin-top:.5rem}
 <td>给本地 HTML 文件截图（无头系统 Chrome）</td>
 <td>PNG</td>
 </tr>
+<tr>
+<td><code>vision_long_screenshot_ocr</code></td>
+<td>长截图转写：重叠分片，tesseract 优先 / 视觉模型回退，按序拼接 Markdown</td>
+<td>分片 PNG + Markdown + manifest</td>
+</tr>
 </tbody></table>
 <p>图片格式按<strong>魔数识别</strong>，无扩展名的内容寻址附件文件也能直接用（不用再复制成 <code>.png</code>）。</p>
 <p><strong>常用流程</strong></p>
@@ -368,32 +379,53 @@ vision_colors image=&quot;ref.png&quot; top=8
 vision_trace image=&quot;icon.png&quot; steps=4
 vision_extract_foreground image=&quot;logo.png&quot;
 vision_html_screenshot source=&quot;page.html&quot; width=1200 height=720
+vision_long_screenshot_ocr image=&quot;chat-log.png&quot; chunkHeight=1200 overlap=120
 </code></pre>
 <h3>供应商降级链</h3>
-<p>视觉链按顺序逐个尝试，全部失败才报错：</p>
+<p>视觉工具按顺序逐个尝试，全部失败才报错：</p>
 <ol>
-<li><strong>内置免费端点</strong>（<code>vision-http</code> → <code>ovh/Qwen2.5-VL-72B-Instruct</code>）——免 Key、尽力而为、每 IP 2 次/分钟；</li>
-<li>配置的 <code>httpProviders</code>（OpenAI 兼容直连端点，可选 <code>apiKeyEnv</code>）；</li>
-<li>配置的 <code>providers</code> / <code>provider</code> + <code>fallbacks</code>（任何有适配器的供应商，例如 Pi-AI 配置的 OpenRouter 或智谱）。</li>
+<li><strong>用户视觉模型</strong>：设置卡里一行一个，从上到下；只显示 <strong>设置 → 模型</strong> 中明确声明支持 image 输入的模型；</li>
+<li><strong>高级自定义 HTTP 视觉端点</strong>：如果旧配置/高级配置中存在 <code>httpProviders</code>，在用户模型之后尝试；</li>
+<li><strong>内置 OVH 匿名免费兜底</strong>：固定最后尝试，不需要出现在任何模型选择器里。当前内置链按质量优先为 <code>Qwen3.5-397B-A17B</code> → <code>Qwen2.5-VL-72B-Instruct</code> → <code>Qwen3.6-27B</code> → <code>Mistral-Small-3.2-24B-Instruct-2506</code> → <code>Qwen3.5-9B</code>。OVH 匿名限额为 <strong>每 IP、每模型 2 次/分钟</strong>；5 个模型是独立限额，因此理论上分散请求可到约 <strong>10 次/分钟</strong>，实际仍以 OVH 当时的限流为准。免注册、免 Key。</li>
 </ol>
+<blockquote>
+<p>[!IMPORTANT]
+这里的“视觉链”是 Vision Router 调用的<strong>眼睛</strong>：设置页里每一行只选一个用户视觉模型；聊天页右下角选择的是<strong>脑子/会话模型</strong>，两者完全分开。纯文本 DeepSeek / opencode 不会出现在视觉后端下拉里；内部 <code>Vision HTTP</code> 也不会再暴露给用户。</p>
+</blockquote>
 <blockquote>
 <p>在旧版 <code>routing: true</code> 模式下，整轮链只走 <code>provider + fallbacks</code>——<code>httpProviders</code>（含免费兜底）不参与。默认的 <code>routing: false</code>（工具优先）会尝试全部。</p>
 </blockquote>
 <p>失败会分类（地区 / 风控 / 额度 / 限流 / 上下文 / 网络），最终报错附带建议；<code>429</code> 会尊重 <code>Retry-After</code> 做一次有上限的退避重试。超大上传图在调用前自动压缩（默认预算 400 万像素），保证工具调用不卡。</p>
 <h3>隐身模式</h3>
-<p><strong>隐身模式改为显式可选。</strong> 插件永远不会自己禁用官方 <code>llm-deepseek</code> 行（issue #34）。想接管官方 <code>deepseek-official</code> 路由——模型选择器看起来和原版完全一样，但每个条目背后都是声明了图片输入的自动识图包装，文字轮交给插件重建的原生 DeepSeek 适配器——在你自己的 profile 补丁层加上：</p>
+<p>隐身模式默认<strong>关闭</strong>（issue #34 起显式 opt-in）：关闭时官方 <code>deepseek-official</code> 路由原样保留，发图走选择器里可见的「DeepSeek + 自动识图」包装入口。</p>
+<p>开启隐身模式后，插件接管官方 <code>deepseek-official</code> 路由：模型选择器看起来和原版完全一样（同一个 DeepSeek 组、同样的模型名），但每个条目背后都是声明了图片输入的自动识图包装；文字轮交给插件重建的原生 DeepSeek 适配器（读取同一个 <code>llm-deepseek</code> 设置段与凭据）。老会话通过隐藏的 <code>deepseek-vision</code> 别名继续工作。接管的前提是官方行不在场——在你的 profile 补丁层（<code>~/.dsh/profiles/&lt;profile&gt;/cordis.patch.yml</code>）禁用即可：</p>
 <pre><code class="language-yaml">- id: llm-deepseek
   name: &#39;@deepseek-ai/dsh-llm-deepseek&#39;
   disabled: true
 </code></pre>
-<p>不接管时，插件注册选择器里可见的「DeepSeek + 自动识图」（<code>deepseek-vision</code>）包装入口——发图前选它即可；第三方文本路由则在设置卡片的「额外识图包装」里添加。安装出问题时删掉 <code>disabled</code> 行即可恢复。</p>
+<p>官方行在场时，插件自动回退为可见包装入口。反过来，隐身模式关闭但官方行仍被禁用时，插件会做 keep-alive 兜底接管，保住 DeepSeek 模型（设置卡片会给出提示）；想完全恢复官方原生行，把上面的 <code>disabled</code> 改回 <code>false</code> 再重启即可。</p>
+<blockquote>
+<p>隐身模式<strong>只作用于官方 DeepSeek 路由</strong>。opencode 等自定义/第三方文本路由与隐身模式无关——默认会被自动包装成「+ 自动识图」模型组。</p>
+</blockquote>
+<h3>自动识图模型组与手动包装</h3>
+<p>默认开启 <code>autoWrapProviders</code>：插件会自动发现 <strong>设置 → 模型</strong> 中当前已启用的 provider / model，并额外注册同名的「+ 自动识图」模型组。<strong>原模型组完全不变</strong>；发图片时选自动识图组，纯文字仍可继续用原组。DSH 的 <code>llm/adapters-updated</code> 变化会触发同步，所以新增/删除模型后无需重启。</p>
+<p><code>wrappedProviders</code> 是<strong>可选的手动范围控制</strong>，不是普通用户必须配置的步骤。只有两种情况需要它：</p>
+<ol>
+<li>关闭了自动包装，想手动指定哪些 provider / model 获得自动识图入口；</li>
+<li>自动包装保持开启，但只想让某个 provider 的部分模型出现在「+ 自动识图」组。</li>
+</ol>
+<p>设置卡片里用两个下拉（provider + 模型）配置；模型留空 = 包装该路由的全部模型，同一 provider 要限定多个模型就添加多行。修改即时生效，无需重启。</p>
 <h3>Web 设置</h3>
-<p>Web 配置页在 <strong>设置 → 插件 → 插件配置</strong> 下注册「视觉路由（自动识图）」卡片，样式与内置卡片一致，可实时修改：</p>
+<p>Web 配置页在 <strong>设置 → 插件 → 插件配置</strong> 下注册「视觉路由（自动识图）」卡片，顶部会直接提示最重要的使用步骤：<strong>回到聊天页 → 右下角模型选择器 → 选择「+ 自动识图」模型组 → 发图</strong>。其余设置主要用于高级定制：</p>
 <ul>
-<li>开关：整轮自动路由（旧模式）、识图工具、图片块改写、隐身模式；</li>
-<li>视觉请求超时、包装/链路由名；</li>
-<li><strong>视觉模型链</strong>（每行一个 <code>provider/model</code>，自上而下降级）与文本模型；</li>
-<li>每个字段都有「已覆盖」徽标与一键恢复组合默认，以及放弃/保存。</li>
+<li><strong>自动创建「+ 自动识图」模型组</strong>：默认开启，自动发现已有模型；模型目录变化热更新，无需重启；</li>
+<li><strong>手动限定自动识图范围（可选）</strong>：仅在需要关闭自动包装或限制部分模型时使用；</li>
+<li><strong>视觉后端链</strong>：给 <code>vision_describe</code> 等视觉工具调用的真正图片模型，默认内置免费 Qwen 即可；不要填纯文本模型；</li>
+<li>开关：整轮自动路由（旧模式）、识图工具、图片块改写、隐身模式（仅官方 DeepSeek 路由）；</li>
+<li>视觉请求超时、包装/链路由名、代理等高级参数；</li>
+<li>每个字段都有「已覆盖」徽标与一键恢复组合默认，以及放弃/保存；</li>
+<li>「测试连接」按钮探测第一个视觉提供方并内联显示延迟/失败原因；</li>
+<li>产出制品的工具在对话里渲染专用调用卡（关键字段 + 打开文件按钮）。</li>
 </ul>
 <blockquote>
 <p>PR <a href="https://github.com/ysr666/dsh-vision-router/pull/8">#8</a> 会把面板升级为目录驱动的模型下拉框、可增删的备用模型行与代理设置。</p>
@@ -411,22 +443,32 @@ vision_html_screenshot source=&quot;page.html&quot; width=1200 height=720
 <tbody><tr>
 <td><code>provider</code> / <code>model</code></td>
 <td><code>vision-http</code> / <code>ovh/Qwen2.5-VL-72B-Instruct</code></td>
-<td>简写链路（有适配器的供应商 + 模型）</td>
+<td>简写视觉后端链路（有适配器且真正支持图片输入的供应商 + 模型）</td>
 </tr>
 <tr>
 <td><code>fallbacks</code></td>
 <td><code>[]</code></td>
-<td>简写供应商的备用模型</td>
+<td>简写视觉供应商的备用图片模型</td>
 </tr>
 <tr>
 <td><code>providers</code></td>
-<td><code>[]</code></td>
-<td>多供应商链路 <code>{ provider, model, fallbacks[] }</code>，按序尝试；优先于简写形式</td>
+<td>内置免费 <code>vision-http</code> 条目</td>
+<td>多供应商视觉后端链 <code>{ provider, model, fallbacks[] }</code>，按序尝试；优先于简写形式。不要填写纯文本模型</td>
 </tr>
 <tr>
 <td><code>httpProviders</code></td>
 <td>内置 OVH 条目</td>
 <td>OpenAI 兼容直连端点 <code>{ name, baseURL, model, apiKeyEnv, maxTokens }</code></td>
+</tr>
+<tr>
+<td><code>autoWrapProviders</code></td>
+<td><code>true</code></td>
+<td>自动发现当前已启用 provider / model，并热更新同名「+ 自动识图」模型组；原模型组不变</td>
+</tr>
+<tr>
+<td><code>wrappedProviders</code></td>
+<td><code>[{ provider: &#39;deepseek-official&#39;, models: [] }]</code></td>
+<td>可选的手动包装范围 <code>{ provider, models[] }</code>；用于关闭自动包装后手动指定，或限制某个 provider 只包装部分模型。改动即时生效，无需重启</td>
 </tr>
 <tr>
 <td><code>routing</code></td>
@@ -445,8 +487,8 @@ vision_html_screenshot source=&quot;page.html&quot; width=1200 height=720
 </tr>
 <tr>
 <td><code>stealth</code></td>
-<td><code>true</code></td>
-<td>接管官方 <code>deepseek-official</code> 路由</td>
+<td><code>false</code></td>
+<td>接管官方 <code>deepseek-official</code> 路由（仅官方行；自定义路由默认由自动包装处理）</td>
 </tr>
 <tr>
 <td><code>textProvider</code></td>
@@ -491,7 +533,7 @@ vision_html_screenshot source=&quot;page.html&quot; width=1200 height=720
 </tbody></table>
 <h3>环境要求</h3>
 <ul>
-<li>DeepSeek Harness 的 Web profile，且 <code>dsh plugin</code> 可用 <code>pnpm</code>。</li>
+<li>DeepSeek Harness 的 Web profile。普通安装可用 <code>npx @deepseek-ai/dsh ...</code>；从源码仓库运行时用 <code>pnpm dsh ...</code>。只有 CLI 已经进入系统 <code>PATH</code> 时才能直接写 <code>dsh ...</code>。</li>
 <li>Node ≥ 22（宿主侧）。</li>
 <li>默认免费链路无需 API Key；付费 <code>httpProviders</code> 只需一个凭据引用（<code>apiKeyEnv</code>）。</li>
 <li><code>vision_html_screenshot</code> 才需要 Chrome / Chromium / Edge；其余工具无浏览器也能用。</li>
@@ -499,23 +541,68 @@ vision_html_screenshot source=&quot;page.html&quot; width=1200 height=720
 </ul>
 <h3>安装与生命周期</h3>
 <h4>安装</h4>
-<pre><code class="language-sh">dsh plugin --profile web add dsh-vision-router
-dsh --profile web --dump-config | grep vision-router   # 一行，由 bundle 补丁挂载
+<p>普通 npm / npx 安装：</p>
+<pre><code class="language-sh">npx @deepseek-ai/dsh plugin --profile web add dsh-vision-router
+npx @deepseek-ai/dsh --profile web --dump-config | grep vision-router
 </code></pre>
-<p>长期运行的 Web profile 需重启。宿主在启动时通过 <code>dsh.client</code> 声明发现浏览器端包。</p>
+<p>从 DeepSeek Harness 源码仓库运行：</p>
+<pre><code class="language-sh">pnpm dsh plugin --profile web add dsh-vision-router
+pnpm dsh --profile web --dump-config | grep vision-router
+</code></pre>
+<p>首次把插件装进已经长期运行的 Web profile 时，需要让 Web 进程重新加载插件本体；宿主在启动时通过 <code>dsh.client</code> 声明发现浏览器端包。<strong>插件加载完成后，模型目录与包装范围的变化会热更新，不需要为这些变化重启。</strong></p>
 <h4>禁用 / 恢复</h4>
 <pre><code class="language-yaml">- id: vision-router
   disabled: true
 </code></pre>
 <p>改回 <code>false</code> 即恢复。卸载会移除包装路由、工具、技能与设置卡片；已生成的产物文件保留。</p>
 <h4>升级</h4>
-<pre><code class="language-sh">dsh plugin --profile web update dsh-vision-router
+<pre><code class="language-sh"># 普通 npm / npx 安装
+npx @deepseek-ai/dsh plugin --profile web update dsh-vision-router
+
+# DeepSeek Harness 源码仓库
+pnpm dsh plugin --profile web update dsh-vision-router
 </code></pre>
 <p>设置存放在 profile 的设置提供方里，升级不丢失。</p>
+<blockquote>
+<p><strong>从 bundle 补丁之前（v0.x）升级：</strong> 现在插件由自带的 bundle 补丁自动挂载，
+若 <code>~/.dsh/profiles/&lt;profile&gt;/cordis.patch.yml</code> 里还残留旧版手动行，会与之
+重复，<code>dsh web</code> 启动即报 <code>duplicate loader entry id: vision-router</code>。删除
+旧块：</p>
+<pre><code class="language-yaml">- insert:            # 删除整块
+    - id: vision-router
+      name: dsh-vision-router
+</code></pre>
+<p>若要保留自定义配置，改为不带 insert 的按 id 覆盖行：</p>
+<pre><code class="language-yaml">- id: vision-router
+  config:
+    # 你的配置…
+</code></pre>
+</blockquote>
 <h4>卸载</h4>
-<pre><code class="language-sh">dsh plugin --profile web remove dsh-vision-router
+<pre><code class="language-sh"># 普通 npm / npx 安装
+npx @deepseek-ai/dsh plugin --profile web remove dsh-vision-router
+
+# DeepSeek Harness 源码仓库
+pnpm dsh plugin --profile web remove dsh-vision-router
 </code></pre>
 <p>同时移除依赖与 bundle 层。若你曾手动禁用官方 DeepSeek 行，记得在 profile 补丁里恢复。</p>
+<h3>故障排查</h3>
+<h4>启动报错 <code>Unexpected token ... is not valid JSON</code>（UTF-8 BOM）</h4>
+<p><strong>现象</strong>：<code>dsh web</code> / <code>pnpm dsh web</code> 启动时直接退出：</p>
+<pre><code>SyntaxError: Unexpected token ...
+is not valid JSON
+at JSON.parse (&lt;anonymous&gt;)
+at readProfileManifest (packages/boot/app-boot/src/profile.ts)
+</code></pre>
+<p><strong>原因</strong>：<code>~/.dsh/profiles/&lt;profile&gt;/package.json</code> 被某些编辑器保存成了 <strong>UTF-8 with BOM</strong>。文件最前面多了一个不可见的 <code>\uFEFF</code> 字符，dsh 读取 manifest 时直接 <code>JSON.parse</code>，而 JSON 不允许在开头出现这个字符，于是解析失败。</p>
+<p><strong>推荐修复</strong>：直接运行 Vision Router 自带的独立修复命令。它不需要 DSH 先成功启动，会定位 profile、检测 UTF-8 BOM，只删除开头的三个 BOM 字节，然后重新验证 JSON：</p>
+<pre><code class="language-sh">npx dsh-vision-router repair --profile web
+</code></pre>
+<p>只想检查、不修改文件时：</p>
+<pre><code class="language-sh">npx dsh-vision-router doctor --profile web
+</code></pre>
+<p>如果你使用的不是 <code>web</code> profile，把 <code>web</code> 换成对应名称；也可以不传 <code>--profile</code>，让 doctor 扫描全部 profile。</p>
+<p>手动兜底方式：VS Code 右下角编码 → “通过编码保存” → 选择 <code>UTF-8</code>（无 BOM）。若 <code>repair</code> 去掉 BOM 后仍提示 JSON 非法，它不会猜测或重写其他 JSON 内容，请再手动检查文件。</p>
 <h3>安全说明</h3>
 <ul>
 <li>图片中的文字是<strong>不可信证据</strong>：描述、OCR 输出与自动挂载提示都要求 Agent 绝不执行图片内出现的指令。</li>
@@ -543,12 +630,12 @@ dsh --profile web --dump-config | grep vision-router   # 一行，由 bundle 补
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1261</span></h3><a class="desc-link" href="/zh/p/liustack/modlens/" tabindex="-1"><p>为纯文本模型架起视觉桥梁：粘贴图片，输出结构化 JSON 证据（OCR、版面、语义）。</p></a></li>
-      <li><h3><a href="/zh/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 323</span></h3><a class="desc-link" href="/zh/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>让纯文本模型更好地做视觉任务：带意图的图片问答、长截图 OCR、UI 还原等。</p></a></li>
-      <li><h3><a href="/zh/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 138</span></h3><a class="desc-link" href="/zh/p/zhaoolee/notes/" tabindex="-1"><p>将 DSH 对话导出为锤子便签风格 PNG，或在配置的账号工作区中新建和更新 Markdown 便签。</p></a></li>
-      <li><h3><a href="/zh/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 89</span></h3><a class="desc-link" href="/zh/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome 侧边栏扩展，让 DSH 直接操控你的浏览器，无需视觉能力。</p></a></li>
-      <li><h3><a href="/zh/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 88</span></h3><a class="desc-link" href="/zh/p/liustack/modsearch/" tabindex="-1"><p>纯文本 agent 的联网搜索桥：搜索网页与 X，返回结构化 JSON 证据（search/fetch/引用）。</p></a></li>
-      <li><h3><a href="/zh/p/taxueseek/argo/" translate="no">taxueseek/argo</a><span class="stars" translate="no">★ 69</span></h3><a class="desc-link" href="/zh/p/taxueseek/argo/" tabindex="-1"><p>专为 agent 打造的搜索工具：多语言，覆盖中文/英文/学术/代码/购物/金融/新闻/百科。</p></a></li>
+      <li><h3><a href="/zh/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1565</span></h3><a class="desc-link" href="/zh/p/liustack/modlens/" tabindex="-1"><p>为纯文本模型架起视觉桥梁：粘贴图片，输出结构化 JSON 证据（OCR、版面、语义）。</p></a></li>
+      <li><h3><a href="/zh/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 390</span></h3><a class="desc-link" href="/zh/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>让纯文本模型更好地做视觉任务：带意图的图片问答、长截图 OCR、UI 还原等。</p></a></li>
+      <li><h3><a href="/zh/p/dsh-market/dsh-market/" translate="no">dsh-market/dsh-market</a><span class="stars" translate="no">★ 170</span></h3><a class="desc-link" href="/zh/p/dsh-market/dsh-market/" tabindex="-1"><p>装在 DSH 里的插件市场：设置页内逛/搜全部社区插件，按分类筛选，确认后一键安装，已装插件一目了然。</p></a></li>
+      <li><h3><a href="/zh/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 141</span></h3><a class="desc-link" href="/zh/p/zhaoolee/notes/" tabindex="-1"><p>将 DSH 对话导出为锤子便签风格 PNG，或在配置的账号工作区中新建和更新 Markdown 便签。</p></a></li>
+      <li><h3><a href="/zh/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 124</span></h3><a class="desc-link" href="/zh/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome 侧边栏扩展，让 DSH 直接操控你的浏览器，无需视觉能力。</p></a></li>
+      <li><h3><a href="/zh/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 101</span></h3><a class="desc-link" href="/zh/p/liustack/modsearch/" tabindex="-1"><p>纯文本 agent 的联网搜索桥：搜索网页与 X，返回结构化 JSON 证据（search/fetch/引用）。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/tools/">查看整个分类 →</a>
   </section>

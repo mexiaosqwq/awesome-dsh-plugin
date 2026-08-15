@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness 插件</p>
       <h1 translate="no"><span class="owner">nonewind/</span><wbr><span class="name">dsh-spend</span></h1>
       <div class="specrow">
-        <span>Star 数 <b>★ 2</b></span>
+        <span>Star 数 <b>★ 4</b></span>
         <span>分类 <a href="/zh/ui/">UI 增强</a></span>
         <span>收录于 <b>2026-08-14</b></span>
         <span>npm <a href="https://www.npmjs.com/package/dsh-spend" rel="noopener" translate="no">dsh-spend</a></span>
@@ -202,19 +202,14 @@ footer p+p{margin-top:.5rem}
 <ul>
 <li><p><strong>悬浮胶囊</strong>（右下角）：始终显示预计费用与总 Token；</p>
 </li>
-<li><p><strong>hover</strong>：浮现摘要预览（费用、Token、输入 / 输出 / 缓存读、调用次数）；</p>
+<li><p><strong>hover</strong>：浮现摘要预览（费用、Token、输入 / 输出 / 缓存读、调用次数、<strong>今日小计</strong>）；</p>
 </li>
-<li><p><strong>点击</strong>：展开完整详情面板，展示：</p>
+<li><p><strong>点击</strong>：展开详情面板，四个标签页；面板顶部有<strong>工作区筛选</strong>下拉（按项目限定全部统计口径，支持逐级下钻子目录）：</p>
 <ul>
-<li><strong>总览卡片</strong>：<strong>预计花费（月）</strong>（订阅费 + 按量估算的真实口径，悬停可见构成）+ 按 token 估算费用 + 各桶 Token / 调用 / 会话；</li>
-<li><strong>计划用量</strong>：<strong>自动识别</strong>每个提供商的计费计划（带&quot;自动识别&quot;徽章）——<strong>Code Plan</strong>（订阅制：显示订阅费与周期额度使用量/剩余量，如 OpenCode Go $10/月、OpenAI Codex $20/月）与 <strong>Token Plan</strong>（按 token 计费：已用费用、可选充值余额与剩余），进度条 ≥80% 变黄提示；</li>
-<li><strong>时间曲线</strong>：按小时的 Token / 费用曲线（SVG 手绘，无第三方依赖；Token 模式画输入 / 输出 / 缓存读三条线，费用模式为面积图，悬停显示该小时明细；默认窗口 72 小时，可配置）；</li>
-<li><strong>按提供商统计</strong>：每个 AI 提供商的调用、token 与费用占比（自动汇总，计价按提供商精确匹配）；</li>
-<li><strong>按模型统计</strong>：每个模型的调用次数、各桶 token 数与费用占比；</li>
-<li><strong>按日期统计</strong>：每日调用与费用（最近 31 天）；</li>
-<li><strong>按会话统计</strong>：费用最高的会话（工作目录、调用次数、Token、占比）；</li>
-<li><strong>最近调用</strong>：最近 50 次调用的时间、模型、会话、轮次/步骤、token 明细与单次费用；</li>
-<li><strong>计费单价表</strong>：当前生效的费率（便于核对估算口径）。</li>
+<li><strong>总览</strong>（仪表盘，参考主流用量面板的 KPI + 趋势布局）：<strong>统计栏</strong>（预计花费（月）+ 构成、<strong>当月预计</strong>（本月按量外推）、按 token 估算、总 Token、调用、会话、<strong>平均 / 次</strong>、<strong>缓存命中率</strong>、<strong>月预算</strong>（可选配置，超 80% 胶囊变黄、超 100% 变红）、<strong>活跃天数 / 连续使用</strong>）+ <strong>计划用量</strong>（自动识别 Code/Token 计划、档位、额度使用与剩余）+ 72 小时时间曲线 + <strong>活跃热力图</strong>（近 52 周，GitHub 风格，颜色深度 = 当日 Token 量，悬停看 Token / 费用 / 调用）+ <strong>费用 Top 提供商 / Top 模型</strong>（各 6 行）+ 近 31 天趋势；</li>
+<li><strong>今日</strong>：当天的调用数、Token 与费用小结 + <strong>今日逐小时</strong>的 Token / 费用图表；</li>
+<li><strong>性能</strong>：每个模型的<strong>首字延时（TTFT）均值 / P50 / P90、生成速度（tokens/s）、总延迟均值</strong>，以及按小时的 TTFT / 速度曲线；</li>
+<li><strong>调用明细</strong>：<strong>每个会话 × 模型</strong>的调用次数、token 与费用明细 + <strong>按工作目录统计</strong>（各项目会话数 / 模型数 / 调用 / 费用）+ <strong>按会话统计</strong> + <strong>最近调用</strong>（<strong>费用远超均值的异常调用标红点</strong>）+ <strong>计费单价表</strong>，可在<strong>独立窗口</strong>中打开（随主窗口自动刷新，支持 <strong>CSV / JSON / 调用明细 CSV 导出</strong>）。</li>
 </ul>
 </li>
 </ul>
@@ -331,7 +326,8 @@ footer p+p{margin-top:.5rem}
 <li>悬浮窗口通过插件自己的 React root 挂在 <code>document.body</code> 上（<code>position: fixed; right: 20px; bottom: 20px</code>），卸载时自动移除。</li>
 <li>直接回放 <code>$DSH_HOME/sessions</code> 下所有会话的持久化日志（zstd 分帧逐帧解码），按 token-meter 的语义聚合：<code>assistant/chunk</code> 的 usage 为早期样本，<code>assistant/message</code> 的 usage 为同一 (turn, step) 的最终样本并<strong>替换</strong>早期样本，因此不会重复计数；当前内存中的活动会话事件也会合并进来。</li>
 <li>费用 = Σ(各桶 token × 对应单价 / 1e6)，单价解析<strong>按提供商自动匹配</strong>：先找 (provider, model) 精确行，再找通用 model 行，最后回退默认单价——因此每个 AI 提供商（如 opencode-go 与 openai-codex）都按其官方价目各自计费，互不干扰。</li>
-<li>统计维度：总账 / 按提供商 / 按模型 / 按小时（0 填充的连续时间序列，用于曲线图）/ 按天 / 按会话 / 最近调用。</li>
+<li>统计维度：总账 / 按提供商 / 按模型 / 按小时（0 填充的连续时间序列，用于曲线图）/ 按天 / 按会话 / 最近调用 / 性能（每步首字延时 TTFT、生成速度 tokens/s、总延迟，按模型与按小时聚合）/ 会话 × 模型明细。</li>
+<li>性能口径：TTFT = 请求（<code>request/header</code>）→ 首个内容 chunk；生成时长 = 首 → 末内容 chunk；tokens/s = 输出 token ÷ 生成时长。工具调用后的续写步骤没有独立请求日志，其 TTFT 以 <code>step/start</code> 为起点<strong>估算</strong>（样本带 <code>ttftEstimated</code> 标记）。</li>
 <li>快照按「会话文件大小 + mtime + 活动会话事件数」做签名缓存，数据未变时直接返回缓存。</li>
 </ul>
 <h3>安装</h3>
@@ -366,6 +362,7 @@ dsh web
   maxRecentCalls: 50       # 最近调用最多展示行数
   seriesHours: 72          # 时间曲线窗口（小时，服务端按此出 0 填充连续序列）
   refreshSeconds: 30       # 悬浮窗自动刷新间隔（秒，&gt;= 5）
+  monthlyBudget: 50        # 可选：月度花费预算（单位同 currency），UI 显示已用/剩余并告警
   plans:                   # 计费计划：判断 Token Plan / Code Plan 并展示使用量与剩余量
     - provider: opencode-go
       type: token          # token 计费：已用费用（估算）；balance 为充值余额（可选）
@@ -432,7 +429,7 @@ Token Plan 的「剩余」= 配置的充值余额 − 累计已用费用；Code 
 <ul>
 <li>DeepSeek：<a href="https://api-docs.deepseek.com/quick_start/pricing/">官方定价页</a>（2026-08-14 抓取）。*DeepSeek 的上下文硬盘缓存自动生效、<strong>无单独缓存写入计费项</strong>，故 <code>cacheWritePerMillion: 0</code>。</li>
 <li>OpenAI：<a href="https://platform.openai.com/docs/pricing">官方定价页</a>（2026-07-30 降价后），缓存写 = 未命中输入 × 1.25。Luna 已降 80%（$1→$0.20 输入 / $6→$1.20 输出）。</li>
-<li>⚠️ <strong>DeepSeek 将于 2026-08-17 起改为峰谷定价</strong>（高峰 01:00–04:00 / 06:00–10:00 UTC，空闲为高峰一半）：v4-flash 高峰 $0.014(命中)/$0.44(未命中)/$1.32(输出)，空闲减半；v4-pro 高峰 $0.044/$1.32/$3.96。<strong>届时请更新本表</strong>（插件目前按单一价格计算，不支持按时段计价）。</li>
+<li>⚡ <strong>DeepSeek 峰谷计价已内置</strong>（2026-08-17 00:00 北京时间生效；高峰 09:00–12:00 / 14:00–18:00 本地时间，其余空闲为高峰一半）：v4-flash 高峰 $0.014(命中)/$0.44(未命中)/$1.32(输出)、空闲减半；v4-pro 高峰 $0.044/$1.32/$3.96、空闲减半。计价行可带 <code>schedule</code>（<code>effectiveAt</code> + <code>peakHours</code> + <code>peak</code>/<code>offPeak</code> 价格），<strong>每条调用按自身发生时刻与时段计价</strong>——8/17 前按上表 legacy 价，之后按峰谷价，历史调用不重算（计费单价表中带&quot;峰谷计价&quot;徽章）。</li>
 <li>⚠️ <strong>OpenCode Go 是订阅制</strong>（非按 token 计费）：其用量不按上表 token 单价扣费，而是消耗 $10/月订阅的美元额度（5h $12 / 周 $30 / 月 $60）——「按 token 估算」仅作相对占比参考，真实花费看「预计花费（月）」与计划卡片。</li>
 <li>若你的 provider 经代理中转计费（非官方直连），请按代理实际账单覆盖对应模型的单价。</li>
 </ul>
@@ -473,12 +470,12 @@ reasoning 计入 output 桶的细分（如日志提供 <code>reasoningTokens</co
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 1880</span></h3><a class="desc-link" href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>DSH Web UI 插件与皮肤合集：任务看板、git 图、右侧面板、远程移动端 UI、桌宠、实时 token 统计与皮肤中心。</p></a></li>
-      <li><h3><a href="/zh/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 876</span></h3><a class="desc-link" href="/zh/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code 风格全屏终端 UI：像素鲸鱼顶栏、实时工作状态行、思考流式展开。</p></a></li>
-      <li><h3><a href="/zh/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 740</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>侧边栏完整工作台：内置文件渲染编辑、终端、Git 与子代理，支持三方插件注册新 Tab。</p></a></li>
-      <li><h3><a href="/zh/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 132</span></h3><a class="desc-link" href="/zh/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>DeepSeek Harness 的终端 UI（TUI）。</p></a></li>
-      <li><h3><a href="/zh/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 126</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex 风格的 `@file` 文件引用，输入框里直接搜索并引用工作区文件。</p></a></li>
-      <li><h3><a href="/zh/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 82</span></h3><a class="desc-link" href="/zh/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>对话内生成式 UI：模型把交互式 HTML 卡片直接画进会话流，带流式预览与沙箱渲染。</p></a></li>
+      <li><h3><a href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 2290</span></h3><a class="desc-link" href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>DSH Web UI 插件与皮肤合集：任务看板、git 图、右侧面板、远程移动端 UI、桌宠、实时 token 统计与皮肤中心。</p></a></li>
+      <li><h3><a href="/zh/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 1065</span></h3><a class="desc-link" href="/zh/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code 风格全屏终端 UI：像素鲸鱼顶栏、实时工作状态行、思考流式展开。</p></a></li>
+      <li><h3><a href="/zh/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 935</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>侧边栏完整工作台：内置文件渲染编辑、终端、Git 与子代理，支持三方插件注册新 Tab。</p></a></li>
+      <li><h3><a href="/zh/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 173</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex 风格的 `@file` 文件引用，输入框里直接搜索并引用工作区文件。</p></a></li>
+      <li><h3><a href="/zh/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 143</span></h3><a class="desc-link" href="/zh/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>DeepSeek Harness 的终端 UI（TUI）。</p></a></li>
+      <li><h3><a href="/zh/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 92</span></h3><a class="desc-link" href="/zh/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>对话内生成式 UI：模型把交互式 HTML 卡片直接画进会话流，带流式预览与沙箱渲染。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/ui/">查看整个分类 →</a>
   </section>

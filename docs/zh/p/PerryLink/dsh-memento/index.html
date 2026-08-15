@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness 插件</p>
       <h1 translate="no"><span class="owner">PerryLink/</span><wbr><span class="name">dsh-memento</span></h1>
       <div class="specrow">
-        <span>Star 数 <b>★ 2</b></span>
+        <span>Star 数 <b>★ 3</b></span>
         <span>分类 <a href="/zh/memory/">记忆</a></span>
         <span>收录于 <b>2026-08-14</b></span>
       </div>
@@ -194,7 +194,10 @@ footer p+p{margin-top:.5rem}
 <a href="https://www.npmjs.com/package/@deepseek-ai/dsh"><img src="https://img.shields.io/badge/dsh-0.1.0--rc.6-4e51e8" alt="dsh"></a>
 <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933" alt="node"></a>
 <a href=""><img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey" alt="platform"></a>
-<a href=""><img src="https://img.shields.io/badge/build-none%20%28pure%20ESM%29-8a6d3b" alt="no build step"></a></p>
+<a href=""><img src="https://img.shields.io/badge/build-none%20%28pure%20ESM%29-8a6d3b" alt="no build step"></a>
+<a href="https://www.npmjs.com/package/dsh-memento"><img src="https://img.shields.io/npm/v/dsh-memento" alt="npm version"></a>
+<a href="https://www.npmjs.com/package/dsh-memento"><img src="https://img.shields.io/npm/dm/dsh-memento" alt="npm downloads"></a>
+<a href="https://github.com/PerryLink/dsh-memento/actions/workflows/ci.yml"><img src="https://github.com/PerryLink/dsh-memento/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
 <p><a href="https://github.com/PerryLink/dsh-memento/blob/main/README.md">English</a> · <a href="https://github.com/PerryLink/dsh-memento/blob/main/README.zh.md">中文</a> · <a href="https://github.com/PerryLink/dsh-memento/blob/main/README.es.md">Español</a> · <a href="https://github.com/PerryLink/dsh-memento/blob/main/README.pt.md">Português</a> · <a href="https://github.com/PerryLink/dsh-memento/blob/main/README.hi.md">हिन्दी</a></p>
 <blockquote>
 <p>别的记忆插件卖<strong>仓库</strong>，dsh-memento 卖<strong>接缝</strong>：类型安全的 <code>ctx.memory</code> 服务、模型绕不过去的写入审批门、能从会话日志重建的审计链。DeepSeek Harness 的原生第一方记忆——记忆协议 + 信任门 + 审计，零网络、零凭据。</p>
@@ -202,7 +205,7 @@ footer p+p{margin-top:.5rem}
 <h3>✨ 为什么是 dsh-memento？</h3>
 <ul>
 <li><strong>它是能力接缝，不是又一个 store。</strong> Service Definition（<code>ctx.memory</code>）+ 本地 SQLite Provider（<code>node:sqlite</code>，WAL，<code>0600</code>）+ Consumer（<code>memory</code> 工具 + 冻结快照注入）。任何未来的插件——dsh-claude-move 的 seed 集成、桥接、面板——都通过<strong>同一个门</strong>读写<strong>同一份</strong> store。</li>
-<li><strong>审批门不可绕过。</strong> 每条写路径（<code>add</code>/<code>replace</code>/<code>remove</code>/<code>seed</code>）都被强制经过审批 waterfall，且强制点在<strong>服务内部</strong>而非工具层。<code>writePolicy: ask | auto | off</code> 是模型看不见、改不了的配置；会话级 <code>never</code> 姿态依旧先于一切。</li>
+<li><strong>审批门不可绕过。</strong> 每条写路径（<code>add</code>/<code>replace</code>/<code>remove</code>/<code>seed</code>）都被强制经过审批 waterfall，且强制点在<strong>服务内部</strong>而非工具层。<code>writePolicy: ask | auto | off</code> 是模型看不见、改不了的配置；会话级 <code>never</code> 姿态依旧先于一切。<code>replace</code>/<code>remove</code>/<code>consolidate</code> 的审批载荷携带将被改动的条目全文——批准什么就看到什么；被拒的写同样落 <code>*-denied</code> 审计行。</li>
 <li><strong>模型可见 ⟺ 落盘。</strong> 注入的快照逐字进入 <code>request/header.system</code>；每次写都能从 <code>approval/asked</code>（完整载荷）+ <code>approval/decided</code>（结果）+ 插件自有审计表重建。</li>
 <li><strong>有界且诚实。</strong> 每轨每层硬字符预算（默认 user 2000 / agent 4000）。写满<strong>返回结构化错误</strong>（用量 + 上限）——模型整合后重试。绝不截断、绝不自动压缩。</li>
 </ul>
@@ -245,7 +248,7 @@ dsh --profile web --dump-config               # 应看到 &quot;# == dsh-memento
 <td>模型读写、带用量头的冻结快照、两段式召回、用户侧命令、浏览器抽屉</td>
 </tr>
 </tbody></table>
-<p><strong>双轨 × 双层 × per-agent 键。</strong> <code>user</code> 轨 = 用户画像（偏好、沟通风格、雷区）；<code>agent</code> 轨 = 环境事实、项目约定、教训。每轨分 <code>user-global</code>（跨工作区）与 <code>workspace</code>（按会话 cwd）两层——学 Codex 的合并分层，不学 Hermes 的纯全局。第三维按会话 <code>agentPreset</code> 隔离条目（per-agent 作用域）；无 preset 的条目留在人人可见的共享层。</p>
+<p><strong>双轨 × 双层 × per-agent 键。</strong> <code>user</code> 轨 = 用户画像（偏好、沟通风格、雷区）；<code>agent</code> 轨 = 环境事实、项目约定、教训。每轨分 <code>user-global</code>（跨工作区）与 <code>workspace</code>（按会话 cwd）两层——学 Codex 的合并分层，不学 Hermes 的纯全局。第三维按会话 <code>agentPreset</code> 隔离条目（per-agent 作用域）；无 preset 的条目留在人人可见的共享层。会话内读与写定位遵循同一可见集：会话只能看到（<code>replace</code>/<code>remove</code> 也只能改到）共享条目 + 本 agent 条目，<code>workspace</code> 条目仅限本会话 cwd；管理面（<code>/memory</code>、面板）保持跨 agent 全量视图。</p>
 <p><strong>冻结快照。</strong> 快照在会话首个 prompt 组装时渲染一次（SQLite 同步读 + 按会话缓存），会话内不再变化——前缀缓存天然稳定。会话内变更只落盘 + 落审计。</p>
 <pre><code>Consumer: memory 工具           Consumer: 冻结快照（systemPrompt 段，顺序 -50）
    add/replace/remove/query        按会话冻结，带用量头
@@ -259,7 +262,8 @@ Provider: lib/store.mjs —— node:sqlite（WAL，0600），条目表+审计表
 </code></pre>
 <h3>🧰 安装与卸载</h3>
 <pre><code class="language-sh">dsh plugin --profile &lt;name&gt; add ./dsh-memento        # 本地 checkout（无构建步骤）
-dsh plugin --profile &lt;name&gt; add git+https://github.com/PerryLink/dsh-memento.git   # GitHub 安装；npm 首发后可用
+dsh plugin --profile &lt;name&gt; add dsh-memento          # npm 包（0.2.0 起已发布）
+dsh plugin --profile &lt;name&gt; add git+https://github.com/PerryLink/dsh-memento.git   # GitHub 安装
 dsh plugin --profile &lt;name&gt; remove dsh-memento       # 卸载：库与会话日志保留
 </code></pre>
 <p>卸载后记忆库与记录过记忆活动的会话日志保留，旧会话仍可正常加载。</p>
@@ -281,7 +285,7 @@ dsh plugin --profile &lt;name&gt; remove dsh-memento       # 卸载：库与会�
 <tr>
 <td><code>dbPath</code></td>
 <td><code>&#39;&#39;</code> → <code>$DSH_HOME/dsh-memento/memory.db</code></td>
-<td>绝对路径，或相对 <code>$DSH_HOME</code></td>
+<td>绝对路径，或相对 <code>$DSH_HOME</code>；<code>$DSH_HOME</code> 未导出时（Windows 默认——<code>dsh web</code> 不会把解析出的主目录写回环境变量）两者都回退 <code>~/.dsh</code></td>
 </tr>
 <tr>
 <td><code>budgets.user.userGlobal</code> / <code>budgets.user.workspace</code></td>
@@ -358,7 +362,7 @@ dsh plugin --profile &lt;name&gt; remove dsh-memento       # 卸载：库与会�
 <ul>
 <li><strong><code>memory</code></strong> —— add/replace/remove/consolidate/query，工具描述内嵌 Save/Skip 行为指引（存用户偏好、纠正、环境事实、项目约定、教训；跳过琐碎事实、可再查的百科知识、大数据转储、一次性路径）。写走审批门，读免费；replace/remove 用<strong>唯一子串</strong>定位（歧义时报候选清单）；consolidate 一次审批 + 一次原子写把 1..20 条整合为一条。</li>
 <li><strong><code>memory_recall</code></strong> —— 两段式召回：有界记忆匹配 <strong>+</strong> 经 <code>ctx.sessionQuery</code> 的近期会话历史匹配（服务缺失时优雅降级为纯记忆结果）。</li>
-<li><strong><code>/memory</code></strong> —— 用户触发命令（非模型回合）：<code>list</code> · <code>query &lt;词&gt;</code> · <code>add [--track=user|agent] [--scope=user-global|workspace] &lt;文本&gt;</code> · <code>remove [选项] &lt;子串&gt;</code> · <code>consolidate [选项] &lt;子串...&gt; =&gt; &lt;新文本&gt;</code> · <code>proposals [approve|dismiss &lt;id&gt;]</code> · <code>budgets</code> · <code>audit</code> · <code>export</code>。命令写走同一 waterfall 与策略；审计落插件审计表 + <code>command/done</code>。<code>export</code> 只读，把所有条目 + 预算导出为一份 JSON 文档（备份/迁移）。</li>
+<li><strong><code>/memory</code></strong> —— 用户触发命令（非模型回合）：<code>list</code> · <code>query &lt;词&gt;</code> · <code>add [--track=user|agent] [--scope=user-global|workspace] &lt;文本&gt;</code> · <code>remove [选项] &lt;子串&gt;</code> · <code>consolidate [选项] &lt;子串...&gt; =&gt; &lt;新文本&gt;</code> · <code>proposals [approve|dismiss &lt;id&gt;]</code> · <code>budgets</code> · <code>audit</code> · <code>export</code> · <code>import &lt;路径&gt;</code>。命令写走同一 waterfall 与策略；审计落插件审计表 + <code>command/done</code>。<code>export</code> 只读，把所有条目 + 预算导出为一份 JSON 文档；<code>import</code> 把它恢复回来（文件路径或内联 JSON，单次审批、预算预检）——备份/迁移完整闭环。导入条目获得新 id 与新时间戳；提案、审计行与召回计数不迁移。</li>
 <li><strong>Auto-capture 提案</strong> —— 会话压缩成功后，摘要落为待审批记忆提案（<code>agent/workspace</code>）；approve 经审批门写入记忆，dismiss 丢弃。待审批提案出现在冻结快照与面板中。</li>
 <li><strong>Web 面板</strong> —— 零构建 <code>dsh.client</code> 抽屉：按轨/层浏览条目、搜索、预算用量条、审计尾。设计上只读：写与审批走 <code>memory</code> 工具与内置审批 UI。</li>
 </ul>
@@ -435,7 +439,7 @@ dsh plugin --profile &lt;name&gt; remove dsh-memento       # 卸载：库与会�
 <td><strong>原生第一方</strong>补充：目标一致、无需外部服务，两者可共存</td>
 </tr>
 </tbody></table>
-<p>命名已定 <strong><code>dsh-memento</code></strong>（npm 与 GitHub 均空闲）。不用 <code>dsh-recall</code>（与 dsh-external/Recall 混淆），不用已删除的旧名 <code>dsh-memory</code>。</p>
+<p>命名已定 <strong><code>dsh-memento</code></strong>（npm 与 GitHub 均已发布）。不用 <code>dsh-recall</code>（与 dsh-external/Recall 混淆），不用已删除的旧名 <code>dsh-memory</code>。</p>
 <h3>🔒 安全边界</h3>
 <ul>
 <li><strong>只消费公开服务</strong>（<code>tools</code>、<code>systemPrompt</code>、审批 seam）。不修改引擎 / agent-loop / apiproxy / 官方 UI 包。</li>
@@ -451,7 +455,7 @@ dsh plugin --profile &lt;name&gt; remove dsh-memento       # 卸载：库与会�
 </ul>
 <h3>🧪 开发</h3>
 <pre><code class="language-sh">npm install
-npm test                # node --test：103 个测试——预算、唯一子串、审批策略、store、快照、mock ctx 集成（S2/S3 不变量）、V2 命令/召回/面板
+npm test                # node --test：115 个测试——预算、唯一子串、审批策略、store、快照、mock ctx 集成（S2/S3 不变量）、V2 命令/召回/面板/导入
 npm run typecheck       # tsc --checkJs 类型检查门（index.mjs / lib / scripts）
 npm run check:coverage  # 行覆盖率门：lib ≥90%、index.mjs ≥85%、全部 ≥90%
 npm run check:readmes   # 五语 README 一致性门
@@ -459,6 +463,8 @@ npm run check:readmes   # 五语 README 一致性门
 <p><code>lib/</code> 零 DSH 依赖（仅 node: 内置模块）；DSH 依赖只出现在 <code>index.mjs</code>。完整纪律见 <a href="https://github.com/PerryLink/dsh-memento/blob/main/AGENTS.md">AGENTS.md</a>；设计决策见 <a href="https://github.com/PerryLink/dsh-memento/blob/main/ARCHITECTURE.md">ARCHITECTURE.md</a>。</p>
 <h3>🏷 话题</h3>
 <p>建议的 GitHub topics：<code>dsh</code> · <code>dsh-plugin</code> · <code>deepseek-harness</code> · <code>memory</code> · <code>agent-memory</code> · <code>approval</code> · <code>audit</code> · <code>sqlite</code> · <code>cordis</code> · <code>llm</code></p>
+<h3>👥 贡献者</h3>
+<p>特别感谢 <a href="https://github.com/Niuniu-Sir">@Niuniu-Sir</a> 的 issue <a href="https://github.com/PerryLink/dsh-memento/issues/1">#1</a>——这份详尽的启动崩溃报告促成了 0.3.1 中 <code>~/.dsh</code> 回退的落地。</p>
 <h3>📄 许可证</h3>
 <p>Apache License 2.0——见 <a href="https://github.com/PerryLink/dsh-memento/blob/main/LICENSE">LICENSE</a>。不分发任何第三方代码；见 <a href="https://github.com/PerryLink/dsh-memento/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>。</p>
 
@@ -477,12 +483,12 @@ npm run check:readmes   # 五语 README 一致性门
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/LoserFox/distill/" translate="no">LoserFox/distill</a><span class="stars" translate="no">★ 15</span></h3><a class="desc-link" href="/zh/p/LoserFox/distill/" tabindex="-1"><p>自动对话蒸馏：后台 subagent 反省 + 技能 create/update。</p></a></li>
-      <li><h3><a href="/zh/p/omdsh-dev/dsh-mnemon/" translate="no">omdsh-dev/dsh-mnemon</a><span class="stars" translate="no">★ 14</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-mnemon/" tabindex="-1"><p>Mnemon 深度集成：本地三层记忆（Runtime Memory、可检索 Documents、受监督 Memory Spaces）。</p></a></li>
+      <li><h3><a href="/zh/p/omdsh-dev/dsh-mnemon/" translate="no">omdsh-dev/dsh-mnemon</a><span class="stars" translate="no">★ 23</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-mnemon/" tabindex="-1"><p>Mnemon 深度集成：本地三层记忆（Runtime Memory、可检索 Documents、受监督 Memory Spaces）。</p></a></li>
+      <li><h3><a href="/zh/p/LoserFox/distill/" translate="no">LoserFox/distill</a><span class="stars" translate="no">★ 16</span></h3><a class="desc-link" href="/zh/p/LoserFox/distill/" tabindex="-1"><p>自动对话蒸馏：后台 subagent 反省 + 技能 create/update。</p></a></li>
       <li><h3><a href="/zh/p/modusensus/dsh-mneme/" translate="no">modusensus/dsh-mneme</a><span class="stars" translate="no">★ 8</span></h3><a class="desc-link" href="/zh/p/modusensus/dsh-mneme/" tabindex="-1"><p>跨会话记忆：SQLite + 可人工编辑的 Markdown 镜像，后台自动巩固（去重/合并/冲突裁决），提供 6 个记忆工具。</p></a></li>
       <li><h3><a href="/zh/p/nowledge-co/nowledge-mem-deepseek-harness/" translate="no">nowledge-co/nowledge-mem-deepseek-harness</a><span class="stars" translate="no">★ 5</span></h3><a class="desc-link" href="/zh/p/nowledge-co/nowledge-mem-deepseek-harness/" tabindex="-1"><p>给所有 AI 工具和 Agent 共用的一层记忆：注入 Context Bundle、提示时检索、MCP 工具与回合结束 DSH 线程捕获。</p></a></li>
       <li><h3><a href="/zh/p/Jesse-njx/dsh-memory/" translate="no">Jesse-njx/dsh-memory</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/Jesse-njx/dsh-memory/" tabindex="-1"><p>基于 DSH 无损会话日志的引用式记忆：蒸馏出的事实带 `(sessionId, eventRange)` 引用，可随时展开回原始日志片段。</p></a></li>
-      <li><h3><a href="/zh/p/Noelune/unified-agent-memory/" translate="no">Noelune/unified-agent-memory</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/Noelune/unified-agent-memory/" tabindex="-1"><p>多 Agent 共享一个 Obsidian vault：零依赖 Python core（检索/晋升/裁决/遗忘）+ vault 模板 + dsh 插件（memory_search/show/submit/status）。</p></a></li>
+      <li><h3><a href="/zh/p/GIT121995/dsh-memory-gate/" translate="no">GIT121995/dsh-memory-gate</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/GIT121995/dsh-memory-gate/" tabindex="-1"><p>有界本地记忆 + CBDC 权威门控：SQLite + FTS5 claims，作用域召回并给出可解释的采用/核验/忽略决策与完整审计轨迹，/memory 命令，每次注入 ≤3 条/1200 字符，不增加额外模型调用。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/memory/">查看整个分类 →</a>
   </section>

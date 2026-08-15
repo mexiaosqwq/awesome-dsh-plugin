@@ -4,7 +4,14 @@
   <id>https://awesome-dsh-plugin.com/zh/</id>
   <link href="https://awesome-dsh-plugin.com/zh/"/>
   <link rel="self" href="https://awesome-dsh-plugin.com/zh/feed.xml"/>
-  <updated>2026-08-14T17:58:35.167Z</updated>
+  <updated>2026-08-15T00:00:00Z</updated>
+  <entry>
+    <title>mexiaosqwq/want-a-init</title>
+    <id>https://github.com/mexiaosqwq/want-a-init</id>
+    <link href="https://github.com/mexiaosqwq/want-a-init"/>
+    <updated>2026-08-15T00:00:00Z</updated>
+    <summary>模型驱动 /init 命令：让 agent 分析当前仓库并生成/更新高信号 AGENTS.md，并通过常驻 system prompt 提醒持续维护。</summary>
+  </entry>
   <entry>
     <title>609476965/dsh-LorebookMD</title>
     <id>https://github.com/609476965/dsh-LorebookMD</id>
@@ -207,12 +214,5 @@
     <link href="https://github.com/GooodWei/context-vista"/>
     <updated>2026-08-14T00:00:00Z</updated>
     <summary>为 DeepSeek Harness 提供右侧悬浮栏以及 /context 命令，用环形图实时展示当前上下文 token 用量与分配及消费估算。</summary>
-  </entry>
-  <entry>
-    <title>taxueseek/dsh-files</title>
-    <id>https://github.com/taxueseek/dsh-files</id>
-    <link href="https://github.com/taxueseek/dsh-files"/>
-    <updated>2026-08-14T00:00:00Z</updated>
-    <summary>文件上传（彩色附件卡片、会话隔离存储、sha256 去重、TTL 清扫）+ 内容嗅探的 read_document 文档读取（PDF/DOCX/XLSX/TXT）。</summary>
   </entry>
 </feed>

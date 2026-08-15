@@ -305,100 +305,26 @@ dsh plugin --profile web add &quot;link:$PWD/packages/theme-gallery&quot;
 <ol>
 <li>Open <strong>Settings</strong>.</li>
 <li>Open <strong>General</strong>.</li>
-<li>Two tracks are shown side by side under <strong>精选外观 / Curated appearance</strong>:<ul>
-<li><strong>主题 / Themes</strong> — the 15 curated source-neutral token families described above.</li>
-<li><strong>皮肤 / Skins</strong> — 9 complete dsh-web-ui skin replicas (see below).</li>
-</ul>
-</li>
+<li>Find <strong>精选主题 / Curated themes</strong>.</li>
+<li>Search for a theme family and click its card.</li>
 <li>Use DSH&#39;s built-in <strong>Appearance</strong> control to choose Light, Dark, or Follow system.</li>
 </ol>
-<p>The theme and skin tracks are mutually exclusive: activating one clears the other. Skins are
-<strong>session-level try-on</strong> (a refresh returns to the default look); for a persistent skin keep using
-the official skin center (<code>dsh-skin use</code>). No official <code>skin-center</code> configuration is modified.</p>
-<h3>Skins</h3>
-<p>Nine complete client bundles from <a href="https://github.com/zhu1090093659/dsh-web-ui"><code>@linxin666/dsh-skins</code></a>
-are embedded at build time and executed lazily on demand (no external/dynamic URL). Each skin is a
-full replica of the upstream <code>apply()</code> — body attribute, injected CSS and chrome DOM — wrapped by a
-thin engine that guarantees load → apply → mutual exclusion → full teardown on switch or plugin stop.
-A per-skin <strong>accessibility layer</strong> (<code>skins/&lt;id&gt;/a11y.css</code>) applies only contrast fixes (WCAG AA) on
-top of the skin styles: primary-button text on light/hover fills, and semi-transparent code blocks
-entity-ized for stable text contrast. The accessibility layer never deletes upstream skin material.</p>
-<table>
-<thead>
-<tr>
-<th>id</th>
-<th>中文名</th>
-<th>author (skin.json)</th>
-<th>accent</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>qq98</td>
-<td>QQ2008 怀旧版</td>
-<td>dsh-web-ui</td>
-<td>#2b7cd9</td>
-</tr>
-<tr>
-<td>ths</td>
-<td>同花顺风格</td>
-<td>dsh-web-ui</td>
-<td>#e60012</td>
-</tr>
-<tr>
-<td>xp</td>
-<td>Windows XP (Luna)</td>
-<td>dsh-web-ui</td>
-<td>#316ac5</td>
-</tr>
-<tr>
-<td>blue-fantasy</td>
-<td>蓝色幻想</td>
-<td>powerdog996（DreamSkin 社区）· dsh-web-ui 适配</td>
-<td>#4a5fa8</td>
-</tr>
-<tr>
-<td>dragon-heir</td>
-<td>龙的传人</td>
-<td>dsh-web-ui</td>
-<td>#c3272b</td>
-</tr>
-<tr>
-<td>minecraft</td>
-<td>Minecraft 方块世界</td>
-<td>dsh-web-ui</td>
-<td>#7cbd4b</td>
-</tr>
-<tr>
-<td>whale-song</td>
-<td>鲸吟</td>
-<td>dsh-web-ui</td>
-<td>#4d8fd4</td>
-</tr>
-<tr>
-<td>trading</td>
-<td>交易终端</td>
-<td>dsh-web-ui</td>
-<td>#f23645</td>
-</tr>
-<tr>
-<td>miku</td>
-<td>初音未来 · 电子歌姬</td>
-<td>涂山苏苏</td>
-<td>#2e9bff</td>
-</tr>
-</tbody></table>
+<h3>Custom themes (CSS-only)</h3>
+<p>Import a custom theme as JSON. Only CSS custom-property injection runs — <strong>no JavaScript is executed</strong>.</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;my-jade-tweak&quot;,
+  &quot;label&quot;: &quot;My Jade Tweak&quot;,
+  &quot;tokens&quot;: {
+    &quot;--dsw-alias-bg-base&quot;: { &quot;light&quot;: &quot;#fff&quot;, &quot;dark&quot;: &quot;#111&quot; },
+    &quot;--dsw-alias-brand-primary&quot;: { &quot;light&quot;: &quot;#07c160&quot;, &quot;dark&quot;: &quot;#07c160&quot; }
+  }
+}
+</code></pre>
+<p>Rules: must provide <code>id</code>, <code>label</code> and a non-empty <code>tokens</code>; every token key must start with <code>--dsw-</code>; every value must be <code>{ light: &lt;string&gt;, dark: &lt;string&gt; }</code>. <code>id</code> must not conflict with a built-in id. Imported themes support <strong>preview / apply / delete / restore-default</strong>. Any rejected import leaves the current appearance and storage untouched and throws a <code>{ code, message }</code> error.</p>
 <h3>Attribution</h3>
-<p>The 15 source-neutral theme families described at the top are MIT-licensed original palette
-adaptations with no upstream syntax definitions to credit.</p>
-<p>The 9 skin assets are third-party BSD-3-Clause works from the upstream repository
-<code>github.com/zhu1090093659/dsh-web-ui</code> (aggregate <code>@linxin666/dsh-skins</code>), Copyright (c) 2026,
-zhu1090093659. Per-skin authorship follows each <code>skin.json</code> <code>author</code> field:
-<code>dsh-web-ui</code> (the aggregate), <code>powerdog996</code> (blue-fantasy, DreamSkin community) and <code>涂山苏苏</code>
-(miku). Full per-skin license text lives in <code>skins/&lt;id&gt;/LICENSE</code> and the consolidated listing in
-<code>skins/NOTICE.md</code>.</p>
+<p>The package contains compact palette adaptations for a conversational interface, not editor syntax definitions. Theme family names, IDs, UI labels, package metadata, and generated runtime output are source-neutral. The adaptation code and DSH integration are MIT licensed.</p>
 <h3>License</h3>
-<p>The package glue (theme engine, skin engine, accessibility layer, UI, build) is <strong>MIT</strong>. The bundled
-skin assets are <strong>BSD 3-Clause</strong> — see <code>skins/NOTICE.md</code> and each <code>skins/&lt;id&gt;/LICENSE</code>.</p>
+<p>MIT</p>
 
     </div>
     <p class="note"><a href="https://github.com/wsxwj123/dsh-plugins/blob/main/packages/theme-gallery/README.md" rel="noopener">Content from the project README on GitHub ↗</a></p>
@@ -415,11 +341,11 @@ skin assets are <strong>BSD 3-Clause</strong> — see <code>skins/NOTICE.md</cod
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/Small-tailqwq/dsh-deep-whale/" translate="no">Small-tailqwq/dsh-deep-whale</a><span class="stars" translate="no">★ 574</span></h3><a class="desc-link" href="/p/Small-tailqwq/dsh-deep-whale/" tabindex="-1"><p>Whale-girl skin series for the DSH Web UI (maid-atelier).</p></a></li>
-      <li><h3><a href="/p/KinGao294/dsh-skin/" translate="no">KinGao294/dsh-skin</a><span class="stars" translate="no">★ 9</span></h3><a class="desc-link" href="/p/KinGao294/dsh-skin/" tabindex="-1"><p>Codex-style skin switcher plus a custom wallpaper layer with opacity and blur controls.</p></a></li>
-      <li><h3><a href="/p/starslittle/dsh-blue-whale/" translate="no">starslittle/dsh-blue-whale</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/p/starslittle/dsh-blue-whale/" tabindex="-1"><p>DeepSeek-Chat-style blue-whale skin: brand #4D6BFE on light and dark, following the built-in appearance.</p></a></li>
-      <li><h3><a href="/p/PAKIKNOWLEDGE/dsh-client-ui-skin-claude/" translate="no">PAKIKNOWLEDGE/dsh-client-ui-skin-claude</a><span class="stars" translate="no">★ 1</span></h3><a class="desc-link" href="/p/PAKIKNOWLEDGE/dsh-client-ui-skin-claude/" tabindex="-1"><p>Claude-style skin with a warm-black canvas, clay accent, and serif UI that follows the native light and dark themes.</p></a></li>
-      <li><h3><a href="/p/tianyhjg-lab/dsh-font/" translate="no">tianyhjg-lab/dsh-font</a><span class="stars" translate="no">★ 1</span></h3><a class="desc-link" href="/p/tianyhjg-lab/dsh-font/" tabindex="-1"><p>Font switcher for the DSH Web GUI: 99 UI fonts and 31 code fonts with CJK-Latin pairing stacks, instant apply and localStorage persistence.</p></a></li>
+      <li><h3><a href="/p/Small-tailqwq/dsh-deep-whale/" translate="no">Small-tailqwq/dsh-deep-whale</a><span class="stars" translate="no">★ 762</span></h3><a class="desc-link" href="/p/Small-tailqwq/dsh-deep-whale/" tabindex="-1"><p>Whale-girl skin series for the DSH Web UI (maid-atelier).</p></a></li>
+      <li><h3><a href="/p/KinGao294/dsh-skin/" translate="no">KinGao294/dsh-skin</a><span class="stars" translate="no">★ 11</span></h3><a class="desc-link" href="/p/KinGao294/dsh-skin/" tabindex="-1"><p>Codex-style skin switcher plus a custom wallpaper layer with opacity and blur controls.</p></a></li>
+      <li><h3><a href="/p/tianyhjg-lab/dsh-font/" translate="no">tianyhjg-lab/dsh-font</a><span class="stars" translate="no">★ 5</span></h3><a class="desc-link" href="/p/tianyhjg-lab/dsh-font/" tabindex="-1"><p>Font switcher for the DSH Web GUI: 99 UI fonts and 31 code fonts with CJK-Latin pairing stacks, instant apply and localStorage persistence.</p></a></li>
+      <li><h3><a href="/p/starslittle/dsh-blue-whale/" translate="no">starslittle/dsh-blue-whale</a><span class="stars" translate="no">★ 4</span></h3><a class="desc-link" href="/p/starslittle/dsh-blue-whale/" tabindex="-1"><p>DeepSeek-Chat-style blue-whale skin: brand #4D6BFE on light and dark, following the built-in appearance.</p></a></li>
+      <li><h3><a href="/p/PAKIKNOWLEDGE/dsh-client-ui-skin-claude/" translate="no">PAKIKNOWLEDGE/dsh-client-ui-skin-claude</a><span class="stars" translate="no">★ 3</span></h3><a class="desc-link" href="/p/PAKIKNOWLEDGE/dsh-client-ui-skin-claude/" tabindex="-1"><p>Claude-style skin with a warm-black canvas, clay accent, and serif UI that follows the native light and dark themes.</p></a></li>
     </ul>
     <a class="morelink" href="/theme/">View the whole category →</a>
   </section>

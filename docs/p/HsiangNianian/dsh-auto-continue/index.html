@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">HsiangNianian/</span><wbr><span class="name">dsh-auto-continue</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 11</b></span>
+        <span>Stars <b>★ 12</b></span>
         <span>Category <a href="/ui/">UI Enhancements</a></span>
         <span>Added <b>2026-08-14</b></span>
         <span>npm <a href="https://www.npmjs.com/package/dsh-client-auto-continue" rel="noopener" translate="no">dsh-client-auto-continue</a></span>
@@ -276,11 +276,12 @@ dsh web
 <p>Switching from a manual install to <code>dsh plugin add</code>? Remove the manual <code>insert</code> entry first — the bundle patch registers the row and a duplicate would conflict.</p>
 </blockquote>
 <blockquote>
-<p><strong>Known DSH limitation (0.1.0-rc.6):</strong> the web plugin-configuration section only
-exposes settings namespaces on a hardcoded allowlist in the installed
-<code>@deepseek-ai/dsh-host-apiproxy</code> bundle. Until upstream moves exposure into
-<code>settings.register()</code>, one idempotent vendor patch is required for the
-settings card to appear (re-run it after reinstalling dsh):</p>
+<p><strong>Known DSH limitation (0.1.0-rc.6):</strong> the web settings surface only exposes
+namespaces on a hardcoded allowlist in the installed <code>@deepseek-ai/dsh-host-apiproxy</code>
+bundle. Until upstream moves exposure into <code>settings.register()</code>, one idempotent
+vendor patch makes exposure <strong>registry-driven</strong> — every namespace a plugin
+registers (this one or any other) becomes visible, with no plugin-specific
+strings anywhere. Run it once, and re-run after reinstalling dsh:</p>
 <pre><code class="language-sh">node node_modules/dsh-client-auto-continue/scripts/patch-expose.mjs
 dsh web
 </code></pre>
@@ -288,7 +289,7 @@ dsh web
 covers every reachable dsh installation: the profile-linked copy, a global
 <code>npm i -g @deepseek-ai/dsh</code> install, and the invoking directory&#39;s own. The
 auto-continue engine itself works without this patch — it only gates the
-GUI settings card.</p>
+GUI settings section.</p>
 </blockquote>
 <h4>Verify &amp; uninstall</h4>
 <pre><code class="language-bash">dsh --profile web --dump-config | grep auto-continue   # config layer mounted
@@ -300,7 +301,7 @@ dsh web
 </code></pre>
 <hr>
 <h3>Configuration</h3>
-<p>Everything is configurable from the GUI — no file or console edits needed. Open <strong>Settings → Plugin configuration</strong> and find the <strong>Auto continue</strong> card.</p>
+<p>Everything is configurable from the GUI — no file or console edits needed. Open <strong>Settings → Auto continue</strong> — the plugin&#39;s own section, placed right after <strong>Agent presets</strong>.</p>
 <p><strong>How the card works:</strong></p>
 <ul>
 <li>Edits are <strong>staged</strong> — nothing reaches the disk until you hit <strong>Save</strong>; an unsaved badge marks the card while drafts are pending, and <strong>Discard</strong> drops them</li>
@@ -414,6 +415,7 @@ npm run test        # node tests/simulate.mjs — 12 behavioral scenarios
 <h3>Links</h3>
 <ul>
 <li><strong>Repository</strong>: <a href="https://github.com/HsiangNianian/dsh-auto-continue">github.com/HsiangNianian/dsh-auto-continue</a></li>
+<li><strong>LINUX DO</strong>: <a href="https://linux.do">linux.do</a></li>
 <li><strong>DeepSeek Harness</strong>: <a href="https://github.com/deepseek-ai/deepseek-harness">github.com/deepseek-ai/deepseek-harness</a></li>
 </ul>
 <hr>
@@ -437,12 +439,12 @@ npm run test        # node tests/simulate.mjs — 12 behavioral scenarios
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 1880</span></h3><a class="desc-link" href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>Plugin and skin collection for the DSH Web UI: task board, Git graph, right-side panel, remote mobile UI, pet, live token stats, and a skin center.</p></a></li>
-      <li><h3><a href="/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 876</span></h3><a class="desc-link" href="/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code-style full-screen terminal UI: pixel-whale header, live status line, and streaming thought expansion.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 740</span></h3><a class="desc-link" href="/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>Full sidebar workbench with file rendering and editing, terminal, Git, and subagents; third-party plugins can register new tabs.</p></a></li>
-      <li><h3><a href="/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 132</span></h3><a class="desc-link" href="/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>A terminal UI (TUI) for DeepSeek Harness.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 126</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex-style `@file` mentions: search workspace files in the composer and attach their contents to prompts.</p></a></li>
-      <li><h3><a href="/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 82</span></h3><a class="desc-link" href="/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>In-conversation generative UI: the model renders interactive HTML cards into the chat stream, with streaming preview and sandboxed rendering.</p></a></li>
+      <li><h3><a href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 2290</span></h3><a class="desc-link" href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>Plugin and skin collection for the DSH Web UI: task board, Git graph, right-side panel, remote mobile UI, pet, live token stats, and a skin center.</p></a></li>
+      <li><h3><a href="/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 1065</span></h3><a class="desc-link" href="/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code-style full-screen terminal UI: pixel-whale header, live status line, and streaming thought expansion.</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 935</span></h3><a class="desc-link" href="/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>Full sidebar workbench with file rendering and editing, terminal, Git, and subagents; third-party plugins can register new tabs.</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 173</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex-style `@file` mentions: search workspace files in the composer and attach their contents to prompts.</p></a></li>
+      <li><h3><a href="/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 143</span></h3><a class="desc-link" href="/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>A terminal UI (TUI) for DeepSeek Harness.</p></a></li>
+      <li><h3><a href="/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 92</span></h3><a class="desc-link" href="/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>In-conversation generative UI: the model renders interactive HTML cards into the chat stream, with streaming preview and sandboxed rendering.</p></a></li>
     </ul>
     <a class="morelink" href="/ui/">View the whole category →</a>
   </section>

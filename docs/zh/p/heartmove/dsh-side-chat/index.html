@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness 插件</p>
       <h1 translate="no"><span class="owner">heartmove/</span><wbr><span class="name">dsh-side-chat</span></h1>
       <div class="specrow">
-        <span>Star 数 <b>★ 4</b></span>
+        <span>Star 数 <b>★ 5</b></span>
         <span>分类 <a href="/zh/session/">会话与消息</a></span>
         <span>收录于 <b>2026-08-14</b></span>
       </div>
@@ -189,9 +189,13 @@ footer p+p{margin-top:.5rem}
   <section class="panel readme">
     <h2>README</h2>
     <div class="md" translate="no">
-<p>一个 <a href="https://www.deepseek.com">DSH</a> 网页插件：在对话中选中部分内容后，即可在
-<strong>侧边聊天</strong>里提问 —— 侧边聊天是位于右侧面板、按发起它的主会话隔离的独立聊天；
-侧边聊天的 AI 回复也能<strong>带回主会话</strong>（直接带回或摘要后带回，写入草稿或注入为折叠提示行）。</p>
+<p>一个 <a href="https://www.deepseek.com">DSH</a> 网页插件，<strong>Codex 式侧边聊天的强化版本</strong>：
+在右侧面板提供按主会话隔离的独立聊天，具备 Codex 式的智能体能力——继承主会话的
+工具集、模型、思考难度与权限预设，能感知所在工作目录；选中对话内容即可提问，AI 回复
+也能<strong>带回主会话</strong>（直接带回或摘要后带回，写入草稿或注入为折叠提示行）。</p>
+<p>在 Codex 式能力之上，它额外支持：当主会话的智能体弹出<strong>问题弹框</strong>向你提问时，可以
+把问题与各个选项带入侧边聊天、让 AI 帮你分析，<strong>不必打断当前流程</strong>——想清楚后把答案
+带回，再回答弹框即可。</p>
 <blockquote>
 <p>English docs: <a href="https://github.com/heartmove/dsh-side-chat/blob/main/README.md">README.md</a>.</p>
 </blockquote>
@@ -203,7 +207,7 @@ footer p+p{margin-top:.5rem}
 <code>meta.parentSession</code> 关联发起它的主会话，并被归档，因此不会出现在主会话列表中）。
 每个主会话各自拥有自己的侧边聊天。</li>
 <li><strong>继承主会话上下文。</strong> 侧边聊天能感知它的发起会话与所在工作目录，并默认继承主会话的
-模型、思考难度与权限预设。</li>
+工具集、模型、思考难度与权限预设，可以像主会话一样作用于同一个工作区。</li>
 <li><strong>模型 / 思考难度 / 权限可调。</strong> 复刻主会话的二级模型菜单（服务商 → 模型 → 思考难度）
 与权限菜单，每个侧边聊天可独立调整。</li>
 <li><strong>「需要时从工作区 / 主会话查信息」开关</strong>（默认关闭）。开启后，侧边聊天在需要更多信息
@@ -214,14 +218,33 @@ footer p+p{margin-top:.5rem}
 部分内容后带回，或一键带回整段；两种方式都可选择 <strong>「直接带回」</strong>（原文）或
 <strong>「摘要后带回」</strong>（先用侧边聊天继承的模型生成摘要再带回）。带回的落地方式可在设置里
 选择：<strong>写入输入框草稿</strong>，或<strong>注入为折叠提示行</strong>（作为上下文，不写草稿、不发送）。</li>
-<li><strong>针对问题弹框答疑。</strong> 当主会话弹出「问题弹框」（智能体向用户提问）时，侧边面板会自动
-逐项列出问题和各个选项（无需手动选中文字）。每个问题可「带入全部」、每个选项可「带入」，
-且都支持 <strong>继续已有侧边聊天</strong> 或 <strong>新建侧边聊天</strong> 两种方式，让 AI 帮你理解。列表支持
-<strong>折叠 / 展开</strong>，以及 <strong>删除单个 / 删除全部</strong>（删除后不再出现）。</li>
+<li><strong>针对问题弹框答疑（不打断流程）。</strong> 当主会话弹出「问题弹框」（智能体向用户提问）时，
+侧边面板会自动逐项列出问题和各个选项（无需手动选中文字）。每个问题可「带入全部」、每个
+选项可「带入」，且都支持 <strong>继续已有侧边聊天</strong> 或 <strong>新建侧边聊天</strong> 两种方式，让 AI 帮你
+分析后再回答——主会话静静等待，<strong>流程不会被打断</strong>。列表支持 <strong>折叠 / 展开</strong>，以及
+<strong>删除单个 / 删除全部</strong>（删除后不再出现）。</li>
 <li><strong>侧边聊天可删除。</strong> 侧边聊天列表里的每个会话可单独删除，也可一次性「删除全部」。</li>
 <li><strong>可拖拽、可收起的面板。</strong> 拖拽左边缘调整宽度（280–720 px），可收起/展开；没有关闭按钮。</li>
 <li><strong>跟随语言设置。</strong> 插件会跟随 DSH 的语言设置切换中文 / 英文界面。</li>
 </ul>
+<h3>Codex 式侧边聊天（强化版）</h3>
+<p>本插件是 <strong>Codex 式侧边聊天的强化版本</strong>：在主会话旁边提供第二个智能体聊天；并在
+Codex 式能力之上，额外支持针对当前<strong>问题弹框</strong>的侧边聊天——<strong>全程不打断流程</strong>。</p>
+<p><strong>Codex 式基础能力。</strong> 侧边聊天是一个真正的 DSH 智能体会话，而不是便签：</p>
+<ul>
+<li><strong>继承主会话的配置</strong>：工具集、权限预设、模型 / 思考难度、工作目录，可以像主会话
+一样读写同一个工作区——受你为它选择的权限预设约束。</li>
+<li><strong>「需要时从工作区 / 主会话查信息」开关</strong>（默认关闭）：任务需要更多上下文时，
+它可以读取工作区文件与主会话记录。</li>
+<li><strong>模型 / 思考难度 / 权限预设可按聊天调整</strong>：难任务可以交给更强的模型，完全
+不影响主会话。</li>
+<li><strong>最终回复（或其摘要）可带回主会话</strong>——写入输入框草稿，或注入为折叠提示行，像
+Codex 那样「把结果交接回去」，无需手动复制粘贴。</li>
+</ul>
+<p><strong>强化点：问题弹框侧边聊天，不打断流程。</strong> 主会话智能体向你提问时，常规流程会停在
+原地等你回答。本插件让你继续推进：侧边面板自动列出问题与每个选项；把整个问题或任意
+一个选项带入侧边聊天（新建或继续），让 AI 帮你分析，再把答案带回、回答弹框。主会话
+只是静静等待——流程不被中断，你也不必在准备好之前被迫作答。</p>
 <h3>环境要求</h3>
 <ul>
 <li><a href="https://nodejs.org">Node.js</a> ≥ 20</li>
@@ -307,6 +330,7 @@ pnpm 会在 checkout 之后运行包的 <code>prepare</code> 脚本（<code>tsdo
 发送），要么<strong>注入为主会话里一条折叠的提示行</strong>（带来源标记，作为上下文、不写草稿，
 下次对话时模型可见）。</li>
 </ol>
+<p><img src="https://raw.githubusercontent.com/heartmove/dsh-side-chat/main/docs/bring-back.gif" alt="带回功能演示"></p>
 <h4>针对问题弹框</h4>
 <p>当主会话弹出「问题弹框」时，侧边面板会自动列出问题和选项：</p>
 <ol>
@@ -315,6 +339,8 @@ pnpm 会在 checkout 之后运行包的 <code>prepare</code> 脚本（<code>tsdo
 <strong>新建侧边聊天</strong> 两种方式。</li>
 <li>列表左上角可 <strong>折叠 / 展开</strong>；每个问题项可 <strong>删除</strong>，也可 <strong>删除全部</strong>（删除后不再出现）。</li>
 </ol>
+<p>主会话会一直等待弹框的回答——先在侧边聊天里研究，再把答案带回、回答弹框，全程不打断流程。</p>
+<p><img src="https://raw.githubusercontent.com/heartmove/dsh-side-chat/main/docs/question-dialog.gif" alt="问题弹框功能演示"></p>
 <h4>删除侧边聊天</h4>
 <p>侧边聊天列表里每个条目有「×」删除按钮；右上角「删除全部」可一次性删除当前主会话的所有
 侧边聊天。</p>
@@ -385,12 +411,12 @@ tsdown.config.ts      打包配置（client 外部依赖 + CSS 内联）
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/Anionex/dsh-turn-rewind/" translate="no">Anionex/dsh-turn-rewind</a><span class="stars" translate="no">★ 39</span></h3><a class="desc-link" href="/zh/p/Anionex/dsh-turn-rewind/" tabindex="-1"><p>对话回退：基于持久 Change Ledger 回滚会话与工作区状态。</p></a></li>
-      <li><h3><a href="/zh/p/Chinesezjc/dsh-interconnect/" translate="no">Chinesezjc/dsh-interconnect</a><span class="stars" translate="no">★ 25</span></h3><a class="desc-link" href="/zh/p/Chinesezjc/dsh-interconnect/" tabindex="-1"><p>跨实例互联：经 interconnect 服务在多个 DSH 实例间转发消息与事件。</p></a></li>
-      <li><h3><a href="/zh/p/Nwflower/dsh-chat-import/" translate="no">Nwflower/dsh-chat-import</a><span class="stars" translate="no">★ 24</span></h3><a class="desc-link" href="/zh/p/Nwflower/dsh-chat-import/" tabindex="-1"><p>把 13 家 coding agent（Claude Code、Codex、ChatGPT、Cursor、Gemini、opencode 等）的完整对话历史导入为可续聊的 DeepSeek Harness 会话，并支持反向导出回 Claude Code。</p></a></li>
+      <li><h3><a href="/zh/p/Anionex/dsh-turn-rewind/" translate="no">Anionex/dsh-turn-rewind</a><span class="stars" translate="no">★ 51</span></h3><a class="desc-link" href="/zh/p/Anionex/dsh-turn-rewind/" tabindex="-1"><p>对话回退：基于持久 Change Ledger 回滚会话与工作区状态。</p></a></li>
+      <li><h3><a href="/zh/p/Nwflower/dsh-chat-import/" translate="no">Nwflower/dsh-chat-import</a><span class="stars" translate="no">★ 30</span></h3><a class="desc-link" href="/zh/p/Nwflower/dsh-chat-import/" tabindex="-1"><p>把 13 家 coding agent（Claude Code、Codex、ChatGPT、Cursor、Gemini、opencode 等）的完整对话历史导入为可续聊的 DeepSeek Harness 会话，并支持反向导出回 Claude Code。</p></a></li>
+      <li><h3><a href="/zh/p/Chinesezjc/dsh-interconnect/" translate="no">Chinesezjc/dsh-interconnect</a><span class="stars" translate="no">★ 26</span></h3><a class="desc-link" href="/zh/p/Chinesezjc/dsh-interconnect/" tabindex="-1"><p>跨实例互联：经 interconnect 服务在多个 DSH 实例间转发消息与事件。</p></a></li>
+      <li><h3><a href="/zh/p/whyihaveyou/dsh-suite--packages-plugins-plugin-session-export/" translate="no">whyihaveyou/dsh-suite#plugin-session-export</a><span class="stars" translate="no">★ 21</span></h3><a class="desc-link" href="/zh/p/whyihaveyou/dsh-suite--packages-plugins-plugin-session-export/" tabindex="-1"><p>把 append-only 会话日志导出为按轨迹来源分组的可读 Markdown 或 HTML。</p></a></li>
+      <li><h3><a href="/zh/p/hellodigua/dsh-share/" translate="no">hellodigua/dsh-share</a><span class="stars" translate="no">★ 18</span></h3><a class="desc-link" href="/zh/p/hellodigua/dsh-share/" tabindex="-1"><p>一键分享你的对话。</p></a></li>
       <li><h3><a href="/zh/p/Moeblack/dsh-message-edit/" translate="no">Moeblack/dsh-message-edit</a><span class="stars" translate="no">★ 18</span></h3><a class="desc-link" href="/zh/p/Moeblack/dsh-message-edit/" tabindex="-1"><p>基于分支的消息编辑、reroll、重试与版本时间线。</p></a></li>
-      <li><h3><a href="/zh/p/hellodigua/dsh-share/" translate="no">hellodigua/dsh-share</a><span class="stars" translate="no">★ 17</span></h3><a class="desc-link" href="/zh/p/hellodigua/dsh-share/" tabindex="-1"><p>一键分享你的对话。</p></a></li>
-      <li><h3><a href="/zh/p/whyihaveyou/dsh-suite--packages-plugins-plugin-session-export/" translate="no">whyihaveyou/dsh-suite#plugin-session-export</a><span class="stars" translate="no">★ 15</span></h3><a class="desc-link" href="/zh/p/whyihaveyou/dsh-suite--packages-plugins-plugin-session-export/" tabindex="-1"><p>把 append-only 会话日志导出为按轨迹来源分组的可读 Markdown 或 HTML。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/session/">查看整个分类 →</a>
   </section>

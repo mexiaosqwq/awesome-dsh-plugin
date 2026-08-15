@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">Starfie1d1272/</span><wbr><span class="name">dsh-builtin-toggles</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 4</b></span>
+        <span>Stars <b>★ 5</b></span>
         <span>Category <a href="/ui/">UI Enhancements</a></span>
         <span>Added <b>2026-08-14</b></span>
         <span>npm <a href="https://www.npmjs.com/package/dsh-builtin-toggles" rel="noopener" translate="no">dsh-builtin-toggles</a></span>
@@ -192,55 +192,72 @@ footer p+p{margin-top:.5rem}
   <section class="panel readme">
     <h2>README</h2>
     <div class="md" translate="no">
-<p>DeepSeek Harness Web 的官方内置插件目录与安全开关。</p>
+<p><a href="https://github.com/Starfie1d1272/dsh-builtin-toggles/blob/main/README.md">简体中文</a> | English</p>
+<p>An evidence-backed built-in capability Inspector for DeepSeek Harness Web. Its nine reviewed UI controls are a deliberately tiny, fail-closed adjunct—not a general plugin switcher.</p>
 <blockquote>
-<p>非官方社区插件（unofficial community plugin）。与 DeepSeek Harness 官方无关，不受官方支持。</p>
+<p>Unofficial community plugin. It is not affiliated with or supported by DeepSeek Harness.</p>
 </blockquote>
-<p><a href="https://github.com/awesome-dsh-plugin/awesome-dsh-plugin"><img src="https://awesome-dsh-plugin.com/badge.svg" alt="Awesome DSH Plugin"></a></p>
-<p><img src="https://raw.githubusercontent.com/Starfie1d1272/dsh-builtin-toggles/main/docs/assets/builtin-catalog-zh.png" alt="dsh-builtin-toggles 内置插件目录"></p>
-<p>DSH Web 由大量官方内置插件（built-in entries）组成，但原始的 Loader id / package 名很难让普通用户判断每个插件是干什么的、当前是什么状态、为什么有些能关、有些不能。本插件在 <strong>设置 → 插件 → 内置插件</strong> 提供一个面向中文用户的内置插件目录与安全开关。</p>
-<h3>安装</h3>
-<p>前置：<code>dsh</code> CLI（≥ 0.1.0-rc.6，web profile 已初始化）。</p>
+<p><a href="https://github.com/awesome-dsh-plugin/awesome-dsh-plugin"><img src="https://awesome-dsh-plugin.com/badge.svg" alt="Awesome DSH Plugin"></a>
+<a href="https://www.npmjs.com/package/dsh-builtin-toggles"><img src="https://img.shields.io/npm/v/dsh-builtin-toggles?logo=npm" alt="npm version"></a>
+<a href="https://github.com/Starfie1d1272/dsh-builtin-toggles/actions/workflows/ci.yml"><img src="https://github.com/Starfie1d1272/dsh-builtin-toggles/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
+<p>Find it under <strong>Settings → Plugins → Built-ins</strong>. The Host generates the inspection: reviewed evidence, profile overrides, persistence preflight, compatibility, and mutation eligibility are server-computed. The old catalog screenshot no longer represented the product and was removed rather than replaced with an illustration.</p>
+<h3>Install</h3>
+<p>Prerequisite: an initialized DSH <code>web</code> profile. Later public DSH releases may still install or run, but do not become a supported/reviewed baseline without an explicit review.</p>
+<p>With the <code>dsh</code> CLI installed:</p>
 <pre><code class="language-sh">dsh plugin --profile web add dsh-builtin-toggles
+dsh web
 </code></pre>
-<p>安装后需要重启 DSH web/gateway 才会首次加载（bundle 层在启动时读取）。</p>
-<h3>功能</h3>
+<p>With npx (no global <code>dsh</code> install needed):</p>
+<pre><code class="language-sh">npx @deepseek-ai/dsh plugin --profile web add dsh-builtin-toggles
+npx @deepseek-ai/dsh web
+</code></pre>
+<p>Restart the DSH web/gateway so it reads the bundle at startup.</p>
+<h3>What it does</h3>
 <ul>
-<li><strong>Capability Inspector</strong>：检查当前 Web Loader 的所有 capability（包括 external、未审阅和异常条目），逐项显示运行状态、三态 profile override、Agent Preset ownership、审核溯源、依赖证据、兼容性发现与服务端计算的 mutation eligibility。</li>
-<li><strong>Compatibility / Doctor 摘要</strong>：明确区分 <code>verified</code>、<code>drifted</code>、<code>unverified</code>；运行时发布身份不可用时如实标为 <code>unverified</code>，不将其表述为系统故障，也不把它当作 mutation eligibility 的替代。</li>
-<li><strong>本地筛选与诊断</strong>：按 ID/包名搜索，并可按类别、管理平面、策略、验证、运行状态及异常筛选；可复制不含本地路径和配置内容的诊断报告。</li>
-<li><strong>Agent Preset 状态解释</strong>：<code>tool-*</code> / <code>plan-mode</code> 等由 Agent Preset 按会话组装的 capability 单独标注，绝不误认为 profile override。</li>
-<li><strong>9 个经过审核的安全 UI 开关</strong>：<code>ui-deliverables</code>、<code>ui-jobs</code>、<code>ui-goal</code>、<code>ui-message-feedback</code>、<code>ui-model-selection</code>、<code>ui-agent-preset</code>、<code>ui-skill</code>、<code>ui-subagent</code>、<code>ui-trajectory</code> —— 都是纯界面插件；这些开关作用于 DSH 的 <code>web</code> profile，因此会影响所有 Web 会话，不会修改 Agent 预设；强制开关会更新 Host 并持久化，恢复继承则由 DSH profile/HMR 重组重新暴露下层值。</li>
-<li><strong>其余插件 fail-closed 锁定</strong>：核心服务、Agent 能力与未知条目一律锁定，不提供开关。</li>
-<li><strong>能力检查与保守授权 API</strong>：<code>GET /api/builtin-toggles/v1/inspection</code> 提供版本化、无本地化文案的 Loader 清单、审阅基线、配置三态、独立的 profile 可持久化预检、兼容性与服务端计算的逐条 mutation eligibility。Host 未公开运行时发布身份时，inspection 会诚实标为 <code>unverified</code>；这不会单独关闭已审核 leaf，但可观测的新增官方条目、包/<code>inject</code>/重复 id 等结构变化会因无法建立 consumer 图而保守拒绝写入。它不宣称能发现不可观测的未来内部 consumer 变化。详见 <a href="https://github.com/Starfie1d1272/dsh-builtin-toggles/blob/main/docs/inspection-api.md">Inspection API v1</a>。</li>
+<li><strong>Capability Inspector / Doctor</strong>: inspects every current Web Loader capability, including external, unreviewed, and anomalous rows. It presents runtime state, profile-override tri-state, Agent Preset ownership, review provenance, dependency evidence, compatibility, and server-computed mutation eligibility.</li>
+<li><strong>Filters and diagnostics</strong>: filters by ID/package, category, management plane, policy, verification, runtime, and anomalies; copied diagnostics redact local paths and configuration contents.</li>
+<li><strong>Agent Preset plane</strong>: capabilities such as <code>tool-*</code> and <code>plan-mode</code> are assembled per session by Agent Presets and are never presented as profile overrides.</li>
+<li><strong>Nine reviewed UI controls</strong>: only <code>ui-deliverables</code>, <code>ui-jobs</code>, <code>ui-goal</code>, <code>ui-message-feedback</code>, <code>ui-model-selection</code>, <code>ui-agent-preset</code>, <code>ui-skill</code>, <code>ui-subagent</code>, and <code>ui-trajectory</code>. These presentation leaves apply to the Web profile and all its sessions, do not edit Agent Presets, persist force actions, and restore inheritance through DSH profile/HMR recomposition.</li>
+<li><strong>Fail closed</strong>: core services, Agent capabilities, third-party, and unknown entries remain locked. This package has no generic plugin manager, marketplace, or plugin install/update lifecycle.</li>
+<li><strong>Inspection API v1</strong>: <code>GET /api/builtin-toggles/v1/inspection</code> is the stable, presentation-free machine interface for inventory, reviewed baseline, configuration state, compatibility, and eligibility. See <a href="https://github.com/Starfie1d1272/dsh-builtin-toggles/blob/main/docs/inspection-api.md">Inspection API v1</a>.</li>
 </ul>
-<h3>安全模型</h3>
-<p>可管理性完全来自 <code>src/policy.ts</code> 的精确显式 allowlist（<code>MANAGEABLE_IDS</code>），没有“名字看起来像 UI 所以允许”的启发式；服务端在每次开关请求时重新执行全部检查（allowlist、body 合法性、entry 存在、<code>@deepseek-ai/*</code> 包名、非插件自身），任何一条不满足都拒绝。UI 隐藏按钮不是安全边界。</p>
-<p>inspector 只消费服务端 v1 inspection DTO；类别、审核信息、兼容性与 eligibility 都不由浏览器从 catalog、ID 模式或 compatibility 状态推导。旧目录元数据也绝不参与授权。</p>
-<h3>兼容性</h3>
+<h3>Security and transport access</h3>
+<p>Manageability comes solely from the exact <code>MANAGEABLE_IDS</code> allowlist in <code>src/policy.ts</code>. Every POST repeats server-side checks for policy, body, entry, <code>@deepseek-ai/*</code> package identity, self protection, eligibility, and the profile writer; the browser is never an authorization boundary.</p>
+<p>Loopback and explicitly trusted hosts can read the API. Configuration mutation additionally requires loopback same-origin access. <code>trustedHosts</code> mitigates DNS rebinding; it is <strong>not authentication</strong>. v1 <code>access.mutation</code> reports the authoritative request-scoped transport decision, separately from per-capability <code>mutationEligibility</code>. A remote Inspector is read-only.</p>
+<h3>Compatibility and support policy</h3>
 <ul>
-<li>Tested with DSH 0.1.0-rc.6（隔离 DSH_HOME + headless Chromium 真实浏览器验证）。</li>
-<li>开关的运行时效果是 Host 侧<strong>立即生效</strong>；已打开的浏览器页面需要<strong>刷新后</strong>才应用 client-side 改变（rc.6 行为），切换成功后面板会提示“刷新页面后生效”。</li>
-<li>持久化写入 profile 的 <code>cordis.patch.yml</code>，重启后保持。</li>
-<li>inspection compatibility 与 mutation eligibility 是不同概念；除完整 rc.6 发布补丁结构外，<code>verified</code> 仍需要 Host 公开运行时身份。当前 DSH 没有向插件公开该稳定身份，因此真实环境会诚实标为 <code>unverified</code>，不会仅凭版本号或相同 Loader 结构声称兼容；但逐条 mutation 仍必须通过独立的 reviewed-leaf、结构漂移与 writer 安全检查。</li>
+<li>The only reviewed/tested baseline is the published <code>@deepseek-ai/dsh-base@0.1.0-rc.6</code> and <code>@deepseek-ai/dsh-web-app@0.1.0-rc.6</code> artifacts, not a <code>&gt;= rc.6</code> version-range promise.</li>
+<li>Later public releases may still install or run, but are not a supported/reviewed baseline before explicit review. The current-public workflow only produces an observational drift report; it never upgrades support.</li>
+<li>When a live Host lacks a stable public runtime release identity, inspection honestly remains <code>unverified</code>; it never guesses from module paths, private fields, or a version string.</li>
+<li>Compatibility and mutation eligibility are distinct: missing identity never fabricates a verified claim, and each mutation still needs independent safe-leaf, structural-drift, and writer checks.</li>
 </ul>
-<h3>卸载</h3>
+<p>See <a href="https://github.com/Starfie1d1272/dsh-builtin-toggles/blob/main/COMPATIBILITY.md">COMPATIBILITY.md</a> for review boundaries and <a href="https://github.com/Starfie1d1272/dsh-builtin-toggles/blob/main/SECURITY.md">SECURITY.md</a> for reporting.</p>
+<h3>For distributions / integrators</h3>
+<ul>
+<li>Package identity: <code>dsh-builtin-toggles</code>; display product: <strong>Evidence-backed Built-in Capability Inspector</strong>; Web profile only.</li>
+<li>Pin exact reviewed versions rather than drifting automatically. The reviewed baseline is the rc.6 artifacts above; the distribution/integrator remains responsible for an explicit baseline and compatibility review.</li>
+<li>The v1 read API is a stable machine interface. Trusted-host inspection is read-only, configuration mutation is loopback-only, and all mutation fails closed.</li>
+<li>This package does not manage third-party plugin lifecycles, provide a marketplace, or edit Agent Presets. Before uninstalling, use <strong>Restore inheritance</strong> on any item this package forced, which removes only its top-level literal <code>disabled</code> override.</li>
+</ul>
+<h3>Uninstall</h3>
+<p>With the <code>dsh</code> CLI installed:</p>
 <pre><code class="language-sh">dsh plugin --profile web remove dsh-builtin-toggles
 </code></pre>
-<p>然后重启。本插件写入的 <code>disabled</code> override 会保留在 profile patch 中（可手动清理）。</p>
-<h3>开发</h3>
+<p>With npx:</p>
+<pre><code class="language-sh">npx @deepseek-ai/dsh plugin --profile web remove dsh-builtin-toggles
+</code></pre>
+<p>Restart afterward. The package does not remove arbitrary user profile content.</p>
+<h3>Development</h3>
 <pre><code class="language-sh">pnpm install
 pnpm typecheck
 pnpm test
-pnpm build     # tsdown → lib/index.js (node ESM) + lib/client.js (browser bundle)
+pnpm build
+pnpm pack:check
 </code></pre>
-<h3>贡献</h3>
-<p>欢迎 Issue 和 PR。贡献前请阅读 <a href="https://github.com/Starfie1d1272/dsh-builtin-toggles/blob/main/CONTRIBUTING.zh-CN.md">贡献指南</a>（<a href="https://github.com/Starfie1d1272/dsh-builtin-toggles/blob/main/CONTRIBUTING.md">English</a>）。</p>
-<h3>License</h3>
-<p>MIT。</p>
+<p>See <a href="https://github.com/Starfie1d1272/dsh-builtin-toggles/blob/main/CONTRIBUTING.md">Contributing</a>. MIT.</p>
 
     </div>
-    <p class="note"><a href="https://github.com/Starfie1d1272/dsh-builtin-toggles/blob/main/README.md" rel="noopener">Content from the project README on GitHub ↗</a></p>
+    <p class="note"><a href="https://github.com/Starfie1d1272/dsh-builtin-toggles/blob/main/README.en.md" rel="noopener">Content from the project README on GitHub ↗</a></p>
   </section>
 
   <section class="panel">
@@ -255,12 +272,12 @@ pnpm build     # tsdown → lib/index.js (node ESM) + lib/client.js (browser bun
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 1880</span></h3><a class="desc-link" href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>Plugin and skin collection for the DSH Web UI: task board, Git graph, right-side panel, remote mobile UI, pet, live token stats, and a skin center.</p></a></li>
-      <li><h3><a href="/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 876</span></h3><a class="desc-link" href="/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code-style full-screen terminal UI: pixel-whale header, live status line, and streaming thought expansion.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 740</span></h3><a class="desc-link" href="/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>Full sidebar workbench with file rendering and editing, terminal, Git, and subagents; third-party plugins can register new tabs.</p></a></li>
-      <li><h3><a href="/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 132</span></h3><a class="desc-link" href="/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>A terminal UI (TUI) for DeepSeek Harness.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 126</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex-style `@file` mentions: search workspace files in the composer and attach their contents to prompts.</p></a></li>
-      <li><h3><a href="/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 82</span></h3><a class="desc-link" href="/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>In-conversation generative UI: the model renders interactive HTML cards into the chat stream, with streaming preview and sandboxed rendering.</p></a></li>
+      <li><h3><a href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 2290</span></h3><a class="desc-link" href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>Plugin and skin collection for the DSH Web UI: task board, Git graph, right-side panel, remote mobile UI, pet, live token stats, and a skin center.</p></a></li>
+      <li><h3><a href="/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 1065</span></h3><a class="desc-link" href="/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code-style full-screen terminal UI: pixel-whale header, live status line, and streaming thought expansion.</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 935</span></h3><a class="desc-link" href="/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>Full sidebar workbench with file rendering and editing, terminal, Git, and subagents; third-party plugins can register new tabs.</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 173</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex-style `@file` mentions: search workspace files in the composer and attach their contents to prompts.</p></a></li>
+      <li><h3><a href="/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 143</span></h3><a class="desc-link" href="/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>A terminal UI (TUI) for DeepSeek Harness.</p></a></li>
+      <li><h3><a href="/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 92</span></h3><a class="desc-link" href="/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>In-conversation generative UI: the model renders interactive HTML cards into the chat stream, with streaming preview and sandboxed rendering.</p></a></li>
     </ul>
     <a class="morelink" href="/ui/">View the whole category →</a>
   </section>

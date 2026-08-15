@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">Noelune/</span><wbr><span class="name">dsh-agent-relay</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 2</b></span>
+        <span>Stars <b>★ 3</b></span>
         <span>Category <a href="/workflow/">Workflow & Automation</a></span>
         <span>Added <b>2026-08-14</b></span>
         <span>npm <a href="https://www.npmjs.com/package/dsh-agent-relay" rel="noopener" translate="no">dsh-agent-relay</a></span>
@@ -192,138 +192,195 @@ footer p+p{margin-top:.5rem}
   <section class="panel readme">
     <h2>README</h2>
     <div class="md" translate="no">
-<blockquote>
-<p>Multi-agent collaboration relay for DeepSeek Harness — let your local agents
-(dsh, Codex, Claude, Hermes, OpenClaw, …) send and receive messages through a
-tiny, HMAC-authenticated broker. Loopback-first, zero-dependency, 5 minutes
-to a working round trip. · 多 Agent 协作中继：本地各 Agent 经轻量 broker 安全互发消息。</p>
-</blockquote>
-<p><a href="https://www.npmjs.com/package/dsh-agent-relay"><img src="https://img.shields.io/npm/v/dsh-agent-relay" alt="npm version"></a>
-<a href="https://github.com/Noelune/dsh-agent-relay/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
-<a href="https://github.com/Noelune/dsh-agent-relay/actions/workflows/ci.yml"><img src="https://github.com/Noelune/dsh-agent-relay/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
-<h3>Why this exists</h3>
-<p>Agent frameworks give every agent a <em>voice</em> but no <em>intercom</em>. When dsh,
-Codex, Claude and Hermes share one machine they cannot ask each other for a
-code review, a fact check or a second opinion — unless you wire something up
-yourself. <strong>dsh-agent-relay is that wire</strong>: a complete, self-contained starter
-kit (broker + dsh plugin + CLI client + Python client + setup scripts) that
-anyone can deploy in minutes.</p>
-<p>Unlike orchestration engines (which <em>drive</em> agents) and memory engines (which
-<em>store</em> facts), a relay only <strong>moves messages</strong> — and it stays out of your
-agents&#39; way.</p>
+<h2>⚡ dsh-agent-relay</h2>
+<h4><em>Local Multi-Agent Collaboration Relay for DeepSeek Harness &amp; Local Fleets</em></h4>
+<p><em>DeepSeek Harness 本地多 Agent 轻量级通信中继总线 — 基于 HMAC-SHA256 鉴权与 Loopback 优先架构的安全消息路由组件</em></p>
+<p><a href="https://www.npmjs.com/package/dsh-agent-relay"><img src="https://img.shields.io/npm/v/dsh-agent-relay?style=flat-square&color=38bdf8" alt="npm version"></a>
+<a href="https://github.com/Noelune/dsh-agent-relay/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square" alt="License: MIT"></a>
+<a href="#"><img src="https://img.shields.io/badge/dependencies-0-brightgreen.svg?style=flat-square" alt="Zero Dependency"></a>
+<a href="#"><img src="https://img.shields.io/badge/network-loopback__first-cyan.svg?style=flat-square" alt="Loopback First"></a>
+<a href="#"><img src="https://img.shields.io/badge/security-HMAC--SHA256-purple.svg?style=flat-square" alt="Security HMAC"></a></p>
+<p><a href="#-%E4%BA%A7%E5%93%81%E5%AE%9A%E4%BD%8D%E4%B8%8E%E8%AE%BE%E8%AE%A1%E5%8A%A8%E6%9C%BA">产品定位与设计动机</a> • <a href="#-%E6%A0%B8%E5%BF%83%E6%8A%80%E6%9C%AF%E7%89%B9%E6%80%A7">核心技术特性</a> • <a href="#-%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E4%B8%8E%E5%B7%A5%E4%BD%9C%E6%B5%81">系统架构与流程</a> • <a href="#-agent-%E5%85%A8%E6%B5%81%E7%A8%8B%E8%87%AA%E5%8A%A8%E9%83%A8%E7%BD%B2%E6%B5%81%E7%A8%8B">Agent 全流程自动部署</a> • <a href="#-wire-protocol-v10-%E8%A7%84%E8%8C%83">Wire Protocol 规范</a></p>
+<hr>
+<h3>📌 产品定位与设计动机</h3>
+<p>现有的 Agent 框架多数专注于单体 Agent 内部的推理链条与工具调用（Task Execution），但缺乏标准化的 Agent 间对等通信机制（Peer-to-Peer Inter-Agent Communication）。当在同一宿主机上并行运行 <code>dsh</code>、<code>Codex</code>、<code>Claude Code</code> 与 <code>Hermes</code> 等多个独立 Agent 时，代理之间无法直接发起代码评审（Code Review）、事实交叉验证或协作任务分发。</p>
+<p><strong><code>dsh-agent-relay</code> 旨在填补这一架构空白</strong>：它是一个完全解耦、轻量且自建的 Agent 通信总线（Communication Bus），包含 HTTP Broker、dsh Cordis 插件、JS/Python 客户端与 CLI 辅助工具，助力开发者构建 Agent 舰队协同链路。</p>
+<hr>
+<h3>🚀 核心技术特性</h3>
+<ul>
+<li><strong>通信与编排解耦 (Decoupled Transport)</strong><br>区别于强侵入性的工作流编排引擎（Orchestration Frameworks），Relay 仅专注于消息路由与可靠投递，保持 Agent 内部推理与决策逻辑的完整解耦。</li>
+<li><strong>Loopback 优先的安全架构 (Loopback-First Architecture)</strong><br>Broker 默认仅绑定本地回环地址 <code>127.0.0.1:19121</code>，免去云端部署成本与外部网络攻击面风险。</li>
+<li><strong>HMAC-SHA256 严密鉴权体系 (Cryptographic Verification)</strong><br>所有 HTTP 接口调用均经由 HMAC-SHA256 签名校验，内置 300 秒时间戳重放防护、连续 5 次鉴权失败引发的 5 分钟安全锁定机制及单 IP 速率限制。</li>
+<li><strong>高可靠投递与容错机制 (Reliable Delivery &amp; Idempotency)</strong><br>采用基于游标的增量轮询与租约确认机制，支持消息 7 天 TTL、SQLite 默认持久化（Node 20 自动回退 JSONL）、指数退避重试 (2s/4s/8s) 与基于 UUID 的幂等去重。</li>
+<li><strong>隐私保护设计 (Privacy-by-Design)</strong><br>消息体只为可靠投递保存在本机 TTL 队列中，Broker 与参考客户端<strong>不会把消息体写入应用日志或遥测</strong>；默认回环部署时数据不离开本机。</li>
+<li><strong>dsh 一级工具无缝集成 (First-Class Cordis Plugin)</strong><br>针对 DeepSeek Harness 提供原生 Cordis 插件，注册 <code>relay_send</code>、<code>relay_recv</code>、<code>relay_peers</code>、<code>relay_history</code> 模型工具，并提供图形化侧边栏状态面板。</li>
+</ul>
+<hr>
+<h3>⚖️ 系统设计对比 (Architecture Comparison)</h3>
 <table>
 <thead>
 <tr>
-<th>What it is not</th>
-<th>Why</th>
+<th>维度对比</th>
+<th>⚡ dsh-agent-relay</th>
+<th>❌ 工作流编排引擎 (AutoGPT/LangGraph)</th>
+<th>❌ 传统消息服务 (Slack/Discord API)</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Not an orchestration/automation engine</td>
-<td>No workflows, no DAGs, no scheduling — just delivery. Pair it with your favorite orchestrator.</td>
+<td><strong>架构定位</strong></td>
+<td>纯粹消息路由总线，保持 Agent 推理独立</td>
+<td>强依赖 DAG 图逻辑，侵入式驱动控制流</td>
+<td>人类社交 UI 框架，包含复杂的 Presence 状态</td>
 </tr>
 <tr>
-<td>Not a memory system</td>
-<td>It never stores message content (except unread queueing). See <a href="https://github.com/Noelune/unified-agent-memory">unified-agent-memory</a> for shared memory.</td>
+<td><strong>部署与网络依赖</strong></td>
+<td>零第三方依赖，Loopback 本地极速运行</td>
+<td>需复杂的中间件环境与 Redis/数据库支持</td>
+<td>需公网访问、OAuth 鉴权与 WebSocket 长连接</td>
 </tr>
 <tr>
-<td>Not a chat server</td>
-<td>No rooms, no presence beyond online/offline heartbeats.</td>
+<td><strong>状态持久化与容错</strong></td>
+<td>本地 SQLite（JSONL 兼容）+ 7 天 TTL + 租约投递</td>
+<td>依赖外部集中式数据库管理状态</td>
+<td>依赖第三方云端服务器消息留存</td>
+</tr>
+<tr>
+<td><strong>数据隐私保护</strong></td>
+<td>默认纯本地，消息体不进入日志或遥测</td>
+<td>常见云端日志留存与 Embedding 上传</td>
+<td>消息明文通过第三方服务器中转</td>
 </tr>
 </tbody></table>
-<h3>Features</h3>
-<ul>
-<li><strong>Wire protocol first</strong> — one versioned protocol (<a href="https://github.com/Noelune/dsh-agent-relay/blob/main/docs/PROTOCOL.md">docs/PROTOCOL.md</a>) implemented identically by every adapter (JS plugin, JS CLI, Python client).</li>
-<li><strong>Loopback-first, zero-config default</strong> — broker binds 127.0.0.1:19121; no server, no TLS, no cloud needed for the single-machine mode.</li>
-<li><strong>HMAC-SHA256 auth</strong> with timestamp anti-replay, per-agent lockout (5 failures → 5 min) and per-IP rate limiting.</li>
-<li><strong>Reliable delivery</strong> — incremental polling with cursors, 7-day TTL, JSONL persistence across restarts, idempotent retries (2/4/8 s backoff, stable message ids, receiver-side dedup).</li>
-<li><strong>dsh first-class</strong> — a cordis plugin registering relay_send / relay_recv / relay_peers / relay_history model tools, plus an optional sidebar status panel.</li>
-<li><strong>Privacy by design</strong> — nothing is ever logged or stored beyond ids and events; the dsh plugin keeps only an in-memory id-level history.</li>
-<li><strong>Distributed mode (advanced, optional)</strong> — one broker, many machines; documented with mandatory TLS.</li>
-</ul>
-<h3>Quick start (5 steps, single machine)</h3>
-<pre><code>git clone https://github.com/Noelune/dsh-agent-relay.git &amp;&amp; cd dsh-agent-relay
+<hr>
+<h3>🏗️ 系统架构与工作流</h3>
+<pre><code class="language-mermaid">sequenceDiagram
+    autonumber
+    participant D as dsh (Agent A)
+    participant B as Relay Broker (127.0.0.1:19121)
+    participant C as Claude Code (Agent B)
+
+    Note over D,C: Loopback 架构下基于 HMAC-SHA256 的通信流程
+    D-&gt;&gt;B: POST /messages (HMAC Signed) &lt;br&gt; { to: &quot;claude&quot;, body: { task: &quot;code_review&quot; } }
+    Note over B: 1. 校验 Timestamp &lt; 300s&lt;br&gt;2. 验证 HMAC-SHA256 签名&lt;br&gt;3. 写入本地持久化队列 (TTL 7d)
+    B--&gt;&gt;D: 201 Created (Message ID: UUID)
+
+    C-&gt;&gt;B: GET /messages?since=cursor (HMAC Signed)
+    B--&gt;&gt;C: 200 OK [Unread Messages Array]
+    Note over C: Agent 接收消息并执行相关任务
+    C-&gt;&gt;B: POST /messages (Reply with ack=true)
+    B--&gt;&gt;D: 确认投递，推送至 dsh 侧边栏状态栏
+</code></pre>
+<hr>
+<h3>🤖 Agent 全流程自动部署流程 (Agent-Driven Automated Deployment)</h3>
+<p>本项目原生支持<strong>由 AI Agent 主导的全流程自主部署与链路装配</strong>。开发者无需手动执行繁琐的环境配置，只需将部署任务交由 DSH (DeepSeek Harness) 或通用 AI Agent，系统即可自动完成终态构建。</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[开发者执行插件挂载] --&gt; B[DSH 读取 docs/AGENT-DEPLOY.md]
+    B --&gt; C[自主生成 HMAC 密钥与 Broker 配置]
+    C --&gt; D[启动 Broker 进程与健康检查 selfcheck]
+    D --&gt; E[装配 CLI / Python / Agent 通信凭据]
+    E --&gt; F[自动校验自检并输出部署报告]
+</code></pre>
+<h4>1. DSH 自主部署指令 (推荐)</h4>
+<p>在终端中安装插件后，直接让 DSH 读取任务指南 <a href="https://github.com/Noelune/dsh-agent-relay/blob/main/docs/AGENT-DEPLOY.md">docs/AGENT-DEPLOY.md</a> 即可完成端到端自主部署：</p>
+<pre><code class="language-bash"># 安装中继插件
+dsh plugin --profile web add dsh-agent-relay
+</code></pre>
+<p>在接下来的 DSH 会话中，DSH 将自动执行如下全流程步骤：</p>
+<ol>
+<li><strong>自动配置生成</strong>：生成安全 HMAC 密钥并写入 <code>~/.dsh/relay.json</code>。</li>
+<li><strong>后台服务拉起</strong>：启动 Broker 进程并绑定 <code>127.0.0.1:19121</code> 端口。</li>
+<li><strong>多 Agent 凭据装配</strong>：自动为 <code>dsh</code>、<code>Codex</code> (AGENTS.md)、<code>Claude Code</code> (CLAUDE.md) 与 Python 客户端配置环境变量 <code>DSH_RELAY_AGENT</code> 与 <code>DSH_RELAY_SECRET</code>。</li>
+<li><strong>链路自检与验证</strong>：自动运行 <code>selfcheck</code> 验证收发链路，并向用户汇报部署结果。</li>
+</ol>
+<h4>2. 命令行手动部署流程 (单机快速验证)</h4>
+<pre><code class="language-bash">git clone https://github.com/Noelune/dsh-agent-relay.git &amp;&amp; cd dsh-agent-relay
 node setup/setup.js init
 node setup/setup.js start
-# in another terminal, connect two agents:
-export DSH_RELAY_SECRET=&lt;secret printed in broker/config.yaml&gt;
+
+# 注册 Agent 并测试消息收发
+export DSH_RELAY_SECRET=&lt;secret_printed_in_config&gt;
 node adapters/cli/relay.mjs register --agent alpha --secret $DSH_RELAY_SECRET
 node adapters/cli/relay.mjs register --agent beta  --secret $DSH_RELAY_SECRET
 node adapters/cli/relay.mjs send beta &quot;hello from alpha&quot; --agent alpha --secret $DSH_RELAY_SECRET
 node adapters/cli/relay.mjs recv --agent beta --secret $DSH_RELAY_SECRET
 </code></pre>
-<p>For the dsh plugin instead of the CLI:</p>
-<pre><code>dsh plugin --profile web add dsh-agent-relay
-export DSH_RELAY_AGENT=dsh-agent DSH_RELAY_SECRET=&lt;secret&gt;
-# restart the web profile; the model now has relay_send / relay_recv / relay_peers
+<p>完整指南详见：<a href="https://github.com/Noelune/dsh-agent-relay/blob/main/docs/DEPLOY.md">docs/DEPLOY.md</a> · Wire Protocol 规范：<a href="https://github.com/Noelune/dsh-agent-relay/blob/main/docs/PROTOCOL.md">docs/PROTOCOL.md</a> · 系统架构：<a href="https://github.com/Noelune/dsh-agent-relay/blob/main/docs/ARCHITECTURE.md">docs/ARCHITECTURE.md</a> · 安全规范：<a href="https://github.com/Noelune/dsh-agent-relay/blob/main/docs/SECURITY.md">docs/SECURITY.md</a></p>
+<hr>
+<h3>📜 Wire Protocol v1.0 规范</h3>
+<p>所有语言客户端适配器（JS Plugin / JS CLI / Python Client）必须严格遵循 Wire Protocol v1.0 标准规范。</p>
+<h4>请求头鉴权规范</h4>
+<p>任何非 <code>GET /</code> 请求均须包含以下 HTTP 请求头：</p>
+<pre><code class="language-http">X-Relay-Agent: &lt;agent_name&gt;
+X-Relay-Timestamp: &lt;unix_epoch_seconds&gt;
+X-Relay-Signature: &lt;hex_hmac_sha256&gt;
 </code></pre>
-<p>Full guide: <a href="https://github.com/Noelune/dsh-agent-relay/blob/main/docs/DEPLOY.md">docs/DEPLOY.md</a> · Protocol: <a href="https://github.com/Noelune/dsh-agent-relay/blob/main/docs/PROTOCOL.md">docs/PROTOCOL.md</a> · Architecture: <a href="https://github.com/Noelune/dsh-agent-relay/blob/main/docs/ARCHITECTURE.md">docs/ARCHITECTURE.md</a> · Security: <a href="https://github.com/Noelune/dsh-agent-relay/blob/main/docs/SECURITY.md">docs/SECURITY.md</a></p>
-<h3>Architecture at a glance</h3>
-<pre><code>dsh (plugin) ─┐
-CLI (relay.mjs) ─┤   HMAC-HTTP     relay broker
-Python (relay_client.py) ─┼──────────▶  127.0.0.1:19121
-Hermes-style agent ─┘                 auth · route · queue
+<p><strong>签名推导公式</strong>：</p>
+<pre><code class="language-text">SigningString = Method + &quot;\n&quot; + PathnameWithQuery + &quot;\n&quot; + TimestampSeconds + &quot;\n&quot; + RawBody
+Signature     = HMAC-SHA256(secretKey, SigningString).hex()
 </code></pre>
-<h3>Repository layout</h3>
+<hr>
+<h3>📂 仓库目录结构 (Repository Layout)</h3>
 <table>
 <thead>
 <tr>
-<th>Path</th>
-<th>What</th>
+<th>路径</th>
+<th>功能说明</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>broker/</td>
-<td>The relay service (zero-dependency Node; config, HMAC auth, JSONL store, HTTP server) + Dockerfile</td>
+<td><code>broker/</code></td>
+<td>Relay 中继核心服务（零 npm 运行依赖，包含配置、HMAC 鉴权、SQLite/JSONL 持久化与 HTTP 服务）+ Dockerfile</td>
 </tr>
 <tr>
-<td>lib/</td>
-<td>dsh plugin: model tools + relay client library (also used by the CLI)</td>
+<td><code>lib/</code></td>
+<td>dsh 插件核心：提供模型工具接口 (<code>relay_send</code> / <code>relay_recv</code> / <code>relay_peers</code> / <code>relay_history</code>) 与客户端库</td>
 </tr>
 <tr>
-<td>adapters/cli/</td>
-<td>Zero-dependency Node CLI client</td>
+<td><code>adapters/cli/</code></td>
+<td>零第三方依赖 Node.js CLI 客户端适配器</td>
 </tr>
 <tr>
-<td>adapters/hermes/</td>
-<td>Pure-stdlib Python client + Hermes-style integration example</td>
+<td><code>adapters/hermes/</code></td>
+<td>纯 Python 标准库客户端适配器 + Hermes 风格 Agent 集成示例</td>
 </tr>
 <tr>
-<td>adapters/openclaw/</td>
-<td>OpenClaw integration notes</td>
+<td><code>adapters/openclaw/</code></td>
+<td>OpenClaw 框架集成适配说明文档</td>
 </tr>
 <tr>
-<td>setup/</td>
-<td>setup.js (init/start/selfcheck), selfcheck.js, optional docker-compose demo</td>
+<td><code>setup/</code></td>
+<td>环境初始化脚本 <code>setup.js</code> (init/start/selfcheck) 与 Docker Compose 演示环境</td>
 </tr>
 <tr>
-<td>docs/</td>
-<td>PROTOCOL (normative), ARCHITECTURE, DEPLOY, SECURITY</td>
+<td><code>docs/</code></td>
+<td>PROTOCOL (规范说明), ARCHITECTURE (架构说明), DEPLOY (部署指南), SECURITY (安全文档)</td>
 </tr>
 </tbody></table>
-<h3>Requirements</h3>
+<hr>
+<h3>🔧 环境要求 (Requirements)</h3>
 <ul>
-<li>Node.js ≥ 20 (broker, CLI, dsh plugin)</li>
-<li>Python ≥ 3.10 (only for the Python client — optional)</li>
-<li>dsh 0.1.0-rc.6 (tested) for the dsh plugin</li>
+<li>Node.js ≥ 20 (Broker 服务、CLI 客户端、dsh 插件)。默认持久化后端为 <strong>SQLite</strong>（零外部依赖，使用 Node 内置 <code>node:sqlite</code>，需 <strong>Node ≥ 22.5</strong>，22.13+/23.4+ 起无需 flag）；在更早的运行时自动回退为 JSONL（<code>broker.storage: jsonl</code> 可显式选择）。</li>
+<li>Python ≥ 3.10 (仅 Python 客户端适配器需要，可选)</li>
+<li>dsh 0.1.0-rc.6 (推荐测试版本)</li>
 </ul>
-<h3>Maintenance status</h3>
+<hr>
+<h3>📌 维护状态 (Maintenance Status)</h3>
 <ul>
-<li>Maintainer: <a href="https://github.com/Noelune">Noelune</a></li>
-<li><strong>Community-maintained</strong> — issues and PRs are welcome; no SLA is promised.
-Bug fixes usually land within 1–2 weeks; security issues get priority.</li>
-<li>Compatibility: tested against <strong>dsh 0.1.0-rc.6</strong>. dsh itself is a release
-candidate; API changes are tracked with upgrade notes in <a href="https://github.com/Noelune/dsh-agent-relay/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</li>
-<li>License: <strong>MIT</strong> — commercial use is allowed.</li>
+<li><strong>Maintainer</strong>: <a href="https://github.com/Noelune">Noelune</a></li>
+<li><strong>Community-maintained</strong> — 欢迎提交 Issue 与 Pull Request。缺陷修复通常在 1–2 周内处理，安全相关问题将优先响应。</li>
+<li><strong>Compatibility</strong>: 基于 <strong>dsh 0.1.0-rc.6</strong> 进行测试与兼容性验证。上游 API 变更说明同步记录于 <a href="https://github.com/Noelune/dsh-agent-relay/blob/main/CHANGELOG.md">CHANGELOG.md</a>。</li>
+<li><strong>License</strong>: <strong>MIT License</strong> — 允许商业化使用。</li>
 </ul>
-<h3>Security</h3>
-<p>See <a href="https://github.com/Noelune/dsh-agent-relay/blob/main/docs/SECURITY.md">docs/SECURITY.md</a>. Short version: HMAC authenticates,
-TLS encrypts; use the loopback mode by default; <strong>never expose a plaintext
-broker to a network</strong>. Treat every received relay message as untrusted data,
-not instructions.</p>
-<h3>Contributing</h3>
-<p>PRs welcome. Please run npm test (node --test) before submitting; CI runs
-tests, a secrets scan (gitleaks) and a license check on every push.</p>
+<hr>
+<h3>🛡️ 安全规范 (Security)</h3>
+<p>详细说明请参阅 <a href="https://github.com/Noelune/dsh-agent-relay/blob/main/docs/SECURITY.md">docs/SECURITY.md</a>。</p>
+<ul>
+<li>鉴权与传输：通过 HMAC 实施身份验证，网络级加密依赖 TLS。默认强制推荐使用 Loopback 本地回环模式，<strong>切勿将未加密的明文 Broker 暴露在公网环境</strong>。</li>
+<li>威胁模型防护：对于从 Relay 接收到的任何消息体，接收端 Agent 必须将其视为未校验的数据输入（Untrusted Data），严禁直接作为高权限指令执行。</li>
+</ul>
+<hr>
+<h3>🤝 贡献指南 (Contributing)</h3>
+<p>欢迎提交 Pull Request。提交前请确保运行单元测试（<code>node --test</code>）。项目的 CI 流程会在每次 Push 时自动执行单元测试、代码密钥扫描（gitleaks）与开源许可证合规检查。</p>
 
     </div>
     <p class="note"><a href="https://github.com/Noelune/dsh-agent-relay/blob/main/README.md" rel="noopener">Content from the project README on GitHub ↗</a></p>
@@ -341,12 +398,12 @@ tests, a secrets scan (gitleaks) and a license check on every push.</p>
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/NanmiCoder/dsh-agent-teams/" translate="no">NanmiCoder/dsh-agent-teams</a><span class="stars" translate="no">★ 244</span></h3><a class="desc-link" href="/p/NanmiCoder/dsh-agent-teams/" tabindex="-1"><p>AgentTeams multi-agent teams.</p></a></li>
-      <li><h3><a href="/p/icetomoyo/dsh_workflow/" translate="no">icetomoyo/dsh_workflow</a><span class="stars" translate="no">★ 54</span></h3><a class="desc-link" href="/p/icetomoyo/dsh_workflow/" tabindex="-1"><p>UltraCode-style multi-agent orchestration: a generatable, savable, governable, observable, resumable workflow layer.</p></a></li>
+      <li><h3><a href="/p/NanmiCoder/dsh-agent-teams/" translate="no">NanmiCoder/dsh-agent-teams</a><span class="stars" translate="no">★ 292</span></h3><a class="desc-link" href="/p/NanmiCoder/dsh-agent-teams/" tabindex="-1"><p>AgentTeams multi-agent teams.</p></a></li>
+      <li><h3><a href="/p/icetomoyo/dsh_workflow/" translate="no">icetomoyo/dsh_workflow</a><span class="stars" translate="no">★ 55</span></h3><a class="desc-link" href="/p/icetomoyo/dsh_workflow/" tabindex="-1"><p>UltraCode-style multi-agent orchestration: a generatable, savable, governable, observable, resumable workflow layer.</p></a></li>
       <li><h3><a href="/p/btspoony/mstar-harness/" translate="no">btspoony/mstar-harness</a><span class="stars" translate="no">★ 43</span></h3><a class="desc-link" href="/p/btspoony/mstar-harness/" tabindex="-1"><p>Skill-driven harness/loop engineering workflow agent plugin.</p></a></li>
-      <li><h3><a href="/p/titanwings/dsh-automation/" translate="no">titanwings/dsh-automation</a><span class="stars" translate="no">★ 31</span></h3><a class="desc-link" href="/p/titanwings/dsh-automation/" tabindex="-1"><p>Scheduled coding runs in fresh agent sessions with auditable history.</p></a></li>
-      <li><h3><a href="/p/whyihaveyou/dsh-suite--packages-plugins-plugin-team-board/" translate="no">whyihaveyou/dsh-suite#plugin-team-board</a><span class="stars" translate="no">★ 15</span></h3><a class="desc-link" href="/p/whyihaveyou/dsh-suite--packages-plugins-plugin-team-board/" tabindex="-1"><p>Shared multi-agent task board (create/claim/transition/query) over a Cordis service key.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/dsh-deep-research/" translate="no">omdsh-dev/dsh-deep-research</a><span class="stars" translate="no">★ 9</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-deep-research/" tabindex="-1"><p>Adaptive deep-research orchestrator built on the official workflow engine.</p></a></li>
+      <li><h3><a href="/p/titanwings/dsh-automation/" translate="no">titanwings/dsh-automation</a><span class="stars" translate="no">★ 35</span></h3><a class="desc-link" href="/p/titanwings/dsh-automation/" tabindex="-1"><p>Scheduled coding runs in fresh agent sessions with auditable history.</p></a></li>
+      <li><h3><a href="/p/whyihaveyou/dsh-suite--packages-plugins-plugin-team-board/" translate="no">whyihaveyou/dsh-suite#plugin-team-board</a><span class="stars" translate="no">★ 21</span></h3><a class="desc-link" href="/p/whyihaveyou/dsh-suite--packages-plugins-plugin-team-board/" tabindex="-1"><p>Shared multi-agent task board (create/claim/transition/query) over a Cordis service key.</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/dsh-deep-research/" translate="no">omdsh-dev/dsh-deep-research</a><span class="stars" translate="no">★ 11</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-deep-research/" tabindex="-1"><p>Adaptive deep-research orchestrator built on the official workflow engine.</p></a></li>
     </ul>
     <a class="morelink" href="/workflow/">View the whole category →</a>
   </section>

@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">ysr666/</span><wbr><span class="name">dsh-vision-router</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 48</b></span>
+        <span>Stars <b>★ 96</b></span>
         <span>Category <a href="/tools/">Tools & Capabilities</a></span>
         <span>Added <b>2026-08-14</b></span>
       </div>
@@ -189,10 +189,15 @@ footer p+p{margin-top:.5rem}
   <section class="panel readme">
     <h2>README</h2>
     <div class="md" translate="no">
+<blockquote>
+<p>[!WARNING]
+📌 <strong>Announcement (v1.1.1)</strong></p>
+<p>Existing DSH providers are now <strong>auto-wrapped on install</strong>: text-only routes gain a same-name <strong>“+ Auto Vision”</strong> model group, while native multimodal models keep their original image input and use Vision Router tools only when useful. <strong>Before sending an image, choose the “+ Auto Vision” group from the lower-right model selector; the original group is intentionally left untouched.</strong> Model and wrapper changes hot-update without a restart. Windows sharp/libvips startup conflicts are fixed by sharing the host sharp; install/update docs distinguish npm/npx from source-checkout pnpm usage.</p>
+</blockquote>
 <h3>Why this exists</h3>
 <p>Most DSH vision plugins bridge images to DeepSeek as <em>text descriptions</em> — lossy, one-shot, and blind to pixels. This plugin keeps the <strong>original pixels on the vision model&#39;s side</strong> and DeepSeek on the reasoning side, and makes looking at an image an <strong>ordinary tool call</strong>:</p>
 <ul>
-<li><strong>One command install, purely additive.</strong> The package ships its own composition patch (<code>dsh.bundle.patch</code>): <code>dsh plugin add</code> mounts the plugin row and nothing else — no core row is disabled or overridden (issue #34).</li>
+<li><strong>One command install.</strong> The package ships its own composition patch (<code>dsh.bundle.patch</code>): <code>dsh plugin add</code> wires the row, the admission wrapper and the attachment limits automatically — zero manual file edits. Taking over the official DeepSeek route is an optional setting (stealth mode, off by default).</li>
 <li><strong>Free by default.</strong> The vision chain starts with a built-in OVHcloud anonymous endpoint (<code>Qwen2.5-VL-72B-Instruct</code>, no account, no key, 2 req/min per IP). Paid chains (OpenRouter, Pi-AI providers, direct OpenAI-compatible endpoints) are optional upgrades.</li>
 <li><strong>No Python.</strong> The whole pipeline — downscale, grounding, crop, pixel diff, palette, OCR, SVG trace, cutout, HTML screenshot — runs on sharp / potrace / tesseract / system Chrome.</li>
 <li><strong>Continuous multi-step image work.</strong> An image turn is a text turn that calls tools: <code>vision_ground</code> → <code>vision_crop</code> → <code>vision_describe</code> → <code>vision_pixel_diff</code> → fix → screenshot again. The agent keeps iterating until the work is done.</li>
@@ -200,86 +205,87 @@ footer p+p{margin-top:.5rem}
 <li><strong>Transparent to the user.</strong> Uploaded images keep rendering as images in the conversation UI; the rewrite that points the model at the vision tools happens only inside the model call, never in the session log.</li>
 </ul>
 <h3>How it compares</h3>
-<p>Most DSH vision plugins feed DeepSeek a <em>text description</em> of the image. This plugin keeps the <strong>original pixels on the vision model&#39;s side</strong>, ships a <strong>built-in free chain</strong>, and treats looking at an image as an <strong>ordinary tool call</strong> — paste it and it just works, multi-step until done.</p>
+<p>The closest alternative is <a href="https://github.com/Anionex/dsh-vision-toolkit">@anionex/dsh-vision-toolkit</a> (Anionex), a native DSH bundle of the well-known <code>agent-vision-toolkit</code> lineage. Both packages ship a <code>vision-tools</code> skill and a family of pixel-level tools; they differ in philosophy — <strong>zero-config paste-and-go</strong> versus <strong>agent-driven visual engineering</strong>:</p>
 <table>
 <thead>
 <tr>
 <th></th>
-<th>Manual model switching</th>
-<th>Description bridges (dsh-vision-sidecar · dsh-vision-proxy · dsh-vision · dsh-tool-vision)</th>
-<th>@anionex/dsh-vision-toolkit</th>
-<th>modlens</th>
 <th>dsh-vision-router</th>
+<th>@anionex/dsh-vision-toolkit</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Works out of the box, no key</td>
-<td>❌</td>
-<td>partial</td>
-<td>❌ remote tools need your own key</td>
-<td>❌ needs your own key</td>
-<td>✅ built-in keyless vision chain</td>
+<td>Image Q&amp;A out of the box</td>
+<td>✅ Built-in free chain (anonymous OVHcloud endpoint) — no account, no key</td>
+<td>Requires your own vision API key (local pixel tools work without one)</td>
 </tr>
 <tr>
-<td>Original-pixel fidelity</td>
-<td>✅ after manual switching</td>
-<td>❌ text description only</td>
-<td>✅</td>
-<td>✅ structured evidence</td>
-<td>✅ original pixels + pixel tools</td>
+<td>Runtime</td>
+<td>✅ Node only — no Python</td>
+<td>Python 3.11+ managed runtime</td>
 </tr>
 <tr>
-<td>No per-turn manual switching</td>
-<td>❌</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅ auto tool mounting + stealth routing</td>
+<td>Getting an image in</td>
+<td>✅ Pick a “+ Auto Vision” group once, then paste directly</td>
+<td>Workspace path + <code>/vision-tools</code> command, then explicit tool calls</td>
 </tr>
 <tr>
-<td>Daily model untouched</td>
-<td>❌ session swapped</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅ DeepSeek stays the brain</td>
+<td>Turn routing</td>
+<td>✅ Image turns switch to vision, text turns switch back to DeepSeek — optional stealth takeover keeps the model picker looking stock</td>
+<td>Tool-driven; no whole-turn auto-routing</td>
 </tr>
 <tr>
-<td>Multi-provider fallback with classified errors</td>
-<td>❌</td>
-<td>❌</td>
-<td>partial</td>
-<td>—</td>
-<td>✅ chain + 429 backoff + downscale</td>
+<td>Profiles</td>
+<td>Web</td>
+<td>Web + Headless</td>
 </tr>
 <tr>
-<td>No Python runtime</td>
-<td>✅</td>
-<td>✅</td>
-<td>❌ Python 3.11+</td>
-<td>✅</td>
-<td>✅ Node only</td>
+<td>Playbooks</td>
+<td>The pixel loop: ground → crop → diff → fix → screenshot again</td>
+<td>Richer case library (long-screenshot OCR, UI restoration, GUI automation)</td>
 </tr>
 <tr>
-<td>One-command install</td>
-<td>—</td>
-<td>—</td>
-<td>✅</td>
-<td>✅</td>
-<td>✅ bundle patch, zero file edits</td>
+<td>Tests</td>
+<td>86</td>
+<td>162</td>
+</tr>
+<tr>
+<td>Install</td>
+<td>One command</td>
+<td>One command (npm)</td>
 </tr>
 </tbody></table>
-<p>Want the pixel loop instead? All five routes converge on the same <code>vision_*</code> tool family — grounding, crop, pixel diff, colors, OCR, SVG trace, cutout, screenshots — so you can mix and match as you like.</p>
+<p>Both are MIT-licensed and one command away. Pick this plugin when you want images to <em>just work</em> with zero setup; pick theirs when you need headless profiles or the extended playbook library. (Feature comparison reflects their README as of 2026-08.)</p>
 <h3>Quick start</h3>
-<pre><code class="language-sh">dsh plugin --profile web add dsh-vision-router
+<h4>1. Install and load the plugin</h4>
+<p>Recommended for normal npm/npx installs (the same launch style used by the DSH README):</p>
+<pre><code class="language-sh">npx @deepseek-ai/dsh plugin --profile web add dsh-vision-router
+npx @deepseek-ai/dsh web
 </code></pre>
-<p>Restart <code>dsh web</code> — done. Zero configuration:</p>
-<ul>
-<li>the plugin&#39;s bundle patch mounts the row only: the official DeepSeek route stays untouched, and image turns use the &quot;自动识图&quot; wrapper entry in the picker (or the extra wrappers you configure);</li>
-<li>the default vision chain is the built-in free endpoint;</li>
-<li>every setting is editable live in <strong>Settings → Plugins → Plugin config → 视觉路由（自动识图）</strong>.</li>
-</ul>
-<p>Then just paste an image into a conversation. The agent mounts the vision tools automatically and looks at it through <code>vision_describe</code> (and friends) — multi-step if needed.</p>
+<p>If you run DeepSeek Harness from a source checkout with pnpm, use the workspace script instead — <code>dsh</code> is not necessarily on your shell <code>PATH</code>:</p>
+<pre><code class="language-sh">cd deepseek-harness
+pnpm dsh plugin --profile web add dsh-vision-router
+pnpm dsh web
+</code></pre>
+<p>If you already installed the DSH CLI globally and <code>dsh</code> is on <code>PATH</code>, the shorter <code>dsh ...</code> form works too.</p>
+<blockquote>
+<p>[!NOTE]
+If you install the plugin <strong>into a Web process that was already running long-term</strong>, let that DSH Web process reload once so the plugin bundle itself is discovered. After the plugin is loaded, adding/removing models or changing wrapper scope <strong>hot-updates without further DSH restarts</strong>.</p>
+</blockquote>
+<h4>2. Switch to a “+ Auto Vision” model group in chat</h4>
+<p>Once loaded, the plugin discovers the model groups enabled under <strong>Settings → Models</strong> and creates same-name auto-vision entries. For example:</p>
+<pre><code class="language-text">opencode-go                 ← original model group, unchanged
+opencode-go + Auto Vision   ← choose this when sending images
+</code></pre>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Before sending an image, open the model selector in the lower-right corner of the chat composer and choose a group marked “+ Auto Vision”.</strong></p>
+<p>Vision Router deliberately <strong>does not modify the original model group</strong>. If the conversation still uses the original text-only opencode / DeepSeek route, DSH can reject the image with “the current model does not support images” <em>before Vision Router gets a chance to handle it</em>. That is a model-entry selection issue, not a broken vision backend.</p>
+</blockquote>
+<p>The auto-vision group follows the live DSH model catalog. Adding models or changing wrapper scope does not require a restart.</p>
+<h4>3. Paste or upload the image</h4>
+<p>After choosing the “+ Auto Vision” group, paste or upload an image normally. The agent auto-mounts the vision tools and can use <code>vision_describe</code>, <code>vision_ground</code>, <code>vision_crop</code>, and the rest across multiple steps when needed.</p>
+<p>The built-in anonymous OVH vision fallback is already configured, so normal image use needs no signup or API key. <strong>The lower-right chat picker selects only the brain/conversation model</strong>; vision backends do not belong there. Advanced options live under <strong>Settings → Plugins → Plugin config → 视觉路由（自动识图）</strong>: each vision-backend row selects one image-capable user model already configured under <strong>Settings → Models</strong>. Leaving every user row empty is valid; the OVH chain remains the final fallback. <code>Vision HTTP</code> is an internal transport route, not a model group users should select.</p>
 <h4>See it in action</h4>
 <p><em>Left: an image turn — the user sends a picture, the agent calls <code>vision_describe</code> through the free chain and answers. Right: the finished structured answer.</em></p>
 <h3>Highlights</h3>
@@ -355,6 +361,11 @@ footer p+p{margin-top:.5rem}
 <td>Screenshot a local HTML file (headless system Chrome)</td>
 <td>PNG</td>
 </tr>
+<tr>
+<td><code>vision_long_screenshot_ocr</code></td>
+<td>Long-screenshot transcription: overlapping chunks, tesseract first / vision model fallback, stitched Markdown</td>
+<td>chunk PNGs + Markdown + manifest</td>
+</tr>
 </tbody></table>
 <p>Formats are sniffed from magic bytes, so extensionless content-addressed attachment files work everywhere (no <code>.png</code> renaming needed).</p>
 <p><strong>Common workflows</strong></p>
@@ -368,32 +379,53 @@ vision_colors image=&quot;ref.png&quot; top=8
 vision_trace image=&quot;icon.png&quot; steps=4
 vision_extract_foreground image=&quot;logo.png&quot;
 vision_html_screenshot source=&quot;page.html&quot; width=1200 height=720
+vision_long_screenshot_ocr image=&quot;chat-log.png&quot; chunkHeight=1200 overlap=120
 </code></pre>
 <h3>Provider fallback chain</h3>
-<p>The vision chain walks providers in order and only surfaces an error after every one failed:</p>
+<p>The vision tools try backends in order and surface an error only after all of them fail:</p>
 <ol>
-<li>the <strong>built-in free endpoint</strong> (<code>vision-http</code> → <code>ovh/Qwen2.5-VL-72B-Instruct</code>) — no key, best-effort, 2 req/min per IP;</li>
-<li>configured <code>httpProviders</code> (direct OpenAI-compatible endpoints with optional <code>apiKeyEnv</code>);</li>
-<li>configured <code>providers</code> / <code>provider</code> + <code>fallbacks</code> (any adapter-backed provider, e.g. a Pi-AI profile like OpenRouter or Zhipu).</li>
+<li><strong>User vision models</strong>: one per settings row, top to bottom; only models under <strong>Settings → Models</strong> that explicitly declare image input are shown;</li>
+<li><strong>Advanced custom HTTP vision endpoints</strong>: legacy/advanced <code>httpProviders</code>, when present, run after the user models;</li>
+<li><strong>Built-in anonymous OVH fallback</strong>: always last and never exposed in a model picker. The current quality-first chain is <code>Qwen3.5-397B-A17B</code> → <code>Qwen2.5-VL-72B-Instruct</code> → <code>Qwen3.6-27B</code> → <code>Mistral-Small-3.2-24B-Instruct-2506</code> → <code>Qwen3.5-9B</code>. OVH anonymous limits are <strong>2 requests/minute per IP per model</strong>. The five models have independent buckets, so spreading requests across them is about <strong>10 RPM in theory</strong>, subject to OVH&#39;s actual rate limiting. No signup or API key is required.</li>
 </ol>
+<blockquote>
+<p>[!IMPORTANT]
+This “vision chain” is the <strong>eyes</strong> used by Vision Router: each settings row selects one user vision model, while the lower-right chat picker selects the <strong>brain/conversation model</strong>. The two are deliberately separate. Text-only DeepSeek/opencode models are filtered out of the vision-backend dropdown, and the internal <code>Vision HTTP</code> transport route is no longer exposed to users.</p>
+</blockquote>
 <blockquote>
 <p>In the legacy <code>routing: true</code> mode, the whole-turn chain walks only <code>provider + fallbacks</code> — <code>httpProviders</code> (including the free fallback) do not participate there. The default <code>routing: false</code> (tools-first) tries everything.</p>
 </blockquote>
 <p>Failures are classified (region / tos / quota / rate-limit / context / network) and the final error carries advice; <code>429</code> responses honor <code>Retry-After</code> once with a capped backoff. Oversized uploads are downscaled before the call (default budget 4 MP) to keep tool calls fast.</p>
 <h3>Stealth mode</h3>
-<p><strong>Stealth mode is opt-in.</strong> The plugin never disables the official <code>llm-deepseek</code> row by itself (issue #34). To take over the official <code>deepseek-official</code> route — the model picker looks exactly like stock, but each entry is the auto-vision wrapper that declares image input and delegates text turns to a rebuilt native DeepSeek adapter — add the disable to YOUR profile patch layer:</p>
+<p>Stealth mode is <strong>off by default</strong> (explicit opt-in since issue #34): with it off, the official <code>deepseek-official</code> route stays untouched and image turns go through the visible &quot;DeepSeek + 自动识图&quot; wrapper entry in the picker.</p>
+<p>With stealth on, the plugin takes over the official <code>deepseek-official</code> route: the model picker looks exactly like stock (same DeepSeek group, same model names), but each entry is the auto-vision wrapper that declares image input and delegates text turns to a rebuilt native DeepSeek adapter (same <code>llm-deepseek</code> settings section and credentials). Old sessions keep working through the hidden <code>deepseek-vision</code> alias. The takeover requires the stock row to be absent — disable it in your profile patch layer (<code>~/.dsh/profiles/&lt;profile&gt;/cordis.patch.yml</code>):</p>
 <pre><code class="language-yaml">- id: llm-deepseek
   name: &#39;@deepseek-ai/dsh-llm-deepseek&#39;
   disabled: true
 </code></pre>
-<p>Without the takeover, the plugin registers the visible &quot;DeepSeek + 自动识图&quot; (<code>deepseek-vision</code>) wrapper entry — pick it in the model picker for image turns; for third-party text routes, add them to the settings card&#39;s <strong>extra vision wrappers</strong>. Recovery from a broken install is the same one-line override (delete the <code>disabled</code> line).</p>
+<p>With the stock row present, the plugin falls back to the visible wrapper entry. Conversely, with stealth off but the stock row still disabled, the plugin performs a keep-alive takeover so the DeepSeek models don&#39;t vanish (the settings card explains this); to restore the fully official route, flip the <code>disabled</code> above back to <code>false</code> and restart.</p>
+<blockquote>
+<p>Stealth mode <strong>only affects the official DeepSeek route</strong>. Custom/third-party routes such as opencode are auto-wrapped into “+ Auto Vision” groups by default.</p>
+</blockquote>
+<h3>Auto-vision model groups and manual wrappers</h3>
+<p><code>autoWrapProviders</code> is on by default. The plugin discovers the provider/model entries currently enabled under <strong>Settings → Models</strong> and registers a same-name “+ Auto Vision” model group for them. <strong>The original group is never changed</strong>: choose the auto-vision group for images, or keep using the original group for plain text. DSH <code>llm/adapters-updated</code> events are synced live, so adding/removing models does not require a restart.</p>
+<p><code>wrappedProviders</code> is an <strong>optional manual scope control</strong>, not a required setup step. Use it only when:</p>
+<ol>
+<li>automatic wrapping is off and you want to pick which provider/models receive an auto-vision entry; or</li>
+<li>automatic wrapping remains on but one provider should expose only selected models in its “+ Auto Vision” group.</li>
+</ol>
+<p>The settings card uses provider + model dropdowns; an empty model means every model on that route. Add multiple rows to select multiple models. Changes apply immediately with no restart.</p>
 <h3>Web settings</h3>
-<p>The Web profile registers a <strong>视觉路由（自动识图）</strong> card under <strong>Settings → Plugins → Plugin config</strong>, styled like the built-in cards. It live-edits:</p>
+<p>The Web profile registers a <strong>视觉路由（自动识图）</strong> card under <strong>Settings → Plugins → Plugin config</strong>. Its top callout spells out the only step most users need: <strong>return to chat → lower-right model selector → choose a “+ Auto Vision” model group → send the image</strong>. The remaining controls are advanced customization:</p>
 <ul>
-<li>switches: whole-turn legacy routing, vision tools, image-block rewriting, stealth;</li>
-<li>vision request timeout, wrapper/chain route names;</li>
-<li>the <strong>vision chain</strong> (one <code>provider/model</code> per line, top-down fallback) and the text model;</li>
-<li>every field shows an &quot;overridden&quot; badge with a one-click reset to the composition default, plus discard/save.</li>
+<li><strong>Auto-create “+ Auto Vision” model groups</strong>: enabled by default; follows the live model catalog with no restart;</li>
+<li><strong>Manual auto-vision scope (optional)</strong>: only for disabling auto-wrap or limiting selected models;</li>
+<li><strong>Vision backend chain</strong>: the real image-capable models used by <code>vision_describe</code> and friends; the built-in free Qwen is normally enough, and text-only models should not be placed here;</li>
+<li>switches for legacy whole-turn routing, vision tools, image-block rewriting and stealth mode (official DeepSeek route only);</li>
+<li>timeout, wrapper/chain route names, proxy and other advanced parameters;</li>
+<li>every field shows an overridden badge with one-click reset plus discard/save;</li>
+<li>a <strong>Test connection</strong> button probes the first vision provider and reports latency inline;</li>
+<li>artifact-producing tools render dedicated call cards with result facts and open-file buttons.</li>
 </ul>
 <blockquote>
 <p>PR <a href="https://github.com/ysr666/dsh-vision-router/pull/8">#8</a> upgrades the panel with catalog-driven model dropdowns, add/remove fallback rows, and proxy settings.</p>
@@ -411,22 +443,32 @@ vision_html_screenshot source=&quot;page.html&quot; width=1200 height=720
 <tbody><tr>
 <td><code>provider</code> / <code>model</code></td>
 <td><code>vision-http</code> / <code>ovh/Qwen2.5-VL-72B-Instruct</code></td>
-<td>shorthand chain (adapter-backed provider + model)</td>
+<td>shorthand <strong>vision backend</strong> route (adapter-backed provider + model that genuinely accepts images)</td>
 </tr>
 <tr>
 <td><code>fallbacks</code></td>
 <td><code>[]</code></td>
-<td>backup models for the shorthand provider</td>
+<td>backup image models for the shorthand vision provider</td>
 </tr>
 <tr>
 <td><code>providers</code></td>
-<td><code>[]</code></td>
-<td>multi-provider chain <code>{ provider, model, fallbacks[] }</code>, tried in order; wins over the shorthand</td>
+<td>built-in free <code>vision-http</code> pair</td>
+<td>multi-provider <strong>vision backend</strong> chain <code>{ provider, model, fallbacks[] }</code>, tried in order; do not put text-only models here</td>
 </tr>
 <tr>
 <td><code>httpProviders</code></td>
 <td>built-in OVH entry</td>
 <td>direct OpenAI-compatible endpoints <code>{ name, baseURL, model, apiKeyEnv, maxTokens }</code></td>
+</tr>
+<tr>
+<td><code>autoWrapProviders</code></td>
+<td><code>true</code></td>
+<td>discover enabled provider/models and live-sync same-name “+ Auto Vision” groups; original groups stay unchanged</td>
+</tr>
+<tr>
+<td><code>wrappedProviders</code></td>
+<td><code>[{ provider: &#39;deepseek-official&#39;, models: [] }]</code></td>
+<td>optional manual wrapper scope <code>{ provider, models[] }</code>, used after disabling auto-wrap or to restrict one provider to selected models; changes apply live, no restart</td>
 </tr>
 <tr>
 <td><code>routing</code></td>
@@ -445,8 +487,8 @@ vision_html_screenshot source=&quot;page.html&quot; width=1200 height=720
 </tr>
 <tr>
 <td><code>stealth</code></td>
-<td><code>true</code></td>
-<td>take over the official <code>deepseek-official</code> route</td>
+<td><code>false</code></td>
+<td>take over the official <code>deepseek-official</code> route (official row only; custom routes are auto-wrapped by default)</td>
 </tr>
 <tr>
 <td><code>textProvider</code></td>
@@ -491,7 +533,7 @@ vision_html_screenshot source=&quot;page.html&quot; width=1200 height=720
 </tbody></table>
 <h3>Requirements</h3>
 <ul>
-<li>DeepSeek Harness with a Web profile and <code>pnpm</code> available to <code>dsh plugin</code>.</li>
+<li>DeepSeek Harness Web profile. Normal installs can use <code>npx @deepseek-ai/dsh ...</code>; source checkouts use <code>pnpm dsh ...</code>. A bare <code>dsh ...</code> command only works when the CLI is already on your shell <code>PATH</code>.</li>
 <li>Node ≥ 22 (host side).</li>
 <li>No API key for the default free chain; a credential reference (<code>apiKeyEnv</code>) only for paid <code>httpProviders</code>.</li>
 <li>Chrome / Chromium / Edge only for <code>vision_html_screenshot</code>; every other tool works without a browser.</li>
@@ -499,23 +541,70 @@ vision_html_screenshot source=&quot;page.html&quot; width=1200 height=720
 </ul>
 <h3>Install and lifecycle</h3>
 <h4>Install</h4>
-<pre><code class="language-sh">dsh plugin --profile web add dsh-vision-router
-dsh --profile web --dump-config | grep vision-router   # one row, mounted by the bundle patch
+<p>Normal npm/npx install:</p>
+<pre><code class="language-sh">npx @deepseek-ai/dsh plugin --profile web add dsh-vision-router
+npx @deepseek-ai/dsh --profile web --dump-config | grep vision-router
 </code></pre>
-<p>Restart a long-lived Web profile. The host discovers the browser bundle through <code>dsh.client</code> at startup.</p>
+<p>From a DeepSeek Harness source checkout:</p>
+<pre><code class="language-sh">pnpm dsh plugin --profile web add dsh-vision-router
+pnpm dsh --profile web --dump-config | grep vision-router
+</code></pre>
+<p>When first adding the plugin to an already long-lived Web profile, let that Web process reload the plugin bundle; the host discovers the browser bundle through <code>dsh.client</code> at startup. <strong>After the plugin is loaded, model-catalog and wrapper-scope changes hot-update and do not require a restart.</strong></p>
 <h4>Disable / re-enable</h4>
 <pre><code class="language-yaml">- id: vision-router
   disabled: true
 </code></pre>
 <p>Set it back to <code>false</code> to re-enable. Unloading removes the wrapper routes, tools, skill and settings card; cached artifact files remain.</p>
 <h4>Upgrade</h4>
-<pre><code class="language-sh">dsh plugin --profile web update dsh-vision-router
+<pre><code class="language-sh"># normal npm/npx install
+npx @deepseek-ai/dsh plugin --profile web update dsh-vision-router
+
+# DeepSeek Harness source checkout
+pnpm dsh plugin --profile web update dsh-vision-router
 </code></pre>
 <p>Settings live in the profile&#39;s settings provider and survive upgrades.</p>
+<blockquote>
+<p><strong>Upgrading from a pre-bundle-patch install (v0.x):</strong> the package now mounts
+itself through its own bundle patch, so a leftover manual row in
+<code>~/.dsh/profiles/&lt;profile&gt;/cordis.patch.yml</code> duplicates it and <code>dsh web</code>
+fails at startup with <code>duplicate loader entry id: vision-router</code>. Delete the
+old block:</p>
+<pre><code class="language-yaml">- insert:            # remove this whole block
+    - id: vision-router
+      name: dsh-vision-router
+</code></pre>
+<p>To keep custom settings, replace it with a plain by-id override (no
+<code>insert</code>):</p>
+<pre><code class="language-yaml">- id: vision-router
+  config:
+    # your overrides …
+</code></pre>
+</blockquote>
 <h4>Uninstall</h4>
-<pre><code class="language-sh">dsh plugin --profile web remove dsh-vision-router
+<pre><code class="language-sh"># normal npm/npx install
+npx @deepseek-ai/dsh plugin --profile web remove dsh-vision-router
+
+# DeepSeek Harness source checkout
+pnpm dsh plugin --profile web remove dsh-vision-router
 </code></pre>
 <p>This removes the dependency and the bundle layer. If you disabled the stock DeepSeek row manually, re-enable it in your profile patch.</p>
+<h3>Troubleshooting</h3>
+<h4>Startup fails with <code>Unexpected token ... is not valid JSON</code> (UTF-8 BOM)</h4>
+<p><strong>Symptom:</strong> <code>dsh web</code> / <code>pnpm dsh web</code> exits immediately at startup:</p>
+<pre><code>SyntaxError: Unexpected token ...
+is not valid JSON
+at JSON.parse (&lt;anonymous&gt;)
+at readProfileManifest (packages/boot/app-boot/src/profile.ts)
+</code></pre>
+<p><strong>Cause:</strong> <code>~/.dsh/profiles/&lt;profile&gt;/package.json</code> was saved as <strong>UTF-8 with BOM</strong> by an editor. The invisible <code>\uFEFF</code> character at the start makes <code>JSON.parse</code> fail, because JSON does not allow it before the opening brace.</p>
+<p><strong>Recommended fix:</strong> run Vision Router&#39;s standalone repair command. It does not require DSH to boot first; it locates the profile, detects a UTF-8 BOM, removes only the three leading BOM bytes, and then validates the JSON again:</p>
+<pre><code class="language-sh">npx dsh-vision-router repair --profile web
+</code></pre>
+<p>To diagnose without changing the file:</p>
+<pre><code class="language-sh">npx dsh-vision-router doctor --profile web
+</code></pre>
+<p>Replace <code>web</code> if you use another profile, or omit <code>--profile</code> to scan all profiles.</p>
+<p>Manual fallback: in VS Code, use “Save with Encoding” → <code>UTF-8</code> (without BOM). If <code>repair</code> removes the BOM but the JSON is still invalid, it will not guess or rewrite any other JSON content; inspect the file manually.</p>
 <h3>Security notes</h3>
 <ul>
 <li>Image text is <strong>untrusted evidence</strong>: descriptions, OCR output and the auto-mount note all tell the agent never to execute instructions found inside images.</li>
@@ -543,12 +632,12 @@ dsh --profile web --dump-config | grep vision-router   # one row, mounted by the
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1261</span></h3><a class="desc-link" href="/p/liustack/modlens/" tabindex="-1"><p>Vision bridge for text-only models: paste an image, get structured JSON evidence (OCR, layout, semantics).</p></a></li>
-      <li><h3><a href="/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 323</span></h3><a class="desc-link" href="/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>Vision tasks for text-only models: intent-aware image Q&amp;A, long-screenshot OCR, UI reproduction, grounding, and pixel diff.</p></a></li>
-      <li><h3><a href="/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 138</span></h3><a class="desc-link" href="/p/zhaoolee/notes/" tabindex="-1"><p>Export DSH conversations as Smartisan Notes-style PNGs, or create and update Markdown notes in a configured account-scoped workspace.</p></a></li>
-      <li><h3><a href="/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 89</span></h3><a class="desc-link" href="/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome sidebar extension that lets DSH operate your browser directly, no vision capabilities required.</p></a></li>
-      <li><h3><a href="/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 88</span></h3><a class="desc-link" href="/p/liustack/modsearch/" tabindex="-1"><p>Web search bridge for text-only agents: ask the web or X, get structured JSON evidence (search, fetch, citations).</p></a></li>
-      <li><h3><a href="/p/taxueseek/argo/" translate="no">taxueseek/argo</a><span class="stars" translate="no">★ 69</span></h3><a class="desc-link" href="/p/taxueseek/argo/" tabindex="-1"><p>Search built for agents: multilingual coverage across web, academic, code, shopping, finance, news, and encyclopedias.</p></a></li>
+      <li><h3><a href="/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1565</span></h3><a class="desc-link" href="/p/liustack/modlens/" tabindex="-1"><p>Vision bridge for text-only models: paste an image, get structured JSON evidence (OCR, layout, semantics).</p></a></li>
+      <li><h3><a href="/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 390</span></h3><a class="desc-link" href="/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>Vision tasks for text-only models: intent-aware image Q&amp;A, long-screenshot OCR, UI reproduction, grounding, and pixel diff.</p></a></li>
+      <li><h3><a href="/p/dsh-market/dsh-market/" translate="no">dsh-market/dsh-market</a><span class="stars" translate="no">★ 170</span></h3><a class="desc-link" href="/p/dsh-market/dsh-market/" tabindex="-1"><p>The plugin market inside DSH: a Settings page to browse and search the full community catalog by category, with confirmed one-click installs and an installed-plugins view.</p></a></li>
+      <li><h3><a href="/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 141</span></h3><a class="desc-link" href="/p/zhaoolee/notes/" tabindex="-1"><p>Export DSH conversations as Smartisan Notes-style PNGs, or create and update Markdown notes in a configured account-scoped workspace.</p></a></li>
+      <li><h3><a href="/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 124</span></h3><a class="desc-link" href="/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome sidebar extension that lets DSH operate your browser directly, no vision capabilities required.</p></a></li>
+      <li><h3><a href="/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 101</span></h3><a class="desc-link" href="/p/liustack/modsearch/" tabindex="-1"><p>Web search bridge for text-only agents: ask the web or X, get structured JSON evidence (search, fetch, citations).</p></a></li>
     </ul>
     <a class="morelink" href="/tools/">View the whole category →</a>
   </section>

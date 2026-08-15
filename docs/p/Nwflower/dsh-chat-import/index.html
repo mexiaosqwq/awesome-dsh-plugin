@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">Nwflower/</span><wbr><span class="name">dsh-chat-import</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 24</b></span>
+        <span>Stars <b>★ 30</b></span>
         <span>Category <a href="/session/">Sessions & Messages</a></span>
         <span>Added <b>2026-08-13</b></span>
       </div>
@@ -190,7 +190,7 @@ footer p+p{margin-top:.5rem}
     <h2>README</h2>
     <div class="md" translate="no">
 <h2>📥 DSH Chat Import</h2>
-<p><strong>Import 13 external agent conversation histories into DeepSeek Harness as full-fidelity, resumable sessions — and export / sync back to Claude Code.</strong></p>
+<p><strong>Import 14 external agent conversation histories into DeepSeek Harness as full-fidelity, resumable sessions — and export / sync back to Claude Code.</strong></p>
 <p><a href="#"><img src="https://img.shields.io/badge/Language-English-blue?style=for-the-badge" alt="English"></a>
 <a href="https://github.com/Nwflower/dsh-chat-import/blob/main/README.zh-CN.md"><img src="https://img.shields.io/badge/Language-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-blue?style=for-the-badge" alt="简体中文"></a></p>
 <p><a href="https://www.npmjs.com/package/dsh-chat-import"><img src="https://img.shields.io/npm/v/dsh-chat-import?style=for-the-badge&logo=npm&logoColor=white" alt="npm version"></a>
@@ -204,12 +204,12 @@ footer p+p{margin-top:.5rem}
 <a href="https://github.com/Dominic789654/awesome-deepseek-harness"><img src="https://img.shields.io/badge/Listed_in-Awesome_DSH_Plugins-6A5ACD?style=for-the-badge&logo=awesome&logoColor=white" alt="Listed in Awesome DSH Plugins"></a></p>
 <p><a href="#-concept">💡 Concept</a> · <a href="#-features">✨ Features</a> · <a href="#-supported-sources">🗂 Supported sources</a> · <a href="#-quick-start">🚀 Quick start</a> · <a href="#-usage">🛠 Usage</a> · <a href="#-key-behaviors">🔑 Key behaviors</a> · <a href="#-tech-stack">🏗️ Tech Stack</a> · <a href="#-roadmap">🗺️ Roadmap</a> · <a href="#-contributing">🤝 Contributing</a></p>
 <blockquote>
-<p><strong>13 agent sources, one plugin</strong> — full-fidelity import into DeepSeek Harness, seamless resume, and export / sync back to Claude Code.</p>
+<p><strong>14 agent sources, one plugin</strong> — full-fidelity import into DeepSeek Harness, seamless resume, and export / sync back to Claude Code.</p>
 </blockquote>
-<p><strong>Changelog:</strong> <a href="https://github.com/Nwflower/dsh-chat-import/blob/main/CHANGELOG.md">CHANGELOG.md</a></p>
+<p><strong>Changelog:</strong> <a href="https://github.com/Nwflower/dsh-chat-import/blob/main/CHANGELOG.md">CHANGELOG.md</a> · <strong>Roadmap:</strong> <a href="https://github.com/Nwflower/dsh-chat-import/blob/main/ROADMAP.md">ROADMAP.md</a></p>
 <hr>
 <h3>💡 Concept</h3>
-<p><code>dsh-chat-import</code> imports conversation histories from <strong>Claude Code, Codex, ChatGPT, Cursor, Gemini, Reasonix, opencode, ZCode, Grok Build, OpenClaw, Pi Coding Agent, Hermes and Kimi CLI</strong> — tool calls, reasoning and all — as <strong>full-fidelity, resumable DeepSeek Harness sessions</strong>. Source files are read <strong>read-only</strong> (never rewritten), the DSH engine is never touched, and every import becomes a fresh session grouped into the workspace of its source <code>cwd</code>.</p>
+<p><code>dsh-chat-import</code> imports conversation histories from <strong>Claude Code, Codex, ChatGPT, Cursor, Gemini, Reasonix, opencode, ZCode, Grok Build, OpenClaw, Pi Coding Agent, Hermes, Kimi CLI and DSH session logs</strong> — tool calls, reasoning and all — as <strong>full-fidelity, resumable DeepSeek Harness sessions</strong>. Source files are read <strong>read-only</strong> (never rewritten), the DSH engine is never touched, and every import becomes a fresh session grouped into the workspace of its source <code>cwd</code>.</p>
 <p>The reverse direction is covered too: <code>export_claude</code> serializes a DSH session back into a Claude Code JSONL transcript that Claude Code can load with <code>--resume</code> (read-only — your DSH log is never modified), and <code>sync_to_claude</code> incrementally appends a session&#39;s new turns back to a Claude Code file — guarded, never silently overwriting.</p>
 <hr>
 <h3>✨ Features</h3>
@@ -223,7 +223,7 @@ footer p+p{margin-top:.5rem}
 </thead>
 <tbody><tr>
 <td>Import</td>
-<td><strong>13 sources, one plugin</strong></td>
+<td><strong>14 sources + local JSONL, one plugin</strong></td>
 <td>One tool per source — from Claude Code JSONL and Codex rollouts to SQLite databases and session directories.</td>
 </tr>
 <tr>
@@ -342,6 +342,16 @@ footer p+p{margin-top:.5rem}
 <td><code>~/.kimi/sessions/&lt;workdir-md5&gt;/&lt;sessionId&gt;/wire.jsonl</code></td>
 <td><code>import_kimi</code></td>
 </tr>
+<tr>
+<td><strong>DSH session logs</strong></td>
+<td><code>~/.dsh/sessions/&lt;encoded-workspace&gt;/&lt;sessionId&gt;/session.jsonl(.zstd)</code></td>
+<td><code>import_dsh</code></td>
+</tr>
+<tr>
+<td><strong>Any local JSONL</strong></td>
+<td>any <code>.jsonl</code> file / directory (auto-detected)</td>
+<td><code>import_local_jsonl</code></td>
+</tr>
 </tbody></table>
 <p>Each import preserves what the source actually records — session id, <code>cwd</code>, title, model, timestamps, tool calls &amp; results, reasoning. Sources that record less import what exists; anything a format cannot preserve is explicitly flagged in the import report (e.g. Kimi sub-agent conversations mirrored into the parent wire as <code>SubagentEvent</code> are skipped — the parent&#39;s <code>Agent</code> tool call &amp; result are kept, and a sub-agent&#39;s own <code>subagents/&lt;agentId&gt;/wire.jsonl</code> can be imported directly).</p>
 <hr>
@@ -350,7 +360,7 @@ footer p+p{margin-top:.5rem}
 <pre><code class="language-bash">dsh plugin --profile web add dsh-chat-import                    # npm package
 dsh plugin --profile web add -w link:/path/to/dsh-chat-import   # local checkout (symlink)
 </code></pre>
-<p><strong>2. Import</strong> — in any DSH session, import a single file or a whole directory (the same call shape works for all 13 import tools — see the table above):</p>
+<p><strong>2. Import</strong> — in any DSH session, import a single file or a whole directory (the same call shape works for all 15 import tools — see the table above):</p>
 <pre><code>import_claude({ path: &quot;~/.claude/projects&quot; })
 </code></pre>
 <p><strong>3. Resume</strong> — refresh the session list once, open the imported session, and continue chatting — it resumes exactly where the source left off.</p>
@@ -365,6 +375,11 @@ dsh plugin --profile web add -w link:/path/to/dsh-chat-import   # local checkout
 import_codex({ path: &quot;C:\Users\&lt;you&gt;\.codex\sessions\2026\05\18\rollout-2026-05-18T21-14-16-xxxx.jsonl&quot; })
 import_chatgpt({ path: &quot;C:\Users\&lt;you&gt;\Downloads\chatgpt-export\conversations.json&quot; })
 import_opencode({ path: &quot;C:\Users\&lt;you&gt;\.local\share\opencode\opencode.db&quot; })
+import_local_jsonl({ path: &quot;D:\downloads\session.jsonl&quot; })
+</code></pre>
+<p><code>import_local_jsonl({ path })</code> accepts any local <code>.jsonl</code> session file (or directory): it auto-detects <code>dsh</code> / <code>claude</code> / <code>codex</code> / <code>cursor</code> / <code>reasonix</code> / <code>pi</code> / <code>openclaw</code> / <code>hermes</code>, and the <code>format</code> parameter forces one parser when detection is wrong:</p>
+<pre><code>import_local_jsonl({ path: &quot;D:\downloads\session.jsonl&quot; })
+import_local_jsonl({ path: &quot;D:\downloads\unknown.jsonl&quot;, format: &quot;claude&quot; })
 </code></pre>
 <p><code>import_chatgpt</code> / <code>import_opencode</code> / <code>import_zcode</code> / <code>import_hermes</code> always return a batch result — one file / database holds all conversations, so each conversation becomes its own session in a single call.</p>
 <ul>
@@ -378,8 +393,15 @@ import_opencode({ path: &quot;C:\Users\&lt;you&gt;\.local\share\opencode\opencod
 // unchanged → &quot;already-imported&quot; · grew → &quot;appended&quot; (new turns only)
 </code></pre>
 <p>Every import result reports its <code>status</code> and any anomalies — malformed lines, suspected secrets, per-source drops — nothing is silently swallowed.</p>
+<h4>import_agents — convert pi/opencode agents &amp; prompts into DSH skills</h4>
+<p><code>import_agents</code> converts custom agents, mode prompts and skills from <strong>pi</strong> (<code>~/.pi/agent/{agents,prompts}/*.md</code>) and <strong>opencode</strong> (<code>~/.config/opencode/{agents,skill}/*.md</code>) into <strong>persistent DSH skill assets</strong> — <code>$DSH_AGENTS_HOME/skills/&lt;name&gt;/SKILL.md</code> (<code>$DSH_AGENTS_HOME</code> defaults to <code>~/.agents</code>), so they become discoverable skills in any session. This complements the runtime-only Claude bridge (<code>context-bridge</code>, off by default): that one injects Claude memory/CLAUDE.md/skills transiently; this one persists pi/opencode assets.</p>
+<p>By default it <strong>dry-runs</strong> (returns the write/complete/skip plan with zero side effects); pass <code>apply: true</code> to actually write:</p>
+<pre><code>import_agents()                    // dry-run: plan only
+import_agents({ apply: true })     // write $DSH_AGENTS_HOME/skills/&lt;name&gt;/SKILL.md
+</code></pre>
+<p>Semantics: same-name conflicts across sources get a <code>-pi</code> / <code>-opencode</code> suffix; identical content is skipped (idempotent); sources already carrying <code>kind: dsh</code>/<code>kind: skill</code> frontmatter are not re-imported; a bundle directory that lacks <code>SKILL.md</code> is completed in place (preserving existing <code>scripts/</code> etc.); nested YAML (e.g. <code>permission:</code>) is preserved.</p>
 <h4>scan_discover — read-only session discovery</h4>
-<p><code>scan_discover</code> scans the known data roots of all 13 formats and returns a structured session index (title, project, path, import status) so you can preview before a batch import. Zero side effects:</p>
+<p><code>scan_discover</code> scans the known data roots of all 14 formats and returns a structured session index (title, project, path, import status) so you can preview before a batch import. Zero side effects:</p>
 <pre><code>scan_discover()
 scan_discover({ path: &quot;~/.codex/sessions&quot;, format: &quot;codex&quot;, query: &quot;import&quot; })
 </code></pre>
@@ -465,11 +487,11 @@ sync_to_claude({ sessionId: &quot;…&quot;, target: &quot;copy&quot;, dryRun: t
 </code></pre>
 <hr>
 <h3>⚙️ Compatibility</h3>
-<p>Targets the <code>dsh 0.1.x</code> line (<code>dsh-tools ^0.1.0-rc.6</code>, tested on <code>dsh 0.1.0-rc.6</code>) and requires <strong>Node.js &gt;= 22.13</strong> (the first release where <code>node:sqlite</code> is available without a flag). <code>npm test</code> — 385 cases.</p>
+<p>Targets the <code>dsh 0.1.x</code> line (<code>dsh-tools ^0.1.0-rc.6</code>, tested on <code>dsh 0.1.0-rc.6</code>) and requires <strong>Node.js &gt;= 22.13</strong> (the first release where <code>node:sqlite</code> is available without a flag). <code>npm test</code> — 391 cases.</p>
 <hr>
 <h3>🗺️ Roadmap</h3>
 <ul>
-<li><input checked="" disabled="" type="checkbox"> 13 import sources + reverse export / sync back to Claude Code</li>
+<li><input checked="" disabled="" type="checkbox"> 14 import sources + reverse export / sync back to Claude Code</li>
 <li><input checked="" disabled="" type="checkbox"> Browser import panel + <code>/import</code> slash command + session-start migration hint &amp; context bridge</li>
 <li><input disabled="" type="checkbox"> Interchange IR v1 + portable backup bundle (REQ-18 / REQ-56)</li>
 <li><input disabled="" type="checkbox"> <code>/import-all</code> batch command · Codex App Server API source (REQ-52)</li>
@@ -501,12 +523,12 @@ sync_to_claude({ sessionId: &quot;…&quot;, target: &quot;copy&quot;, dryRun: t
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/Anionex/dsh-turn-rewind/" translate="no">Anionex/dsh-turn-rewind</a><span class="stars" translate="no">★ 39</span></h3><a class="desc-link" href="/p/Anionex/dsh-turn-rewind/" tabindex="-1"><p>Rewind conversation and workspace state, powered by a persistent Change Ledger.</p></a></li>
-      <li><h3><a href="/p/Chinesezjc/dsh-interconnect/" translate="no">Chinesezjc/dsh-interconnect</a><span class="stars" translate="no">★ 25</span></h3><a class="desc-link" href="/p/Chinesezjc/dsh-interconnect/" tabindex="-1"><p>Cross-instance message and event handoff between DSH instances via an interconnect server.</p></a></li>
+      <li><h3><a href="/p/Anionex/dsh-turn-rewind/" translate="no">Anionex/dsh-turn-rewind</a><span class="stars" translate="no">★ 51</span></h3><a class="desc-link" href="/p/Anionex/dsh-turn-rewind/" tabindex="-1"><p>Rewind conversation and workspace state, powered by a persistent Change Ledger.</p></a></li>
+      <li><h3><a href="/p/Chinesezjc/dsh-interconnect/" translate="no">Chinesezjc/dsh-interconnect</a><span class="stars" translate="no">★ 26</span></h3><a class="desc-link" href="/p/Chinesezjc/dsh-interconnect/" tabindex="-1"><p>Cross-instance message and event handoff between DSH instances via an interconnect server.</p></a></li>
+      <li><h3><a href="/p/whyihaveyou/dsh-suite--packages-plugins-plugin-session-export/" translate="no">whyihaveyou/dsh-suite#plugin-session-export</a><span class="stars" translate="no">★ 21</span></h3><a class="desc-link" href="/p/whyihaveyou/dsh-suite--packages-plugins-plugin-session-export/" tabindex="-1"><p>Export the append-only session log as human-readable Markdown or HTML, grouped by trajectory source.</p></a></li>
+      <li><h3><a href="/p/hellodigua/dsh-share/" translate="no">hellodigua/dsh-share</a><span class="stars" translate="no">★ 18</span></h3><a class="desc-link" href="/p/hellodigua/dsh-share/" tabindex="-1"><p>Share your conversations with one click.</p></a></li>
       <li><h3><a href="/p/Moeblack/dsh-message-edit/" translate="no">Moeblack/dsh-message-edit</a><span class="stars" translate="no">★ 18</span></h3><a class="desc-link" href="/p/Moeblack/dsh-message-edit/" tabindex="-1"><p>Branch-based message editing, reroll, retry, and a version timeline.</p></a></li>
-      <li><h3><a href="/p/hellodigua/dsh-share/" translate="no">hellodigua/dsh-share</a><span class="stars" translate="no">★ 17</span></h3><a class="desc-link" href="/p/hellodigua/dsh-share/" tabindex="-1"><p>Share your conversations with one click.</p></a></li>
-      <li><h3><a href="/p/whyihaveyou/dsh-suite--packages-plugins-plugin-session-export/" translate="no">whyihaveyou/dsh-suite#plugin-session-export</a><span class="stars" translate="no">★ 15</span></h3><a class="desc-link" href="/p/whyihaveyou/dsh-suite--packages-plugins-plugin-session-export/" tabindex="-1"><p>Export the append-only session log as human-readable Markdown or HTML, grouped by trajectory source.</p></a></li>
-      <li><h3><a href="/p/yuezengwu/dsh-explain/" translate="no">yuezengwu/dsh-explain</a><span class="stars" translate="no">★ 10</span></h3><a class="desc-link" href="/p/yuezengwu/dsh-explain/" tabindex="-1"><p>Local-first learning mode: cross-session learning threads with per-source explanations.</p></a></li>
+      <li><h3><a href="/p/lsz-asd/dsh-plugin-session-delete/" translate="no">lsz-asd/dsh-plugin-session-delete</a><span class="stars" translate="no">★ 13</span></h3><a class="desc-link" href="/p/lsz-asd/dsh-plugin-session-delete/" tabindex="-1"><p>Delete DSH sessions from the web UI and desktop client: header danger button and session-row menu item with a risk-consent dialog; host endpoint and agent tool remove the session log, projection cache, and workspace accounting.</p></a></li>
     </ul>
     <a class="morelink" href="/session/">View the whole category →</a>
   </section>

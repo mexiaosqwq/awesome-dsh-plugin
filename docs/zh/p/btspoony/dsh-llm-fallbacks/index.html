@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness 插件</p>
       <h1 translate="no"><span class="owner">btspoony/</span><wbr><span class="name">dsh-llm-fallbacks</span></h1>
       <div class="specrow">
-        <span>Star 数 <b>★ 2</b></span>
+        <span>Star 数 <b>★ 4</b></span>
         <span>分类 <a href="/zh/model/">模型与账号接入</a></span>
         <span>收录于 <b>2026-08-13</b></span>
       </div>
@@ -201,7 +201,7 @@ footer p+p{margin-top:.5rem}
 <h3>能力一览</h3>
 <ul>
 <li><strong>root / subagent 自动降级</strong>：任意 agent 在模型故障下按链切换到下一个可用 provider/model，无需手动换模型。</li>
-<li><strong>两块制配置</strong>：块 1 <code>rootChain</code>——root 主代理唯一降级链（空 = root 不降级）；块 2 声明式角色——<code>roles.list</code> 角色实体（id/label/description/chain/fallback）供 <code>roles.rules</code> 按 id 引用（或内置 <code>inherit</code>）；未命中规则 → <code>inherit</code> → <code>rootChain</code>。</li>
+<li><strong>两块制配置</strong>：块 1 <code>rootChain</code>——root 主代理唯一降级链（空 = root 不降级）；块 2 声明式角色——<code>roles.list</code> 角色实体（id/persona/chain/fallback）供 <code>roles.rules</code> 按 id 引用（或内置 <code>inherit</code>）；未命中规则 → <code>inherit</code> → <code>rootChain</code>。</li>
 <li><strong>条目语法</strong>：链条目为 <code>provider/model</code>（精确切换）或 <code>provider/*</code>（保留失败模型 id 仅换 provider）——旧链键命名空间（provider/model 键、角色名键）已删除。</li>
 <li><strong>冷却与回主</strong>：被切离/失败的模型在冷却期内不再入选；<code>revertPolicy: cooldown-expiry</code> 冷却到期后自动回主模型，<code>never</code> 会话内不回。</li>
 <li><strong>行为可见</strong>：每次切换追加持久化会话事件 <code>fallbacks/switch</code>（from/to/role/reason），配合 info 级日志（候选尝试顺序与跳过原因）与设置 → 插件配置 → Fallbacks 卡片上的只读状态块，无静默换模型。</li>
@@ -251,8 +251,7 @@ dsh plugin --profile web add .
   roles:                 # 块 2：先声明角色，再让规则引用
     list:
       - id: reviewer     # 角色实体：id 唯一（/^[a-z0-9-]{1,32}$/）；inherit 为保留字
-        label: 审查者
-        description: 代码审查子代理
+        persona: 代码审查子代理
         chain:
           - openai/gpt-4o-mini
         fallback: inherit-root   # 默认：角色链后追加 rootChain
@@ -260,7 +259,7 @@ dsh plugin --profile web add .
       - origin: subagent # 所有 subagent → reviewer 角色（自身链 + 继承 root）
         role: reviewer
 </code></pre>
-<p>角色是声明式实体：<code>roles.list</code> 存放角色卡（id/label/description + chain/fallback），<code>roles.rules</code> 按 origin/provider/model 顺序匹配到<strong>已声明角色 id 或内置 <code>inherit</code></strong>（首个命中即停）——<strong>未命中 → <code>inherit</code> → <code>rootChain</code></strong>。只声明不写规则的角色永不命中。角色无 chain 无意义——设置卡拦截保存、启动时告警；请为每个声明角色配置 chain，或让规则直接引用内置 <code>inherit</code>。（手写 YAML 角色链缺省/为空不致命：<code>fallback: inherit-root</code>（默认）时空链仍按防御语义回退 <code>rootChain</code>；<code>fallback: none</code> 时空链无候选 → no-op 透传；两种情况都仅启动告警。）旧链键命名空间与角色兜底字段已删除（迁移表见 <a href="https://github.com/btspoony/dsh-llm-fallbacks/blob/main/docs/configuration.md">docs/configuration.md</a>）。</p>
+<p>角色是声明式实体：<code>roles.list</code> 存放角色卡（id/persona + chain/fallback），<code>roles.rules</code> 按 origin/provider/model 顺序匹配到<strong>已声明角色 id 或内置 <code>inherit</code></strong>（首个命中即停）——<strong>未命中 → <code>inherit</code> → <code>rootChain</code></strong>。只声明不写规则的角色永不命中。角色无 chain 无意义——设置卡拦截保存、启动时告警；请为每个声明角色配置 chain，或让规则直接引用内置 <code>inherit</code>。（手写 YAML 角色链缺省/为空不致命：<code>fallback: inherit-root</code>（默认）时空链仍按防御语义回退 <code>rootChain</code>；<code>fallback: none</code> 时空链无候选 → no-op 透传；两种情况都仅启动告警。）旧链键命名空间与角色兜底字段已删除（迁移表见 <a href="https://github.com/btspoony/dsh-llm-fallbacks/blob/main/docs/configuration.md">docs/configuration.md</a>）。</p>
 <p>保存并重启 web 会话后生效。功能级开关 <code>fallbacks.enabled</code> <strong>默认关闭（<code>false</code>）</strong>——打开开关后插件才会介入；<code>triggerCodes</code> 默认覆盖 <code>AUTH</code> / <code>QUOTA</code> / <code>RATE_LIMIT</code>；<strong>未配置任何 <code>rootChain</code>/角色链时行为与未安装插件完全一致</strong>。更多示例（角色实体、fallback 策略、引用 <code>inherit</code> 的规则）见 <a href="https://github.com/btspoony/dsh-llm-fallbacks/blob/main/docs/configuration.md">docs/configuration.md</a>。</p>
 <blockquote>
 <p><strong>升级提示（行为变更）</strong>：已有 <code>fallbacks:</code> 配置若<strong>未显式写 <code>enabled</code> 键</strong>，升级后解析为 <code>false</code>——请补上 <code>enabled: true</code> 以保持插件继续生效。</p>
@@ -341,12 +340,12 @@ Fallbacks 卡片，设置读写/重置
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/franksong2702/dsh-codex-connect/" translate="no">franksong2702/dsh-codex-connect</a><span class="stars" translate="no">★ 5</span></h3><a class="desc-link" href="/zh/p/franksong2702/dsh-codex-connect/" tabindex="-1"><p>通过 ChatGPT OAuth 将 OpenAI Codex 模型接入 DeepSeek Harness，并提供可选的搜索与图片工具。</p></a></li>
+      <li><h3><a href="/zh/p/feibi-mochi/deepseek-harness-wallet/" translate="no">feibi-mochi/deepseek-harness-wallet</a><span class="stars" translate="no">★ 8</span></h3><a class="desc-link" href="/zh/p/feibi-mochi/deepseek-harness-wallet/" tabindex="-1"><p>多供应商钱包标签：官方 DeepSeek 余额、本会话花费与 token、第三方合计 token、一键充值、低余额提醒。</p></a></li>
+      <li><h3><a href="/zh/p/franksong2702/dsh-codex-connect/" translate="no">franksong2702/dsh-codex-connect</a><span class="stars" translate="no">★ 7</span></h3><a class="desc-link" href="/zh/p/franksong2702/dsh-codex-connect/" tabindex="-1"><p>通过 ChatGPT OAuth 将 OpenAI Codex 模型接入 DeepSeek Harness，并提供可选的搜索与图片工具。</p></a></li>
       <li><h3><a href="/zh/p/omdsh-dev/Qwen-MM-Plugins/" translate="no">omdsh-dev/Qwen-MM-Plugins</a><span class="stars" translate="no">★ 4</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/Qwen-MM-Plugins/" tabindex="-1"><p>Qwen 多模态插件支持。</p></a></li>
-      <li><h3><a href="/zh/p/feibi-mochi/deepseek-harness-wallet/" translate="no">feibi-mochi/deepseek-harness-wallet</a><span class="stars" translate="no">★ 4</span></h3><a class="desc-link" href="/zh/p/feibi-mochi/deepseek-harness-wallet/" tabindex="-1"><p>多供应商钱包标签：官方 DeepSeek 余额、本会话花费与 token、第三方合计 token、一键充值、低余额提醒。</p></a></li>
       <li><h3><a href="/zh/p/dylan121322/llm-adaptive/" translate="no">dylan121322/llm-adaptive</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/dylan121322/llm-adaptive/" tabindex="-1"><p>自适应模型路由：请求级复杂度分类，按配置链自动选择后端 provider。</p></a></li>
-      <li><h3><a href="/zh/p/kam74515-boop/dsh-everything-oauth/" translate="no">kam74515-boop/dsh-everything-oauth</a><span class="stars" translate="no">★ 1</span></h3><a class="desc-link" href="/zh/p/kam74515-boop/dsh-everything-oauth/" tabindex="-1"><p>把本机 Codex / Grok / Claude / OpenCode / CC Switch 登录态导入 DSH，在设置里自选来源并启用模型。</p></a></li>
-      <li><h3><a href="/zh/p/suntianc/dsh-codex-auth/" translate="no">suntianc/dsh-codex-auth</a><span class="stars" translate="no">★ 1</span></h3><a class="desc-link" href="/zh/p/suntianc/dsh-codex-auth/" tabindex="-1"><p>复用 Codex CLI 的 ChatGPT 登录态注册 `openai-codex` LLM 路由，并在 DSH Web 设置中提供 GPT Auth 控件。</p></a></li>
+      <li><h3><a href="/zh/p/suntianc/dsh-codex-auth/" translate="no">suntianc/dsh-codex-auth</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/suntianc/dsh-codex-auth/" tabindex="-1"><p>复用 Codex CLI 的 ChatGPT 登录态注册 `openai-codex` LLM 路由，并在 DSH Web 设置中提供 GPT Auth 控件。</p></a></li>
+      <li><h3><a href="/zh/p/superboy911/dsh-model-router/" translate="no">superboy911/dsh-model-router</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/superboy911/dsh-model-router/" tabindex="-1"><p>DSH 关键词路由与隔离生图插件：确定性关键词路由、白名单模型切换与隔离的 image_gen 生图通道。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/model/">查看整个分类 →</a>
   </section>

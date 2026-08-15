@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness 插件</p>
       <h1 translate="no"><span class="owner">LaoYueHanNi/</span><wbr><span class="name">dsh-token-usage</span></h1>
       <div class="specrow">
-        <span>Star 数 <b>★ 4</b></span>
+        <span>Star 数 <b>★ 5</b></span>
         <span>分类 <a href="/zh/ui/">UI 增强</a></span>
         <span>收录于 <b>2026-08-14</b></span>
       </div>
@@ -198,8 +198,8 @@ footer p+p{margin-top:.5rem}
 <ul>
 <li><strong>实时记录</strong>：每次成功的模型请求追加一行到按天分片的 JSONL 文件（请求 id、模型、输入 / 输出 / 缓存读 / 缓存写 token、时间、会话 id）。</li>
 <li><strong>Web 统计页</strong>：过滤条（日期区间 + 模型下拉 + <code>1d</code>/<code>7d</code>/<code>30d</code> 快捷区间）、汇总卡片、按日趋势图（悬停查看当日总量）、按模型明细表。</li>
-<li><strong>费用统计与模型定价</strong>：按模型单价（¥/百万 token）实时计算费用 —— 汇总卡醒目展示总费用，按模型表每行带费用列，未定价模型高亮提示（费用按 ¥0 计）。定价模型的名字旁有**「定价」小按钮**，点击弹窗展示该模型的完整价格表：<strong>每行一个计费条件</strong>（默认价、上下文档位 <code>≥ 512K</code>、峰谷时段 <code>09:00-12:00</code>、限时规则的日期窗口分组），条件对应的入/出/缓/写四价各自成列，与逐条计费的解析规则一一对应。定价由云端镜像与手工文件合并而来：<code>/token-usage-pricing-sync</code> 从 model-price-table（cc-switch-analyzer 同源）拉取镜像，<code>pricing.json</code> 手工覆盖/补充，<code>/token-usage-pricing</code> 查看合并结果。</li>
-<li><strong>历史补齐</strong>：首次启动自动同步安装前已发生的请求；<code>/token-usage-sync</code> 命令可随时手动补写（幂等）。</li>
+<li><strong>费用统计与模型定价</strong>：按模型单价（¥/百万 token）实时计算费用 —— 汇总卡醒目展示总费用，按模型表每行带费用列，未定价模型高亮提示（费用按 ¥0 计）。定价模型的名字旁有**「定价」小按钮**，点击弹窗展示该模型的完整价格表：<strong>每行一个计费条件</strong>（默认价、上下文档位 <code>≥ 512K</code>、峰谷时段 <code>09:00-12:00</code>、限时规则的日期窗口分组），条件对应的入/出/缓/写四价各自成列，与逐条计费的解析规则一一对应。定价由云端镜像与手工文件合并而来：启动时自动从 model-price-table（cc-switch-analyzer 同源）拉取镜像，<code>pricing.json</code> 手工覆盖/补充。</li>
+<li><strong>历史补齐</strong>：首次启动自动同步安装前已发生的请求（幂等）。</li>
 </ul>
 <h3>模型定价</h3>
 <p><img src="https://raw.githubusercontent.com/LaoYueHanNi/dsh-token-usage/main/model-price_zh.png" alt="模型定价弹窗"></p>
@@ -214,7 +214,7 @@ footer p+p{margin-top:.5rem}
 </thead>
 <tbody><tr>
 <td><code>pricing.ccsa.json</code></td>
-<td>启动自动拉取 + <code>/token-usage-pricing-sync</code> 命令</td>
+<td>启动自动拉取</td>
 <td>云端 model-price-table（cc-switch-analyzer 同源）的本地镜像，每次重启 dsh 自动刷新，失败时沿用旧镜像</td>
 </tr>
 <tr>
@@ -223,10 +223,6 @@ footer p+p{margin-top:.5rem}
 <td>覆盖同步价或补充缺失模型，手动微调不会被同步冲掉</td>
 </tr>
 </tbody></table>
-<pre><code class="language-sh"># 查看 / 手动刷新当前生效的合并定价表（启动时也会自动拉取一次云端镜像）
-/token-usage-pricing-sync
-/token-usage-pricing
-</code></pre>
 <p>云端 feed 格式（<code>currency</code> 须为 <code>RMB</code>；<code>modelId</code> 与 <code>aliases</code> 都会展开为可匹配的键；<code>timeRules</code> / <code>contextTiers</code> / <code>dailySlots</code> 全部参与计费）：</p>
 <pre><code class="language-json">{
   &quot;version&quot;: 4,
@@ -243,7 +239,7 @@ footer p+p{margin-top:.5rem}
   &quot;deepseek-chat&quot;: { &quot;inputPerMillion&quot;: 2, &quot;outputPerMillion&quot;: 8, &quot;cacheReadPerMillion&quot;: 0.5 }
 }
 </code></pre>
-<p>文件损坏或条目非法时对应模型按未定价处理，不影响统计页；保存后刷新页面或重跑命令即可生效。默认数据目录：<code>~/.dsh/token-usage/</code>（配置了 <code>path</code> 时以该目录为准）。</p>
+<p>文件损坏或条目非法时对应模型按未定价处理，不影响统计页；保存后刷新页面即可生效。默认数据目录：<code>~/.dsh/token-usage/</code>（配置了 <code>path</code> 时以该目录为准）。</p>
 <h3>安装</h3>
 <h4>从 GitHub 安装（推荐）</h4>
 <pre><code class="language-sh">dsh plugin --profile web add github:LaoYueHanNi/dsh-token-usage
@@ -276,7 +272,7 @@ git add lib/
 <p>临时挂载 —— 仅当次启动生效，不动 profile，<code>cordis.yml</code> 指向构建产物 <code>lib/index.js</code>：</p>
 <pre><code class="language-sh">dsh web --patch &lt;插件目录&gt;/cordis.yml
 </code></pre>
-<p>此模式只挂载 host 半边（数据记录与命令照常工作）；统计页依赖按包名解析的客户端 bundle，因此开发 UI 请用上面的 <code>link:</code> 安装方式：执行 <code>npm run build &amp;&amp; npm run build:client</code>（或在插件目录跑 <code>npx tsdown --watch</code>）并重启 <code>dsh web</code> 后，浏览器端插件会自动热重载。</p>
+<p>此模式只挂载 host 半边（数据记录照常工作）；统计页依赖按包名解析的客户端 bundle，因此开发 UI 请用上面的 <code>link:</code> 安装方式：执行 <code>npm run build &amp;&amp; npm run build:client</code>（或在插件目录跑 <code>npx tsdown --watch</code>）并重启 <code>dsh web</code> 后，浏览器端插件会自动热重载。</p>
 
     </div>
     <p class="note"><a href="https://github.com/LaoYueHanNi/dsh-token-usage/blob/main/README.zh.md" rel="noopener">内容来自项目 README（GitHub）↗</a></p>
@@ -293,12 +289,12 @@ git add lib/
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 1880</span></h3><a class="desc-link" href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>DSH Web UI 插件与皮肤合集：任务看板、git 图、右侧面板、远程移动端 UI、桌宠、实时 token 统计与皮肤中心。</p></a></li>
-      <li><h3><a href="/zh/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 876</span></h3><a class="desc-link" href="/zh/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code 风格全屏终端 UI：像素鲸鱼顶栏、实时工作状态行、思考流式展开。</p></a></li>
-      <li><h3><a href="/zh/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 740</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>侧边栏完整工作台：内置文件渲染编辑、终端、Git 与子代理，支持三方插件注册新 Tab。</p></a></li>
-      <li><h3><a href="/zh/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 132</span></h3><a class="desc-link" href="/zh/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>DeepSeek Harness 的终端 UI（TUI）。</p></a></li>
-      <li><h3><a href="/zh/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 126</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex 风格的 `@file` 文件引用，输入框里直接搜索并引用工作区文件。</p></a></li>
-      <li><h3><a href="/zh/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 82</span></h3><a class="desc-link" href="/zh/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>对话内生成式 UI：模型把交互式 HTML 卡片直接画进会话流，带流式预览与沙箱渲染。</p></a></li>
+      <li><h3><a href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 2290</span></h3><a class="desc-link" href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>DSH Web UI 插件与皮肤合集：任务看板、git 图、右侧面板、远程移动端 UI、桌宠、实时 token 统计与皮肤中心。</p></a></li>
+      <li><h3><a href="/zh/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 1065</span></h3><a class="desc-link" href="/zh/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code 风格全屏终端 UI：像素鲸鱼顶栏、实时工作状态行、思考流式展开。</p></a></li>
+      <li><h3><a href="/zh/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 935</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>侧边栏完整工作台：内置文件渲染编辑、终端、Git 与子代理，支持三方插件注册新 Tab。</p></a></li>
+      <li><h3><a href="/zh/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 173</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex 风格的 `@file` 文件引用，输入框里直接搜索并引用工作区文件。</p></a></li>
+      <li><h3><a href="/zh/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 143</span></h3><a class="desc-link" href="/zh/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>DeepSeek Harness 的终端 UI（TUI）。</p></a></li>
+      <li><h3><a href="/zh/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 92</span></h3><a class="desc-link" href="/zh/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>对话内生成式 UI：模型把交互式 HTML 卡片直接画进会话流，带流式预览与沙箱渲染。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/ui/">查看整个分类 →</a>
   </section>

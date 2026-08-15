@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness 插件</p>
       <h1 translate="no"><span class="owner">omdsh-dev/</span><wbr><span class="name">DSH-better-sidebar</span></h1>
       <div class="specrow">
-        <span>Star 数 <b>★ 740</b></span>
+        <span>Star 数 <b>★ 935</b></span>
         <span>分类 <a href="/zh/ui/">UI 增强</a></span>
         <span>收录于 <b>2026-08-14</b></span>
       </div>
@@ -192,7 +192,7 @@ footer p+p{margin-top:.5rem}
 <h3>✨ 功能一览</h3>
 <ul>
 <li><strong>🗂️ 文件工作台</strong>：资源管理器（懒加载目录树）+ CodeMirror 编辑器；图片 / Markdown / HTML / PDF / Office 内联预览</li>
-<li><strong>🌐 内嵌浏览器</strong>：多开网页 tab，后退 / 前进 / 刷新；内容运行在沙箱 iframe，外链默认在侧边栏打开</li>
+<li><strong>🌐 内嵌浏览器</strong>：多开网页 tab，后退 / 前进 / 刷新；内容运行在沙箱 iframe；外链默认按协议分流——HTTP 在侧边栏打开、HTTPS 走系统浏览器（设置页可分别调整）</li>
 <li><strong>💻 真实终端</strong>：xterm.js + node-pty 真实 shell，断线重连回放；可选为模型注入 <code>terminal_*</code> 工具</li>
 <li><strong>🌿 Git 面板</strong>：真 diff + VSCode 式 diff tab、历史、右键暂存 / 提交 / 还原</li>
 <li><strong>🧩 后台任务页</strong>：subagent 拓扑 + 后台任务（退出码 / 实时输出 / 强制终止）</li>
@@ -206,7 +206,7 @@ footer p+p{margin-top:.5rem}
 <p>🔌 <strong>核心理念</strong>：服务优先——内置的 7 tab + 6 viewer 与第三方插件通过同一套 <code>ctx.betterSidebar</code> API 注册，能力完全对等；官方不再内置、可由生态提供的功能，交由生态插件实现。接入文档见下方「🔌 服务化」与 <a href="https://github.com/omdsh-dev/DSH-better-sidebar/blob/main/docs/external-plugin-guide.md">外部插件接入指南</a>。</p>
 </blockquote>
 <h3>🆕 最近更新</h3>
-<p>v0.12.1</p>
+<p>v0.12.2</p>
 <table>
 <thead>
 <tr>
@@ -216,8 +216,13 @@ footer p+p{margin-top:.5rem}
 </tr>
 </thead>
 <tbody><tr>
+<td>📐 位置兼容模式</td>
+<td>设置页新增「位置兼容模式」开关：为 Windows 右上角原生标题栏预留顶部空间，侧边栏按钮与内容整体下移（默认关闭）；下移距离可在齿轮弹窗中自定义（0–120px）</td>
+<td></td>
+</tr>
+<tr>
 <td>🔌 服务化基座</td>
-<td>完整类型导出 + <code>version</code>/<code>features</code> 能力探测、状态订阅（<code>getSnapshot</code>/<code>subscribeState</code>）、tab 角标、<code>onOpen</code>/<code>onActivate</code>/<code>onClose</code> 生命周期回调、<code>updateTab</code>/<code>activateTab</code>/<code>openFile</code>、定向打开、<code>meta</code> 跨刷新持久化、插件自有设置（<code>pluginToggles</code>/<code>render</code>）</td>
+<td>完整类型导出 + <code>version</code>/<code>features</code> 能力探测、状态订阅（<code>getSnapshot</code>/<code>subscribeState</code>）、tab 角标、<code>onOpen</code>/<code>onActivate</code>/<code>onClose</code> 生命周期回调、<code>updateTab</code>/<code>activateTab</code>/<code>openFile</code>、定向打开、<code>meta</code> 跨刷新持久化、插件自有设置（<code>pluginToggles</code>/<code>render</code>）、外链点击目标认领（<code>urlTarget</code>）</td>
 <td></td>
 </tr>
 <tr>
@@ -246,10 +251,10 @@ footer p+p{margin-top:.5rem}
 </code></pre>
 <p>装完<strong>硬刷新浏览器</strong>（Cmd/Ctrl+Shift+R）即可看到侧边栏（DSH 对 client 改动热加载，无需重启；仅 host 半更新时需要重启）。</p>
 <pre><code class="language-sh"># macOS / Linux
-curl -fsSL https://raw.githubusercontent.com/omdsh-dev/DSH-better-sidebar/main/scripts/install.sh | bash -s 0.12.1 --restart
+curl -fsSL https://raw.githubusercontent.com/omdsh-dev/DSH-better-sidebar/main/scripts/install.sh | bash -s 0.12.2 --restart
 
 # Windows PowerShell
-&amp; ([scriptblock]::Create((irm &#39;https://raw.githubusercontent.com/omdsh-dev/DSH-better-sidebar/main/scripts/install.ps1&#39;))) -Version 0.12.1 -Restart
+&amp; ([scriptblock]::Create((irm &#39;https://raw.githubusercontent.com/omdsh-dev/DSH-better-sidebar/main/scripts/install.ps1&#39;))) -Version 0.12.2 -Restart
 </code></pre>
 <p>不确定的话，可先加 <code>--dry-run</code>（PowerShell 用 <code>-DryRun</code>）预览步骤再执行。</p>
 <p>与一键脚本等价。<strong>第 ③ 步可重复执行；①② 只需做一次。</strong></p>
@@ -265,7 +270,7 @@ minimumReleaseAgeExclude:
   - dsh-better-sidebar
 EOF
 
-# ③ 安装并自动挂载（不带 @版本 = npm 的 latest；固定版本写 dsh-better-sidebar@0.12.1）
+# ③ 安装并自动挂载（不带 @版本 = npm 的 latest；固定版本写 dsh-better-sidebar@0.12.2）
 npx -y --package @deepseek-ai/dsh dsh plugin --profile web add dsh-better-sidebar
 </code></pre>
 <p><strong>Windows（PowerShell）</strong>：</p>
@@ -287,7 +292,7 @@ npx -y --package @deepseek-ai/dsh dsh plugin --profile web add dsh-better-sideba
 <li>执行 <code>dsh plugin --profile web add dsh-better-sidebar</code>：登记依赖 → 识别包内 <code>dsh.bundle.patch</code> → 自动注册进 <code>dsh.profile.bundles</code> 挂载；</li>
 <li>清理旧版残留的手动挂载行，避免「双挂载」（页面出现两个侧边栏）。</li>
 </ol>
-<p><code>curl | bash</code> / <code>irm | iex</code> 会执行远程代码——脚本已随仓库开源（<code>scripts/install.sh</code> / <code>scripts/install.ps1</code>），可先下载审阅。插件以 npm 包 <code>dsh-better-sidebar@0.12.1</code> 发布，通过 <code>dsh.bundle.patch</code>（随包的 <code>cordis.patch.yml</code>）由官方 CLI 自动挂载，<strong>不修改 DSH 源码</strong>。</p>
+<p><code>curl | bash</code> / <code>irm | iex</code> 会执行远程代码——脚本已随仓库开源（<code>scripts/install.sh</code> / <code>scripts/install.ps1</code>），可先下载审阅。插件以 npm 包 <code>dsh-better-sidebar@0.12.2</code> 发布，通过 <code>dsh.bundle.patch</code>（随包的 <code>cordis.patch.yml</code>）由官方 CLI 自动挂载，<strong>不修改 DSH 源码</strong>。</p>
 <pre><code class="language-sh">dsh plugin --profile web add dsh-better-sidebar
 </code></pre>
 <p>或重跑一次一键脚本；也可把 <code>~/.dsh/profiles/web/package.json</code> 里的版本号改高后 <code>pnpm install</code>。改完<strong>硬刷新浏览器</strong>（Cmd/Ctrl+Shift+R）即可（client 改动无需重启 DSH）。</p>
@@ -334,7 +339,7 @@ npx -y --package @deepseek-ai/dsh dsh plugin --profile web add dsh-better-sideba
 4. 在 ~/.dsh/profiles/web 执行 pnpm install
 5. 硬刷新浏览器（Cmd/Ctrl+Shift+R）即可看到效果（client 改动无需重启 DSH；host 半改动才需重启）
 </code></pre>
-<p>更新：<code>git pull &amp;&amp; pnpm install &amp;&amp; pnpm build</code> → 硬刷新浏览器即可（client 改动热加载生效，无需重启 DSH；host 半改动才需重启）。切回 npm 通道时，把依赖改回 <code>&quot;dsh-better-sidebar&quot;: &quot;^0.12.1&quot;</code> 再 <code>pnpm install</code>。</p>
+<p>更新：<code>git pull &amp;&amp; pnpm install &amp;&amp; pnpm build</code> → 硬刷新浏览器即可（client 改动热加载生效，无需重启 DSH；host 半改动才需重启）。切回 npm 通道时，把依赖改回 <code>&quot;dsh-better-sidebar&quot;: &quot;^0.12.2&quot;</code> 再 <code>pnpm install</code>。</p>
 <p>前置：DSH 已集成 <a href="https://github.com/dsh-external/plugin-registry">plugin-registry</a>（<code>dsh registry</code> 可用）。<strong>同时启用两个通道会双挂载</strong>（Node 半挂两次、页面两个侧边栏）。</p>
 <pre><code class="language-sh">git clone https://github.com/omdsh-dev/DSH-better-sidebar.git &amp;&amp; cd DSH-better-sidebar
 pnpm install &amp;&amp; pnpm build
@@ -425,6 +430,7 @@ pnpm watch        # tsdown --watch
 <li><a href="https://github.com/huiliyi37/dsh-tianshu-tui">dsh-tianshu-tui</a>：DeepSeek Harness 交互式终端 UI 插件（渲染核心由自研 harness agent Tianshu-Tui 演进而来），在官方基础上增加 TDD 与证据门等工作流</li>
 <li><a href="https://github.com/ccch1mneyyy/dsh-TUI">dsh-TUI</a>：Claude Code 风格全屏交互终端插件——像素鲸鱼顶栏、实时工作状态行、思考流式展开、双击 Esc 回滚、上下文进度条 + TPS 仪表，npm 一键安装</li>
 <li><a href="https://dshfind.com/zh/plugins">dshfind 插件超市</a>：三方插件市场——GitHub topic <code>dsh-plugin</code> 下的公开仓库清单，每日同步 star、贡献者与增长数据</li>
+<li><a href="https://github.com/anywhere-labs/deepseek-harness-desktop">DeepSeek Harness Desktop</a>：为 DeepSeek Harness 生态打造的现代化桌面端——无需配置 Node.js 或执行命令即可启动和管理本地 Harness 服务；<a href="https://www.dshdesktop.cn">官网</a></li>
 </ul>
 
     </div>
@@ -442,12 +448,12 @@ pnpm watch        # tsdown --watch
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 1880</span></h3><a class="desc-link" href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>DSH Web UI 插件与皮肤合集：任务看板、git 图、右侧面板、远程移动端 UI、桌宠、实时 token 统计与皮肤中心。</p></a></li>
-      <li><h3><a href="/zh/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 876</span></h3><a class="desc-link" href="/zh/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code 风格全屏终端 UI：像素鲸鱼顶栏、实时工作状态行、思考流式展开。</p></a></li>
-      <li><h3><a href="/zh/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 132</span></h3><a class="desc-link" href="/zh/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>DeepSeek Harness 的终端 UI（TUI）。</p></a></li>
-      <li><h3><a href="/zh/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 126</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex 风格的 `@file` 文件引用，输入框里直接搜索并引用工作区文件。</p></a></li>
-      <li><h3><a href="/zh/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 82</span></h3><a class="desc-link" href="/zh/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>对话内生成式 UI：模型把交互式 HTML 卡片直接画进会话流，带流式预览与沙箱渲染。</p></a></li>
-      <li><h3><a href="/zh/p/omdsh-dev/dsh-genui/" translate="no">omdsh-dev/dsh-genui</a><span class="stars" translate="no">★ 73</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-genui/" tabindex="-1"><p>助手回复内渲染交互式 UI 组件：布局、图表、表单、测验、mermaid、3D 场景与回传事件循环。</p></a></li>
+      <li><h3><a href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 2290</span></h3><a class="desc-link" href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>DSH Web UI 插件与皮肤合集：任务看板、git 图、右侧面板、远程移动端 UI、桌宠、实时 token 统计与皮肤中心。</p></a></li>
+      <li><h3><a href="/zh/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 1065</span></h3><a class="desc-link" href="/zh/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code 风格全屏终端 UI：像素鲸鱼顶栏、实时工作状态行、思考流式展开。</p></a></li>
+      <li><h3><a href="/zh/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 173</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex 风格的 `@file` 文件引用，输入框里直接搜索并引用工作区文件。</p></a></li>
+      <li><h3><a href="/zh/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 143</span></h3><a class="desc-link" href="/zh/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>DeepSeek Harness 的终端 UI（TUI）。</p></a></li>
+      <li><h3><a href="/zh/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 92</span></h3><a class="desc-link" href="/zh/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>对话内生成式 UI：模型把交互式 HTML 卡片直接画进会话流，带流式预览与沙箱渲染。</p></a></li>
+      <li><h3><a href="/zh/p/omdsh-dev/dsh-genui/" translate="no">omdsh-dev/dsh-genui</a><span class="stars" translate="no">★ 88</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-genui/" tabindex="-1"><p>助手回复内渲染交互式 UI 组件：布局、图表、表单、测验、mermaid、3D 场景与回传事件循环。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/ui/">查看整个分类 →</a>
   </section>

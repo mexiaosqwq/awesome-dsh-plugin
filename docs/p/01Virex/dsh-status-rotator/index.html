@@ -310,14 +310,79 @@ footer p+p{margin-top:.5rem}
 </ol>
 <p>旧的纯文案外部 JSON(<code>{ &quot;zh&quot;: [...], &quot;en&quot;: [...] }</code> 或 <code>{ &quot;thinking&quot;: [...] }</code>)依然兼容,视为&quot;只带文案的配置&quot;。</p>
 <p>文案跟随「设置 → 语言」在中英文之间实时切换,未知语言回退到中文。</p>
+<h3>QQ 群成员文案生成器</h3>
+<p>想要把某个 QQ 群的每个成员变成一句 <code>正在路由（群成员）写代码...</code> 文案时,用 <code>scripts/fetch-qq-group.cjs</code> 一键生成独立配置文件,不用手抄群成员名单。</p>
+<p>前置条件:机器人在目标群内且你有 OneBot v11 兼容 HTTP API(如 NapCat / LLOneBot / go-cqhttp / OpenShamrock)。</p>
+<pre><code class="language-bash"># 默认群号就是 684306814,直接生成 config.qq684306814.json
+node scripts/fetch-qq-group.cjs --url http://127.0.0.1:3000 --token 你的token
+
+# 直接替换插件实际使用的 config.json(旧的自动备份为 config.backup-&lt;时间戳&gt;.json)
+node scripts/fetch-qq-group.cjs --url http://127.0.0.1:3000 --token 你的token --activate
+
+# 没有机器人接口?把群成员名单存成 members.txt(每行一个昵称)再生成
+node scripts/fetch-qq-group.cjs --input members.txt
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-g, --group</code></td>
+<td><code>684306814</code></td>
+<td>QQ 群号(也读环境变量 <code>QQ_GROUP_ID</code>)</td>
+</tr>
+<tr>
+<td><code>-u, --url</code></td>
+<td><code>http://127.0.0.1:3000</code></td>
+<td>OneBot HTTP 地址(也读 <code>ONEBOT_HTTP_URL</code>)</td>
+</tr>
+<tr>
+<td><code>-t, --token</code></td>
+<td>空</td>
+<td>access token(也读 <code>ONEBOT_ACCESS_TOKEN</code>)</td>
+</tr>
+<tr>
+<td><code>-a, --action</code></td>
+<td><code>get_group_member_list</code></td>
+<td>动作路径,带前缀的框架改 <code>/api/...</code></td>
+</tr>
+<tr>
+<td><code>-i, --input</code></td>
+<td>无</td>
+<td>本地名单:txt(每行一个)/ json(数组)/ csv(第一列)</td>
+</tr>
+<tr>
+<td><code>-o, --output</code></td>
+<td><code>config.qq684306814.json</code></td>
+<td>输出文件</td>
+</tr>
+<tr>
+<td><code>--activate</code></td>
+<td>关</td>
+<td>直接写回 <code>config.json</code> 并备份旧文件</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>关</td>
+<td>只预览不写文件</td>
+</tr>
+</tbody></table>
+<p>显示名优先取群名片,没有群名片再取昵称。生成的文件只有 <code>zh.thinking</code> 一组:按照本插件的回退规则,thinking 阶段直接用,其余阶段自动回退到同一组。模板见 <code>config.qq684306814.example.json</code>;生成产物 <code>config.qq684306814.json</code> 已被 <code>.gitignore</code> 忽略。</p>
 <h3>项目结构</h3>
 <pre><code>dsh-status-rotator/
 ├── lib/
 │   ├── index.js            # node half:注册 config.json 的 HTTP 路由
 │   └── client.js           # client half:状态文字替换 / 渐变 / 打字机
 ├── config.example.json     # 完整模板(默认配置 + 全部文案,入库)
+├── config.qq684306814.example.json  # QQ 群成员文案模板(scripts/fetch-qq-group.cjs 生成正式文件)
 ├── config.json             # 本地个性化配置(被 .gitignore 忽略)
 ├── gen-config.cjs          # 初始化 config.json 的脚本
+├── scripts/
+│   └── fetch-qq-group.cjs  # 抓取 QQ 群成员并生成文案配置
 ├── package.json
 ├── README.md
 └── LICENSE
@@ -346,12 +411,12 @@ footer p+p{margin-top:.5rem}
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 1880</span></h3><a class="desc-link" href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>Plugin and skin collection for the DSH Web UI: task board, Git graph, right-side panel, remote mobile UI, pet, live token stats, and a skin center.</p></a></li>
-      <li><h3><a href="/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 876</span></h3><a class="desc-link" href="/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code-style full-screen terminal UI: pixel-whale header, live status line, and streaming thought expansion.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 740</span></h3><a class="desc-link" href="/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>Full sidebar workbench with file rendering and editing, terminal, Git, and subagents; third-party plugins can register new tabs.</p></a></li>
-      <li><h3><a href="/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 132</span></h3><a class="desc-link" href="/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>A terminal UI (TUI) for DeepSeek Harness.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 126</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex-style `@file` mentions: search workspace files in the composer and attach their contents to prompts.</p></a></li>
-      <li><h3><a href="/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 82</span></h3><a class="desc-link" href="/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>In-conversation generative UI: the model renders interactive HTML cards into the chat stream, with streaming preview and sandboxed rendering.</p></a></li>
+      <li><h3><a href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 2290</span></h3><a class="desc-link" href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>Plugin and skin collection for the DSH Web UI: task board, Git graph, right-side panel, remote mobile UI, pet, live token stats, and a skin center.</p></a></li>
+      <li><h3><a href="/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 1065</span></h3><a class="desc-link" href="/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code-style full-screen terminal UI: pixel-whale header, live status line, and streaming thought expansion.</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 935</span></h3><a class="desc-link" href="/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>Full sidebar workbench with file rendering and editing, terminal, Git, and subagents; third-party plugins can register new tabs.</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 173</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex-style `@file` mentions: search workspace files in the composer and attach their contents to prompts.</p></a></li>
+      <li><h3><a href="/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 143</span></h3><a class="desc-link" href="/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>A terminal UI (TUI) for DeepSeek Harness.</p></a></li>
+      <li><h3><a href="/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 92</span></h3><a class="desc-link" href="/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>In-conversation generative UI: the model renders interactive HTML cards into the chat stream, with streaming preview and sandboxed rendering.</p></a></li>
     </ul>
     <a class="morelink" href="/ui/">View the whole category →</a>
   </section>

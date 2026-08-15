@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">huiliyi37/</span><wbr><span class="name">dsh-tianshu-tui</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 132</b></span>
+        <span>Stars <b>★ 143</b></span>
         <span>Category <a href="/ui/">UI Enhancements</a></span>
         <span>Added <b>2026-08-13</b></span>
       </div>
@@ -222,7 +222,20 @@ DSH_HOME=/tmp/dsh-tianshu npx -y @deepseek-ai/dsh --profile tui
 <p>Do not run tsdown for this package from the DeepSeek Harness workspace root: it rewrites imports to unpublished <code>@deepseek-ai/dsh-root</code>, and loading fails.</p>
 <p>The companion vision plugin lives in <code>vision-ask/</code> if you need image re-interrogation.</p>
 <h3>Release notes</h3>
-<p>Current npm <code>latest</code>: <a href="https://www.npmjs.com/package/@huiliyi37/dsh-tianshu-tui"><code>@huiliyi37/dsh-tianshu-tui@0.1.2-rc.6</code></a> (<a href="https://github.com/huiliyi37/dsh-tianshu-tui/releases/tag/v0.1.2-rc.6">GitHub Release</a>).</p>
+<p>Current npm <code>latest</code>: <a href="https://www.npmjs.com/package/@huiliyi37/dsh-tianshu-tui"><code>@huiliyi37/dsh-tianshu-tui@0.1.2-rc.7</code></a> (<a href="https://github.com/huiliyi37/dsh-tianshu-tui/releases/tag/v0.1.2-rc.7">GitHub Release</a>).</p>
+<h4>0.1.2-rc.7 (2026-08-15)</h4>
+<p>A functionality-audit overhaul: the vision bridge is detectable, missing services no longer fail silently, and the projection layer now powers a per-turn summary line; platform degradations are all visible.</p>
+<ul>
+<li>When the primary model cannot see images and no <code>vision</code> config was injected, the TUI now auto-detects a host <code>visionBridge</code> service (contract in the Assembly section)</li>
+<li>Missing goal/subagent plugins no longer prevent the entire TUI from silently never starting (goals/subagents are optional services now)</li>
+<li>The <code>/tasks</code> <code>/subagents</code> <code>/workflow</code> <code>/status</code> <code>/config</code> <code>/skills</code> panels and plan mode echo a ⚠ warning when their backing service is absent, instead of going blank without a word</li>
+<li><code>/clear</code> actually clears the screen (it previously only reset the internal buffer); the <code>Ctrl+.</code> keymap panel is complete at 20 entries and a narrow-width overflow is fixed</li>
+<li>Projection layer wired: a dim <code>turn N · 读X 改Y · elapsed</code> summary line lands at turn end, and <code>/status</code> gains a session-totals section that works even without the host projection service</li>
+<li>Platform degradations are now visible: missing clipboard-image toolchain, external-editor spawn failure, OSC52-incapable terminals, and self-update failures all produce an explicit notice</li>
+<li>Fixes: pending approvals/questions settle correctly on session switch and exit; fiber remount no longer throws DUPLICATE_PROVIDER (composition tests guard both)</li>
+<li>Engineering: two-stage build (tsc → tsdown, no more stale-artifact repackaging), a typecheck gate, CI, and vision-ask realigned to the rc.6 type surface</li>
+</ul>
+<p>Users already on <code>0.1.x-rc.6</code> pick this up on the next launch. Restart after you see <code>插件已更新到 …，请重启 dsh 后生效</code>.</p>
 <h4>0.1.2-rc.6 (2026-08-14)</h4>
 <p>Quitting restores the terminal cursor and gives the TTY back to the shell. New <code>/exit</code> command.</p>
 <ul>
@@ -317,7 +330,7 @@ npx -y @deepseek-ai/dsh --profile tui
 <li><strong>Tool cards commit in real time</strong> — settled tool results render as scrollback cards consuming the harness presenter intent: <code>diff</code> results as structured red/green file diffs (shared with the approval preview), <code>terminal</code> results with command title + cwd + exit/signal badge, everything else as folding cards.</li>
 <li><strong>Reasoning channel</strong> — shimmer live header while thinking, folded scrollback line at segment end, <code>Ctrl+O</code> expands the full text in the live area.</li>
 <li><strong>Fluency folding</strong> — repetitive routine tool traffic collapses under a quiet strategy; compact mode (<code>/density</code>) keeps header-only lines.</li>
-<li><strong>Turn status</strong> — braille spinner + phase text status line, workflow-run summaries, delegation tree, task pane, config/skills panels as live-region panels.</li>
+<li><strong>Turn status</strong> — braille spinner + phase text status line, workflow-run summaries, delegation tree, task pane, config/skills panels as live-region panels; a non-aborted turn with tool calls ends with a dim summary line (<code>turn N · 读X 改Y · elapsed</code>) in the scrollback.</li>
 <li><strong>Subagent runs</strong> — a live spinner line per run; terminal states commit to scrollback as <code>✓</code>/<code>✗</code>/<code>◌</code> entries.</li>
 <li><strong>Window chrome</strong> — welcome page (brand header, friendly short session ids, environment check line), top bar (cwd + git branch + model), and a three-line bottom area: input line (mode-colored bottom edge) → footer (mode badge + key hints) → metrics line (model / token usage / cache hit rate).</li>
 <li><strong>Themes</strong> — built-in palettes plus <code>custom:&lt;name&gt;</code>; auto terminal detection and 16-color fallbacks.</li>
@@ -327,14 +340,14 @@ npx -y @deepseek-ai/dsh --profile tui
 <li><strong>Structured questions</strong> — numeric selection, <code>Esc</code> cancels, overlap protection; plan-review feedback mode (<code>f</code> to enter, <code>Enter</code> submits Keep-planning + custom feedback).</li>
 <li><strong>Approval cards</strong> — <code>y</code>/<code>N</code>/<code>Ctrl+C</code> settle pending approvals; inline diff previews when the tool is diffable; blind-approval hint when the diff is invisible; non-current-session requests delegate to the next listener.</li>
 <li><strong>Mode cycle</strong> — <code>Shift+Tab</code> cycles normal → plan → always-approve; the plan state drives the footer badge, and always-approve is session-local (resets on switch/exit).</li>
-<li><strong>Live panels</strong> — <code>/status</code> (5-domain projection snapshot), <code>/config</code> (settings / permission / credentials), <code>/skills</code> browser, <code>/tasks</code> pane, <code>/subagents</code> delegation tree, <code>/workflow</code> runs.</li>
+<li><strong>Live panels</strong> — <code>/status</code> (goal/todos/plan projection snapshot; the subagent domains surface under <code>/subagents</code>), <code>/config</code> (settings / permission / credentials), <code>/skills</code> browser, <code>/tasks</code> pane, <code>/subagents</code> delegation tree, <code>/workflow</code> runs. When a panel&#39;s backing host service is not assembled, a <code>⚠</code> warning is echoed instead of a silently blank panel.</li>
 <li><strong>Command palette (<code>Ctrl+P</code>) / keymap (<code>Ctrl+.</code>) / history search (<code>Ctrl+F</code>) overlays</strong>.</li>
 </ul>
 <h4>Models &amp; vision</h4>
 <ul>
 <li><code>/model</code> — view and switch the model (default + hot-switch for the current session); <code>spark-flash</code> / <code>spark-pro</code> aliases map to <code>deepseek-official</code> + the official wire ids <code>deepseek-v4-flash</code> / <code>deepseek-v4-pro</code>. <code>/model &lt;provider/model|alias&gt; [off|high|max]</code> sets the reasoning effort in the same command.</li>
 <li><code>/effort</code> — set the reasoning effort (<code>off</code> / <code>high</code> / <code>max</code>; <code>auto</code> returns to the model default), hot-switched for the current session.</li>
-<li><strong>Vision bridge</strong> — vision capability is declared per model (<code>supportsVision</code>) and drives the bubble hint; when the main model cannot see images, an automatically selected vision model describes them before submission (one-shot path; see Known Limitations).</li>
+<li><strong>Vision bridge</strong> — vision capability is declared per model (<code>supportsVision</code>, auto-refreshed from the llm catalog) and drives the bubble hint; when the main model cannot see images, an automatically selected vision model describes them before submission (one-shot path; see Known Limitations). Bridge availability comes from the assembly layer (<code>vision.bridgeEnabled</code>) or from a host vision-bridge plugin providing the <code>visionBridge</code> service — the TUI probes service presence before submitting images; with neither, images are not sent and a warning is shown.</li>
 <li><strong>Vision co-pilot</strong> — with the companion <code>@deepseek-ai/dsh-vision-ask</code> plugin (same repository), every sent image is registered under a short id (<code>img_1</code>, …) and the model can re-interrogate it with <code>ask_image</code> — targeted questions, different angles, any number of times; repeated same-angle asks hit the per-image description cache. Details and config in the <a href="https://github.com/huiliyi37/dsh-tianshu-tui/blob/main/vision-ask/README.md">vision-ask README</a>.</li>
 <li><code>/mcp</code> — list connected MCP servers and tool counts; <code>tools &lt;name&gt;</code> inspects a server&#39;s tool list.</li>
 </ul>
@@ -392,7 +405,7 @@ npx -y @deepseek-ai/dsh --profile tui
 </tr>
 <tr>
 <td><code>/status</code></td>
-<td>Toggle the status panel (5-domain projection snapshot)</td>
+<td>Toggle the status panel (goal/todos/plan projections + session totals)</td>
 </tr>
 <tr>
 <td><code>/config</code></td>
@@ -469,7 +482,7 @@ npx -y @deepseek-ai/dsh --profile tui
 </tr>
 <tr>
 <td><code>Ctrl+F</code></td>
-<td>History search (<code>n</code>/<code>N</code> to jump)</td>
+<td>History search (<code>n</code>/<code>N</code> next, <code>p</code>/<code>P</code> previous)</td>
 </tr>
 <tr>
 <td><code>Ctrl+O</code></td>
@@ -482,6 +495,10 @@ npx -y @deepseek-ai/dsh --profile tui
 <tr>
 <td><code>Ctrl+T</code></td>
 <td>Mid-turn steering</td>
+</tr>
+<tr>
+<td><code>Ctrl+C</code></td>
+<td>Interrupt the in-flight turn (double-press on idle empty input exits)</td>
 </tr>
 <tr>
 <td><code>Ctrl+V</code></td>
@@ -511,16 +528,20 @@ npx -y @deepseek-ai/dsh --profile tui
 <td><code>Esc</code></td>
 <td>Close menu/overlay; cancel a pending question</td>
 </tr>
+<tr>
+<td><code>a</code></td>
+<td>Approval card: allow this session (always-approve + settle the current request)</td>
+</tr>
 </tbody></table>
 <h3>Assembly</h3>
 <p>The bundle patch inserts the <code>tui-runner</code> plugin over <code>dsh-base</code>:</p>
 <pre><code class="language-yaml">- id: tui-runner
   name: &#39;@huiliyi37/dsh-tianshu-tui&#39;
 </code></pre>
-<p><code>TuiRunnerConfig</code> (all optional): <code>stdin</code>/<code>stdout</code> (stream injection, defaults to process streams), <code>initialSessionId</code>, <code>editorKey</code> (default <code>ctrl_e</code>; <code>ctrl+o</code> is reserved for reasoning expansion), <code>vimEnabled</code> (default <code>false</code>), <code>vision</code> (supportsVision / bridgeEnabled / bridgeSource, derived from the vision-bridge plugin), <code>workflowHistoryLimit</code> (default <code>50</code>).</p>
-<p>Service dependencies: <code>sessions</code>/<code>agents</code>/<code>agentDefaultModel</code> required; <code>goals</code>/<code>subagents</code>/<code>memory</code>/<code>compact</code> optional — unassembled services degrade fails-loud with an availability message, never silently.</p>
+<p><code>TuiRunnerConfig</code> (all optional): <code>stdin</code>/<code>stdout</code> (stream injection, defaults to process streams), <code>initialSessionId</code>, <code>editorKey</code> (default <code>ctrl_e</code>; <code>ctrl+o</code> is reserved for reasoning expansion), <code>vimEnabled</code> (default <code>false</code>), <code>vision</code> (supportsVision / bridgeEnabled / bridgeSource; when omitted, supportsVision auto-refreshes from the llm catalog and bridgeEnabled is auto-probed from the presence of the host <code>visionBridge</code> service — a vision-bridge plugin should provide it), <code>workflowHistoryLimit</code> (default <code>50</code>).</p>
+<p>Service dependencies: <code>sessions</code>/<code>agents</code>/<code>agentDefaultModel</code> required (mandatory inject); <code>goals</code>/<code>subagents</code>/<code>memory</code>/<code>compact</code>/<code>tasks</code>/<code>skills</code>/<code>sessionProjections</code>/<code>workflowEngine</code>/<code>planMode</code> optional — when unassembled, the affected commands and panels degrade fails-loud with an availability message, never silently, and never block TUI startup.</p>
 <h3>Verification</h3>
-<pre><code class="language-sh">NO_COLOR=1 pnpm vitest run packages/tui/tui/tests/
+<pre><code class="language-sh">npm test
 </code></pre>
 <h3>Model Experience</h3>
 <p>None, as the TUI renders logged session events and forwards ordinary user input; it registers no prompt, tool, or context surface.</p>
@@ -529,9 +550,8 @@ npx -y @deepseek-ai/dsh --profile tui
 <h3>Known Limitations and Deferred Work</h3>
 <ul>
 <li><strong>Image re-interrogation requires the companion plugin</strong> — the <code>ask_image</code> tool and the session image registry live in <code>@deepseek-ai/dsh-vision-ask</code> (same repository, separate package); the TUI bundle itself does not ship them. Without the plugin, an already-sent image cannot be re-queried and repeated same-angle descriptions re-call the vision model; the vision bridge still covers the one-shot submit-time description path.</li>
-<li><strong>app.ts monolith (~2.2k lines)</strong> — the pending-state state machines are controller-ized (question/approval), while render composition and key arbitration remain in app.ts; the C4 split plan (pure-function panel segments) keeps advancing.</li>
-<li><strong>Engine I/O file coverage exemptions</strong> — terminal-boundary files such as input-line/live-engine sit on the coverage exemption list in vitest.config.ts (<code>TODO(tui)</code> comments), to be digested gradually as the real composition-test line matures.</li>
-<li><strong>Projection models not yet wired</strong> — the four pure fold models activity-status/activity-store/turn-summary/summary-state landed with specs, but the App body does not drive them yet. Current state is recorded in <a href="https://github.com/huiliyi37/dsh-tianshu-tui/blob/main/docs/projection-layer.md">docs/projection-layer.md</a>.</li>
+<li><strong>app.ts monolith (~3.2k lines)</strong> — the pending-state state machines are controller-ized (question/approval), while render composition and key arbitration remain in app.ts; the C4 split plan (pure-function panel segments) keeps advancing.</li>
+<li><strong>Projection layer partially wired</strong> — of the four pure fold models, turn-summary (turn/end summary line) and summary-state (the <code>/status</code> session-totals section, which keeps working even when the host projection bus is absent) are wired; activity-status/activity-store stay deliberately unwired (the statusline is a self-contained projection, so replacing it buys nothing; activity-store has no current consumer). Current state is recorded in <a href="https://github.com/huiliyi37/dsh-tianshu-tui/blob/main/docs/projection-layer.md">docs/projection-layer.md</a>.</li>
 </ul>
 <h3>License &amp; Provenance</h3>
 <p>Apache-2.0. The terminal render engine evolved from <a href="https://github.com/huiliyi37/Tianshu-Tui">Tianshu-Tui</a> (Apache-2.0); per-file provenance and modification statements live in <a href="https://github.com/huiliyi37/dsh-tianshu-tui/blob/main/SOURCE-MAP.md">SOURCE-MAP.md</a> and <a href="https://github.com/huiliyi37/dsh-tianshu-tui/blob/main/NOTICE">NOTICE</a>.</p>
@@ -560,12 +580,12 @@ npx -y @deepseek-ai/dsh --profile tui
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 1880</span></h3><a class="desc-link" href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>Plugin and skin collection for the DSH Web UI: task board, Git graph, right-side panel, remote mobile UI, pet, live token stats, and a skin center.</p></a></li>
-      <li><h3><a href="/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 876</span></h3><a class="desc-link" href="/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code-style full-screen terminal UI: pixel-whale header, live status line, and streaming thought expansion.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 740</span></h3><a class="desc-link" href="/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>Full sidebar workbench with file rendering and editing, terminal, Git, and subagents; third-party plugins can register new tabs.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 126</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex-style `@file` mentions: search workspace files in the composer and attach their contents to prompts.</p></a></li>
-      <li><h3><a href="/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 82</span></h3><a class="desc-link" href="/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>In-conversation generative UI: the model renders interactive HTML cards into the chat stream, with streaming preview and sandboxed rendering.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/dsh-genui/" translate="no">omdsh-dev/dsh-genui</a><span class="stars" translate="no">★ 73</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-genui/" tabindex="-1"><p>Interactive UI components rendered inline in replies: layout, charts, forms, quizzes, mermaid, 3D scenes, and an action event loop back to the model.</p></a></li>
+      <li><h3><a href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 2290</span></h3><a class="desc-link" href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>Plugin and skin collection for the DSH Web UI: task board, Git graph, right-side panel, remote mobile UI, pet, live token stats, and a skin center.</p></a></li>
+      <li><h3><a href="/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 1065</span></h3><a class="desc-link" href="/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code-style full-screen terminal UI: pixel-whale header, live status line, and streaming thought expansion.</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 935</span></h3><a class="desc-link" href="/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>Full sidebar workbench with file rendering and editing, terminal, Git, and subagents; third-party plugins can register new tabs.</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 173</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex-style `@file` mentions: search workspace files in the composer and attach their contents to prompts.</p></a></li>
+      <li><h3><a href="/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 92</span></h3><a class="desc-link" href="/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>In-conversation generative UI: the model renders interactive HTML cards into the chat stream, with streaming preview and sandboxed rendering.</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/dsh-genui/" translate="no">omdsh-dev/dsh-genui</a><span class="stars" translate="no">★ 88</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-genui/" tabindex="-1"><p>Interactive UI components rendered inline in replies: layout, charts, forms, quizzes, mermaid, 3D scenes, and an action event loop back to the model.</p></a></li>
     </ul>
     <a class="morelink" href="/ui/">View the whole category →</a>
   </section>

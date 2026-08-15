@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness 插件</p>
       <h1 translate="no"><span class="owner">ccch1mneyyy/</span><wbr><span class="name">dsh-TUI</span></h1>
       <div class="specrow">
-        <span>Star 数 <b>★ 876</b></span>
+        <span>Star 数 <b>★ 1065</b></span>
         <span>分类 <a href="/zh/ui/">UI 增强</a></span>
         <span>收录于 <b>2026-08-14</b></span>
       </div>
@@ -203,8 +203,8 @@ footer p+p{margin-top:.5rem}
 inline/alternate-screen 两种渲染模式，以及 <code>/lang</code> 中英界面语言切换。</li>
 <li><strong>可观察的 Agent 状态</strong>：实时工作状态、上下文分段进度、TPS、缓存命中率、
 推理等级、输入/输出 token 与 Git/会话信息。</li>
-<li><strong>完整会话工作流</strong>：<code>/resume</code>、<code>/new</code>、<code>/compact</code>、<code>/export</code>、模型切换，
-以及双击 <code>Esc</code> 发起的会话 rewind/fork。</li>
+<li><strong>完整会话工作流</strong>：<code>/resume</code>、<code>/new</code>、<code>/compact</code>、<code>/export</code>、<code>/btw</code> 侧问、
+模型切换，以及双击 <code>Esc</code> 发起的会话 rewind/fork。</li>
 <li><strong>DSH 官方能力接入</strong>：Agent preset、Skills、MCP、Goals、Todos、子代理、
 <code>ask_user_question</code> 问卷都通过现有服务或注册表连接。</li>
 <li><strong>为长会话设计</strong>：事件驱动投影、差分终端输出、消息虚拟化、回放合并与有界缓存，
@@ -216,20 +216,22 @@ inline/alternate-screen 两种渲染模式，以及 <code>/lang</code> 中英界
 <h3>快速开始</h3>
 <p>前置条件：可用的终端 TTY、官方 <code>dsh</code> CLI，以及 <code>pnpm</code> 10+。运行模型还需要
 <code>DEEPSEEK_API_KEY</code>。</p>
-<pre><code class="language-sh"># 1. 安装 DeepSeek Harness CLI（已装可跳过）
-npm install -g @deepseek-ai/dsh
+<pre><code class="language-sh"># 1. 全局安装 CLI + 本插件（本插件自带 dsh-tui 直达命令）
+npm install -g @deepseek-ai/dsh @deepseek-harness-tui/dsh-tui
 
-# 2. 装入本插件（仓库根目录 install.sh 已封装这条命令，含 pnpm 预检）
-sh install.sh
-# 或手工执行：
-dsh plugin --profile cc-tui add dsh-cc-tui
-
-# 3. 启动
-dsh --profile cc-tui
+# 2. 启动（首次运行会自动初始化 dsh-tui profile，需 pnpm）
+dsh-tui
 </code></pre>
-<p>Windows 也可用仓库里的 <code>dsh-cc.cmd</code>（等价，且 <code>--resume</code> 恢复上次会话）。</p>
+<p>备选——手工安装 profile（仓库根目录 <code>install.sh</code> 已封装，含 pnpm 预检）：</p>
+<pre><code class="language-sh">sh install.sh
+# 或：dsh plugin --profile dsh-tui add @deepseek-harness-tui/dsh-tui
+# 之后 dsh-tui 与 dsh --profile dsh-tui 等价
+</code></pre>
+<p><code>dsh-tui --resume</code> 恢复上次会话；Windows 也可用仓库里的 <code>dsh-tui.cmd</code>（等价）。</p>
 <p>TUI 启动后会在后台检查 npm 是否有新版本；发现更新时会提示，输入 <code>/update</code>
 即可自动更新并重启恢复当前会话。</p>
+<p>旧版 <code>dsh-cc-tui</code> / <code>cc-tui</code> profile 的迁移命令与兼容数据说明见
+<a href="https://github.com/ccch1mneyyy/dsh-TUI/blob/main/docs/getting-started.md#%E4%BB%8E%E6%97%A7%E5%8C%85%E8%BF%81%E7%A7%BB">安装与快速开始</a>。</p>
 <p>安装流程、profile 叠加机制、源码构建与常见问题见
 <a href="https://github.com/ccch1mneyyy/dsh-TUI/blob/main/docs/getting-started.md">安装与快速开始</a>。</p>
 <h3>快捷键</h3>
@@ -281,6 +283,11 @@ dsh --profile cc-tui
 <td>消息选择模式（Enter 展开单条）</td>
 </tr>
 </tbody></table>
+<p><strong>macOS 修饰键</strong>：上表中 Windows/Linux 的 <code>Ctrl+&lt;键&gt;</code> 在 macOS 上同时可用 <code>⌘&lt;键&gt;</code>
+（如 <code>⌘V</code> 粘贴、<code>⌘O</code> 展开详情、<code>⌘Enter</code> 立即发送）；仅 <code>Ctrl+C</code> / <code>Ctrl+D</code>
+（中断/退出）保持 Ctrl 不变，避免与 macOS 系统级 <code>⌘C</code> 复制等肌肉记忆冲突。
+<code>⌘</code> 需终端支持扩展键盘协议（iTerm2 / kitty / WezTerm / ghostty / tmux）；
+macOS 自带 Terminal.app 会自行消费 <code>⌘</code> 快捷键，请继续使用 <code>Ctrl</code>。</p>
 <p><strong>鼠标（<code>fullscreen: true</code> 全屏模式；默认关，profile 补丁层覆盖开启）</strong></p>
 <table>
 <thead>
@@ -345,7 +352,7 @@ dsh --profile cc-tui
 </thead>
 <tbody><tr>
 <td>会话</td>
-<td><code>/new</code> 新会话 · <code>/resume</code> 恢复 · <code>/clear</code> 清屏 · <code>/compact</code> 压缩 · <code>/export</code> 导出 Markdown</td>
+<td><code>/new</code> 新会话 · <code>/resume</code> 恢复 · <code>/rename</code> 重命名 · <code>/clear</code> 清屏 · <code>/compact</code> 压缩 · <code>/export</code> 导出 Markdown · <code>/trace</code> 轨迹时间线</td>
 </tr>
 <tr>
 <td>状态</td>
@@ -481,6 +488,8 @@ Windows 当前没有对应的沙箱后端，组合会退回到 <code>danger-full
 <p>详见<a href="https://github.com/ccch1mneyyy/dsh-TUI/blob/main/docs/architecture.md#%E6%9D%83%E9%99%90%E4%B8%8E%E5%AE%89%E5%85%A8%E8%BE%B9%E7%95%8C">权限边界与已知限制</a>。</p>
 <h4>友情链接</h4>
 <p>朋友们开发的<a href="https://github.com/ccch1mneyyy/dsh-TUI/blob/main/docs/links.md">社区、相关项目与周边工具</a></p>
+<h3>趋势</h3>
+<p><a href="https://www.star-history.com/#ccch1mneyyy/dsh-tui&Date"><img src="https://api.star-history.com/svg?repos=ccch1mneyyy/dsh-tui&type=Date" alt="Star History Chart"></a></p>
 <h3>License</h3>
 <p><a href="https://github.com/ccch1mneyyy/dsh-TUI/blob/main/LICENSE">MIT</a></p>
 
@@ -499,12 +508,12 @@ Windows 当前没有对应的沙箱后端，组合会退回到 <code>danger-full
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 1880</span></h3><a class="desc-link" href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>DSH Web UI 插件与皮肤合集：任务看板、git 图、右侧面板、远程移动端 UI、桌宠、实时 token 统计与皮肤中心。</p></a></li>
-      <li><h3><a href="/zh/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 740</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>侧边栏完整工作台：内置文件渲染编辑、终端、Git 与子代理，支持三方插件注册新 Tab。</p></a></li>
-      <li><h3><a href="/zh/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 132</span></h3><a class="desc-link" href="/zh/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>DeepSeek Harness 的终端 UI（TUI）。</p></a></li>
-      <li><h3><a href="/zh/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 126</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex 风格的 `@file` 文件引用，输入框里直接搜索并引用工作区文件。</p></a></li>
-      <li><h3><a href="/zh/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 82</span></h3><a class="desc-link" href="/zh/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>对话内生成式 UI：模型把交互式 HTML 卡片直接画进会话流，带流式预览与沙箱渲染。</p></a></li>
-      <li><h3><a href="/zh/p/omdsh-dev/dsh-genui/" translate="no">omdsh-dev/dsh-genui</a><span class="stars" translate="no">★ 73</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-genui/" tabindex="-1"><p>助手回复内渲染交互式 UI 组件：布局、图表、表单、测验、mermaid、3D 场景与回传事件循环。</p></a></li>
+      <li><h3><a href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 2290</span></h3><a class="desc-link" href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>DSH Web UI 插件与皮肤合集：任务看板、git 图、右侧面板、远程移动端 UI、桌宠、实时 token 统计与皮肤中心。</p></a></li>
+      <li><h3><a href="/zh/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 935</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>侧边栏完整工作台：内置文件渲染编辑、终端、Git 与子代理，支持三方插件注册新 Tab。</p></a></li>
+      <li><h3><a href="/zh/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 173</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex 风格的 `@file` 文件引用，输入框里直接搜索并引用工作区文件。</p></a></li>
+      <li><h3><a href="/zh/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 143</span></h3><a class="desc-link" href="/zh/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>DeepSeek Harness 的终端 UI（TUI）。</p></a></li>
+      <li><h3><a href="/zh/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 92</span></h3><a class="desc-link" href="/zh/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>对话内生成式 UI：模型把交互式 HTML 卡片直接画进会话流，带流式预览与沙箱渲染。</p></a></li>
+      <li><h3><a href="/zh/p/omdsh-dev/dsh-genui/" translate="no">omdsh-dev/dsh-genui</a><span class="stars" translate="no">★ 88</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-genui/" tabindex="-1"><p>助手回复内渲染交互式 UI 组件：布局、图表、表单、测验、mermaid、3D 场景与回传事件循环。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/ui/">查看整个分类 →</a>
   </section>

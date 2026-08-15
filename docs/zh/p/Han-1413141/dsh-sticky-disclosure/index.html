@@ -193,9 +193,9 @@ footer p+p{margin-top:.5rem}
 <a href="https://github.com/Han-1413141/dsh-sticky-disclosure/actions/workflows/test.yml"><img src="https://github.com/Han-1413141/dsh-sticky-disclosure/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
 <a href="https://awesome-dsh-plugin.com"><img src="https://awesome-dsh-plugin.com/badge.svg" alt="awesome · DSH plugin"></a>
 <a href="https://github.com/Han-1413141/dsh-sticky-disclosure/blob/main/README.en.md">English</a> | 中文</p>
-<p><img src="https://raw.githubusercontent.com/Han-1413141/dsh-sticky-disclosure/main/docs/assets/promo.webp" alt="宣传图：鲸鱼娘用葫芦收起展开的 Think"></p>
-<p>DSH Web 客户端插件：<strong>一键收起会话里所有展开的可折叠区块</strong>（Think 思考行、工具卡片、命令卡片、上下文注入行等），带实时计数的常驻按钮 + <strong>可自定义的快捷键</strong>。</p>
-<p><img src="https://raw.githubusercontent.com/Han-1413141/dsh-sticky-disclosure/main/docs/assets/demo.gif" alt="演示动画"></p>
+<p><img src="https://raw.githubusercontent.com/Han-1413141/dsh-sticky-disclosure/main/docs/assets/promo.webp" alt="宣传图：一键收起 + 滑出屏幕自动钉住 Think 等标签"></p>
+<p>DSH Web 客户端插件：<strong>一键收起会话里所有展开的可折叠区块</strong>（Think 思考行、工具卡片、命令卡片、上下文注入行等），带实时计数的常驻按钮 + <strong>可自定义的快捷键</strong>。展开的区块滑出屏幕时，标题会自动钉在会话顶部，随时可以点一下收起。</p>
+<p><img src="https://raw.githubusercontent.com/Han-1413141/dsh-sticky-disclosure/main/docs/assets/pinning-diagram.webp" alt="钉住示意图：滑出屏幕的 Think 等标签自动钉在顶部"></p>
 <h3>✨ 功能</h3>
 <table>
 <thead>
@@ -205,6 +205,10 @@ footer p+p{margin-top:.5rem}
 </tr>
 </thead>
 <tbody><tr>
+<td>📌 滑出自动钉住</td>
+<td>展开的 Think / 工具 / 命令标签滑出会话顶部后，自动在顶部生成 chip，点击即收起原区块</td>
+</tr>
+<tr>
 <td>🔘 全部收起按钮</td>
 <td>聊天区右下角常驻药丸，实时计数（<code>·N</code> = 当前展开的区块数），一键收起全部展开区块</td>
 </tr>
@@ -229,9 +233,10 @@ footer p+p{margin-top:.5rem}
 <p><strong>一键收起后，计数归零</strong>：</p>
 <p><img src="https://raw.githubusercontent.com/Han-1413141/dsh-sticky-disclosure/main/docs/assets/screenshot-05-collapsed.png" alt="收起后"></p>
 <h3>为什么需要它</h3>
-<p>对话一长，展开的 Think 思考行、工具卡片就会攒下一堆——想收起它们得一个个去点标题。本插件在聊天区右下角放一枚常驻的「全部收起」按钮（实时显示当前展开了几个），再配一个自定义快捷键：<strong>一次点击 / 一次按键，全部收起</strong>，让对话立刻回到清爽的折叠视图。</p>
+<p>对话一长，展开的 Think 思考行、工具卡片就会攒下一堆——想收起它们得一个个去点标题，而且往下读的时候，标题还会被顶出屏幕。本插件在聊天区右下角放一枚常驻的「全部收起」按钮（实时显示当前展开了几个），再配一个自定义快捷键：<strong>一次点击 / 一次按键，全部收起</strong>。展开区块滑出屏幕时，标题会自动钉在会话顶部，不用滚回去也能随时收起。</p>
 <h3>行为细节</h3>
 <ul>
+<li><strong>滑出自动钉住</strong>：展开区块的标题整行滑出会话滚动区顶部后，顶部会出现一枚 chip，显示该区块标题（<code>Think</code>、工具名……）；点击 chip 即收起原区块，滚回可见或收起后 chip 自动消失。</li>
 <li><strong>「全部收起」按钮</strong>常驻会话滚动区右下角，带实时计数（<code>·N</code>）；点击收起会话里<strong>所有</strong>展开的可折叠区块。</li>
 <li><strong>快捷键</strong>（默认 <code>Ctrl+Alt+C</code>，macOS <code>⌘⌥C</code>）与按钮等效：一键收起所有展开区块，按下立刻有可观察效果。</li>
 <li>展开/收起状态、流式输出、切换会话都由 <code>MutationObserver</code> + 滚动/尺寸监听自动同步，计数始终准确；插件卸载（HMR / 停用）时全部还原。</li>
@@ -410,12 +415,12 @@ dsh plugin --profile web remove dsh-sticky-disclosure  # 卸载
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 1880</span></h3><a class="desc-link" href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>DSH Web UI 插件与皮肤合集：任务看板、git 图、右侧面板、远程移动端 UI、桌宠、实时 token 统计与皮肤中心。</p></a></li>
-      <li><h3><a href="/zh/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 876</span></h3><a class="desc-link" href="/zh/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code 风格全屏终端 UI：像素鲸鱼顶栏、实时工作状态行、思考流式展开。</p></a></li>
-      <li><h3><a href="/zh/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 740</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>侧边栏完整工作台：内置文件渲染编辑、终端、Git 与子代理，支持三方插件注册新 Tab。</p></a></li>
-      <li><h3><a href="/zh/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 132</span></h3><a class="desc-link" href="/zh/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>DeepSeek Harness 的终端 UI（TUI）。</p></a></li>
-      <li><h3><a href="/zh/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 126</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex 风格的 `@file` 文件引用，输入框里直接搜索并引用工作区文件。</p></a></li>
-      <li><h3><a href="/zh/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 82</span></h3><a class="desc-link" href="/zh/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>对话内生成式 UI：模型把交互式 HTML 卡片直接画进会话流，带流式预览与沙箱渲染。</p></a></li>
+      <li><h3><a href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 2290</span></h3><a class="desc-link" href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>DSH Web UI 插件与皮肤合集：任务看板、git 图、右侧面板、远程移动端 UI、桌宠、实时 token 统计与皮肤中心。</p></a></li>
+      <li><h3><a href="/zh/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 1065</span></h3><a class="desc-link" href="/zh/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code 风格全屏终端 UI：像素鲸鱼顶栏、实时工作状态行、思考流式展开。</p></a></li>
+      <li><h3><a href="/zh/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 935</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>侧边栏完整工作台：内置文件渲染编辑、终端、Git 与子代理，支持三方插件注册新 Tab。</p></a></li>
+      <li><h3><a href="/zh/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 173</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex 风格的 `@file` 文件引用，输入框里直接搜索并引用工作区文件。</p></a></li>
+      <li><h3><a href="/zh/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 143</span></h3><a class="desc-link" href="/zh/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>DeepSeek Harness 的终端 UI（TUI）。</p></a></li>
+      <li><h3><a href="/zh/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 92</span></h3><a class="desc-link" href="/zh/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>对话内生成式 UI：模型把交互式 HTML 卡片直接画进会话流，带流式预览与沙箱渲染。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/ui/">查看整个分类 →</a>
   </section>

@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">btspoony/</span><wbr><span class="name">dsh-llm-fallbacks</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 2</b></span>
+        <span>Stars <b>★ 4</b></span>
         <span>Category <a href="/model/">Models & Providers</a></span>
         <span>Added <b>2026-08-13</b></span>
       </div>
@@ -201,7 +201,7 @@ footer p+p{margin-top:.5rem}
 <h3>Features</h3>
 <ul>
 <li><strong>Automatic fallback for root and subagents</strong>: any agent switches down the chain to the next available provider/model on model failure — no manual model switching.</li>
-<li><strong>Two-block config</strong>: block 1 <code>rootChain</code> — the root agent&#39;s single fallback chain (empty = root does not fall back); block 2 declared roles — <code>roles.list</code> role entities (id/label/description/chain/fallback) that <code>roles.rules</code> reference by id (or the built-in <code>inherit</code>); no rule match → <code>inherit</code> → <code>rootChain</code>.</li>
+<li><strong>Two-block config</strong>: block 1 <code>rootChain</code> — the root agent&#39;s single fallback chain (empty = root does not fall back); block 2 declared roles — <code>roles.list</code> role entities (id/persona/chain/fallback) that <code>roles.rules</code> reference by id (or the built-in <code>inherit</code>); no rule match → <code>inherit</code> → <code>rootChain</code>.</li>
 <li><strong>Entry syntax</strong>: chain entries are <code>provider/model</code> (exact switch) or <code>provider/*</code> (keep the failed model id, switch provider only) — the old chain-key namespace (provider/model keys, role-name keys) is gone.</li>
 <li><strong>Cooldown and revert</strong>: models that were switched away from / failed are not re-selected during the cooldown period; <code>revertPolicy: cooldown-expiry</code> automatically returns to the primary model when the cooldown expires, while <code>never</code> does not return within the session.</li>
 <li><strong>Visible behavior</strong>: every switch appends a persisted session event <code>fallbacks/switch</code> (from/to/role/reason), alongside info-level logs (candidate attempt order and skip reasons) and the read-only status block on the Settings → 插件配置 → Fallbacks card — no silent model switching.</li>
@@ -253,8 +253,7 @@ project <code>.npmrc</code>), no local link farm.</p>
   roles:                   # block 2: declare roles first, then let rules reference them
     list:
       - id: reviewer       # role entity: unique id (/^[a-z0-9-]{1,32}$/); &quot;inherit&quot; is reserved
-        label: Reviewer
-        description: Code-review subagents
+        persona: Code-review subagents
         chain:
           - openai/gpt-4o-mini
         fallback: inherit-root   # default: role chain, then append rootChain
@@ -262,7 +261,7 @@ project <code>.npmrc</code>), no local link farm.</p>
       - origin: subagent   # all subagents → reviewer role (own chain + inherited root)
         role: reviewer
 </code></pre>
-<p>Roles are declared entities: <code>roles.list</code> holds role cards (id/label/description + chain/fallback), and <code>roles.rules</code> match origin/provider/model in order to a declared role id or the built-in <code>inherit</code> (first match wins) — <strong>no rule match → <code>inherit</code> → <code>rootChain</code></strong>. A declared role is only ever hit when a rule references it. A role without a chain is meaningless — the settings card blocks saving it and the host warns at startup; give every declared role a chain, or point its rules at the built-in <code>inherit</code>. (A hand-written YAML role with a missing/empty chain is not fatal: with <code>fallback: inherit-root</code> (the default) an empty chain still falls back to <code>rootChain</code>; with <code>fallback: none</code> an empty chain leaves no candidates and the request passes through untouched — either way it is only a startup warn.) The legacy chain-key namespace and role-default field are gone (migration table: <a href="https://github.com/btspoony/dsh-llm-fallbacks/blob/main/docs/configuration.md">docs/configuration.md</a>).</p>
+<p>Roles are declared entities: <code>roles.list</code> holds role cards (id/persona + chain/fallback), and <code>roles.rules</code> match origin/provider/model in order to a declared role id or the built-in <code>inherit</code> (first match wins) — <strong>no rule match → <code>inherit</code> → <code>rootChain</code></strong>. A declared role is only ever hit when a rule references it. A role without a chain is meaningless — the settings card blocks saving it and the host warns at startup; give every declared role a chain, or point its rules at the built-in <code>inherit</code>. (A hand-written YAML role with a missing/empty chain is not fatal: with <code>fallback: inherit-root</code> (the default) an empty chain still falls back to <code>rootChain</code>; with <code>fallback: none</code> an empty chain leaves no candidates and the request passes through untouched — either way it is only a startup warn.) The legacy chain-key namespace and role-default field are gone (migration table: <a href="https://github.com/btspoony/dsh-llm-fallbacks/blob/main/docs/configuration.md">docs/configuration.md</a>).</p>
 <p>Save and restart the web session for the changes to take effect. The feature switch <code>fallbacks.enabled</code> <strong>defaults to off (<code>false</code>)</strong> — the plugin only engages once it is turned on; <code>triggerCodes</code> defaults to <code>AUTH</code> / <code>QUOTA</code> / <code>RATE_LIMIT</code>; and with <strong>no <code>rootChain</code>/role chains configured the behavior is identical to not having the plugin installed</strong>. More examples (role entities, fallback strategies, rules referencing <code>inherit</code>) → <a href="https://github.com/btspoony/dsh-llm-fallbacks/blob/main/docs/configuration.md">docs/configuration.md</a>.</p>
 <blockquote>
 <p><strong>Upgrade note (behavior change)</strong>: an existing <code>fallbacks:</code> section <strong>without an explicit <code>enabled</code> key</strong> now resolves to <code>false</code> after upgrading — add <code>enabled: true</code> to keep the plugin active.</p>
@@ -346,12 +345,12 @@ reverted — neither is required.</li>
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/franksong2702/dsh-codex-connect/" translate="no">franksong2702/dsh-codex-connect</a><span class="stars" translate="no">★ 5</span></h3><a class="desc-link" href="/p/franksong2702/dsh-codex-connect/" tabindex="-1"><p>Connect ChatGPT OAuth and OpenAI Codex models to DeepSeek Harness, with opt-in search and image tools.</p></a></li>
+      <li><h3><a href="/p/feibi-mochi/deepseek-harness-wallet/" translate="no">feibi-mochi/deepseek-harness-wallet</a><span class="stars" translate="no">★ 8</span></h3><a class="desc-link" href="/p/feibi-mochi/deepseek-harness-wallet/" tabindex="-1"><p>Multi-provider wallet chip: official DeepSeek balance, per-session cost &amp; tokens, third-party token totals, recharge shortcut, low-balance alerts.</p></a></li>
+      <li><h3><a href="/p/franksong2702/dsh-codex-connect/" translate="no">franksong2702/dsh-codex-connect</a><span class="stars" translate="no">★ 7</span></h3><a class="desc-link" href="/p/franksong2702/dsh-codex-connect/" tabindex="-1"><p>Connect ChatGPT OAuth and OpenAI Codex models to DeepSeek Harness, with opt-in search and image tools.</p></a></li>
       <li><h3><a href="/p/omdsh-dev/Qwen-MM-Plugins/" translate="no">omdsh-dev/Qwen-MM-Plugins</a><span class="stars" translate="no">★ 4</span></h3><a class="desc-link" href="/p/omdsh-dev/Qwen-MM-Plugins/" tabindex="-1"><p>Qwen multi-modal plugin support.</p></a></li>
-      <li><h3><a href="/p/feibi-mochi/deepseek-harness-wallet/" translate="no">feibi-mochi/deepseek-harness-wallet</a><span class="stars" translate="no">★ 4</span></h3><a class="desc-link" href="/p/feibi-mochi/deepseek-harness-wallet/" tabindex="-1"><p>Multi-provider wallet chip: official DeepSeek balance, per-session cost &amp; tokens, third-party token totals, recharge shortcut, low-balance alerts.</p></a></li>
       <li><h3><a href="/p/dylan121322/llm-adaptive/" translate="no">dylan121322/llm-adaptive</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/p/dylan121322/llm-adaptive/" tabindex="-1"><p>Adaptive model routing: per-request complexity classification with automatic provider routing.</p></a></li>
-      <li><h3><a href="/p/kam74515-boop/dsh-everything-oauth/" translate="no">kam74515-boop/dsh-everything-oauth</a><span class="stars" translate="no">★ 1</span></h3><a class="desc-link" href="/p/kam74515-boop/dsh-everything-oauth/" tabindex="-1"><p>Import local Codex, Grok, Claude, OpenCode, and CC Switch logins into DSH; pick sources and enable models in Settings.</p></a></li>
-      <li><h3><a href="/p/suntianc/dsh-codex-auth/" translate="no">suntianc/dsh-codex-auth</a><span class="stars" translate="no">★ 1</span></h3><a class="desc-link" href="/p/suntianc/dsh-codex-auth/" tabindex="-1"><p>Reuses the Codex CLI ChatGPT login as an `openai-codex` LLM route and adds GPT Auth controls to DSH Web settings.</p></a></li>
+      <li><h3><a href="/p/suntianc/dsh-codex-auth/" translate="no">suntianc/dsh-codex-auth</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/p/suntianc/dsh-codex-auth/" tabindex="-1"><p>Reuses the Codex CLI ChatGPT login as an `openai-codex` LLM route and adds GPT Auth controls to DSH Web settings.</p></a></li>
+      <li><h3><a href="/p/superboy911/dsh-model-router/" translate="no">superboy911/dsh-model-router</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/p/superboy911/dsh-model-router/" tabindex="-1"><p>Deterministic keyword routing, allowlisted model switching, and an isolated image_gen channel for DeepSeek Harness.</p></a></li>
     </ul>
     <a class="morelink" href="/model/">View the whole category →</a>
   </section>

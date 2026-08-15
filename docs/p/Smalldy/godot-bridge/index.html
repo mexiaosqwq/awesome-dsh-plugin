@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">Smalldy/</span><wbr><span class="name">godot-bridge</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 2</b></span>
+        <span>Stars <b>★ 5</b></span>
         <span>Category <a href="/tools/">Tools & Capabilities</a></span>
         <span>Added <b>2026-08-14</b></span>
       </div>
@@ -297,9 +297,9 @@ footer p+p{margin-top:.5rem}
 <h3>Requirements</h3>
 <ul>
 <li>DeepSeek Harness (a session with a host runtime)</li>
-<li>A Godot 4.x project with the <code>McpInteractionServer</code> autoload registered. If your project does not have it yet, copy <code>plugin/mcp_interaction_server.gd</code> to the project root and register it as an autoload named <code>McpInteractionServer</code> (godot-mcp projects already have this).</li>
+<li>A Godot 4.x project with the <code>McpInteractionServer</code> autoload registered. If your project does not have it yet, copy <code>plugin/mcp_interaction_server.gd</code> to the project root and register it as an autoload named <code>McpInteractionServer</code> (godot-mcp projects already have this). <strong><code>godot_run_project</code> also auto-installs it when missing</strong> (copies the vendored file into <code>autoload/</code> and registers it in <code>project.godot</code>), so no manual setup is needed — and non-Godot projects are completely unaffected.</li>
 <li><code>node</code> on PATH</li>
-<li>Godot executable (use the <strong>real exe path</strong>, not the gdvm shim — see Pitfalls)</li>
+<li>Godot executable — set the <strong><code>godotPath</code></strong> setting under the <code>[godot-bridge]</code> section of <code>$DSH_HOME/settings.yaml</code> (or pass <code>godot_path</code> per tool call). Use the <strong>real exe full path</strong>, never a version-manager shim (see Pitfalls).</li>
 </ul>
 <h3>Install</h3>
 <p><strong>Recommended — one command</strong> (requires the <code>dsh</code> CLI):</p>
@@ -329,13 +329,13 @@ godot_screenshot             # view the game
 godot_get_debug_output       # read the boot log
 godot_stop_project           # done
 </code></pre>
-<p>GODOT_PATH resolution: tool arg <code>godot_path</code> → <code>&lt;workspace&gt;/.omp/mcp.json</code> <code>env.GODOT_PATH</code> → built-in gdvm 4.7.1 fallback.</p>
+<p>Godot executable resolution: per-tool <code>godot_path</code> argument → the <code>godotPath</code> setting under the <code>[godot-bridge]</code> section of <code>$DSH_HOME/settings.yaml</code> (official settings mechanism, hot-reloaded — no restart needed). There is <strong>no built-in fallback</strong>; point at the <strong>real exe</strong>, never a shim.</p>
 <h3>Pitfalls (learned the hard way)</h3>
 <ul>
 <li><strong>DSH file sandbox vs Godot <code>user://</code></strong>: launching Godot through the sandboxed shell executor (pwsh/bash tool) propagates a restricted token and Godot crashes at startup (<code>Failed to open &#39;user://logs/…&#39;</code>, signal 11). godot-bridge spawns via the raw <code>subprocess</code> service, which is not file-confined — this is why it works.</li>
 <li><strong><code>node -e</code> argv</strong>: with <code>node -e &lt;script&gt; &lt;cmd&gt; &lt;json&gt;</code>, extra args land at <code>process.argv[1]</code>/<code>[2]</code> (not <code>[2]</code>/<code>[3]</code>).</li>
 <li><strong>eval in debug mode</strong>: a compile error in <code>eval</code> code pauses the game at the debugger (same as godot-mcp). Use dynamic access (<code>p.get(&quot;global_position&quot;)</code>) to dodge static typing, and <code>godot_stop_project</code> + <code>godot_run_project</code> to recover.</li>
-<li><strong>Real exe, not the gdvm shim</strong>: the gdvm shim exits immediately and orphans the real Godot; process management misjudges it as dead.</li>
+<li><strong>Real exe, not a version-manager shim</strong>: a shim exits immediately and orphans the real Godot; process management misjudges it as dead.</li>
 </ul>
 <h3>Project layout</h3>
 <pre><code>plugin/godot-bridge.mjs           # the plugin (standard DSH module, named exports name/inject/apply)
@@ -368,12 +368,12 @@ CHANGELOG.md / CHANGELOG.zh-CN.md  # release history
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1261</span></h3><a class="desc-link" href="/p/liustack/modlens/" tabindex="-1"><p>Vision bridge for text-only models: paste an image, get structured JSON evidence (OCR, layout, semantics).</p></a></li>
-      <li><h3><a href="/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 323</span></h3><a class="desc-link" href="/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>Vision tasks for text-only models: intent-aware image Q&amp;A, long-screenshot OCR, UI reproduction, grounding, and pixel diff.</p></a></li>
-      <li><h3><a href="/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 138</span></h3><a class="desc-link" href="/p/zhaoolee/notes/" tabindex="-1"><p>Export DSH conversations as Smartisan Notes-style PNGs, or create and update Markdown notes in a configured account-scoped workspace.</p></a></li>
-      <li><h3><a href="/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 89</span></h3><a class="desc-link" href="/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome sidebar extension that lets DSH operate your browser directly, no vision capabilities required.</p></a></li>
-      <li><h3><a href="/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 88</span></h3><a class="desc-link" href="/p/liustack/modsearch/" tabindex="-1"><p>Web search bridge for text-only agents: ask the web or X, get structured JSON evidence (search, fetch, citations).</p></a></li>
-      <li><h3><a href="/p/taxueseek/argo/" translate="no">taxueseek/argo</a><span class="stars" translate="no">★ 69</span></h3><a class="desc-link" href="/p/taxueseek/argo/" tabindex="-1"><p>Search built for agents: multilingual coverage across web, academic, code, shopping, finance, news, and encyclopedias.</p></a></li>
+      <li><h3><a href="/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1565</span></h3><a class="desc-link" href="/p/liustack/modlens/" tabindex="-1"><p>Vision bridge for text-only models: paste an image, get structured JSON evidence (OCR, layout, semantics).</p></a></li>
+      <li><h3><a href="/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 390</span></h3><a class="desc-link" href="/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>Vision tasks for text-only models: intent-aware image Q&amp;A, long-screenshot OCR, UI reproduction, grounding, and pixel diff.</p></a></li>
+      <li><h3><a href="/p/dsh-market/dsh-market/" translate="no">dsh-market/dsh-market</a><span class="stars" translate="no">★ 170</span></h3><a class="desc-link" href="/p/dsh-market/dsh-market/" tabindex="-1"><p>The plugin market inside DSH: a Settings page to browse and search the full community catalog by category, with confirmed one-click installs and an installed-plugins view.</p></a></li>
+      <li><h3><a href="/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 141</span></h3><a class="desc-link" href="/p/zhaoolee/notes/" tabindex="-1"><p>Export DSH conversations as Smartisan Notes-style PNGs, or create and update Markdown notes in a configured account-scoped workspace.</p></a></li>
+      <li><h3><a href="/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 124</span></h3><a class="desc-link" href="/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome sidebar extension that lets DSH operate your browser directly, no vision capabilities required.</p></a></li>
+      <li><h3><a href="/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 101</span></h3><a class="desc-link" href="/p/liustack/modsearch/" tabindex="-1"><p>Web search bridge for text-only agents: ask the web or X, get structured JSON evidence (search, fetch, citations).</p></a></li>
     </ul>
     <a class="morelink" href="/tools/">View the whole category →</a>
   </section>

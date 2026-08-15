@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness 插件</p>
       <h1 translate="no"><span class="owner">HsiangNianian/</span><wbr><span class="name">dsh-auto-continue</span></h1>
       <div class="specrow">
-        <span>Star 数 <b>★ 11</b></span>
+        <span>Star 数 <b>★ 12</b></span>
         <span>分类 <a href="/zh/ui/">UI 增强</a></span>
         <span>收录于 <b>2026-08-14</b></span>
         <span>npm <a href="https://www.npmjs.com/package/dsh-client-auto-continue" rel="noopener" translate="no">dsh-client-auto-continue</a></span>
@@ -276,16 +276,17 @@ dsh web
 <p>从手动安装切换到 <code>dsh plugin add</code> 时, 请先删掉手动加的 <code>insert</code> 条目——包自带的 bundle patch 会注册插件行, 重复注册会冲突。</p>
 </blockquote>
 <blockquote>
-<p><strong>已知 DSH 限制(0.1.0-rc.6):</strong> webui 的插件配置区只暴露已安装
+<p><strong>已知 DSH 限制(0.1.0-rc.6):</strong> webui 的设置区只暴露已安装
 <code>@deepseek-ai/dsh-host-apiproxy</code> 包中硬编码白名单里的设置命名空间。在官方把暴露
-逻辑移入 <code>settings.register()</code> 之前, 要让设置卡片显示出来, 需要执行一次幂等的
-供应商补丁(重新安装 dsh 后重跑一次即可):</p>
+逻辑移入 <code>settings.register()</code> 之前, 需要执行一次幂等的供应商补丁, 让暴露变成
+<strong>注册表驱动</strong>——任何插件注册的命名空间(本插件或其他插件)都会自动可见, 补丁中
+没有任何插件相关的硬编码字符串。执行一次即可, 重新安装 dsh 后重跑:</p>
 <pre><code class="language-sh">node node_modules/dsh-client-auto-continue/scripts/patch-expose.mjs
 dsh web
 </code></pre>
 <p>补丁脚本随 npm 包一起发布(无需克隆仓库), 并覆盖所有可达的 dsh 安装: profile
 链接副本、全局 <code>npm i -g @deepseek-ai/dsh</code> 安装、以及当前目录的安装。自动续跑
-引擎本身不依赖这个补丁——它只影响 GUI 设置卡片是否可见。</p>
+引擎本身不依赖这个补丁——它只影响 GUI 设置区是否可见。</p>
 </blockquote>
 <h4>验证与卸载</h4>
 <pre><code class="language-bash">dsh --profile web --dump-config | grep auto-continue   # 确认配置层已挂载
@@ -297,7 +298,7 @@ dsh web
 </code></pre>
 <hr>
 <h3>配置</h3>
-<p>所有参数都可以在 GUI 里配置——无需改文件或控制台。打开 <strong>设置 → 插件配置</strong>, 找到 <strong>自动继续</strong> 卡片。</p>
+<p>所有参数都可以在 GUI 里配置——无需改文件或控制台。打开 <strong>设置 → 自动继续</strong>——插件专属设置区, 位于 <strong>Agent 预设</strong> 之后。</p>
 <p><strong>卡片操作说明:</strong></p>
 <ul>
 <li>修改是<strong>暂存式</strong>的——点「保存」之前不会写入磁盘; 有待保存草稿时卡片显示「未保存」徽章, 「放弃」可丢弃草稿</li>
@@ -411,6 +412,7 @@ npm run test        # node tests/simulate.mjs — 12 个行为场景
 <h3>链接</h3>
 <ul>
 <li><strong>仓库</strong>: <a href="https://github.com/HsiangNianian/dsh-auto-continue">github.com/HsiangNianian/dsh-auto-continue</a></li>
+<li><strong>LINUX DO</strong>: <a href="https://linux.do">linux.do</a></li>
 <li><strong>DeepSeek Harness</strong>: <a href="https://github.com/deepseek-ai/deepseek-harness">github.com/deepseek-ai/deepseek-harness</a></li>
 </ul>
 <hr>
@@ -434,12 +436,12 @@ npm run test        # node tests/simulate.mjs — 12 个行为场景
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 1880</span></h3><a class="desc-link" href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>DSH Web UI 插件与皮肤合集：任务看板、git 图、右侧面板、远程移动端 UI、桌宠、实时 token 统计与皮肤中心。</p></a></li>
-      <li><h3><a href="/zh/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 876</span></h3><a class="desc-link" href="/zh/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code 风格全屏终端 UI：像素鲸鱼顶栏、实时工作状态行、思考流式展开。</p></a></li>
-      <li><h3><a href="/zh/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 740</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>侧边栏完整工作台：内置文件渲染编辑、终端、Git 与子代理，支持三方插件注册新 Tab。</p></a></li>
-      <li><h3><a href="/zh/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 132</span></h3><a class="desc-link" href="/zh/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>DeepSeek Harness 的终端 UI（TUI）。</p></a></li>
-      <li><h3><a href="/zh/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 126</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex 风格的 `@file` 文件引用，输入框里直接搜索并引用工作区文件。</p></a></li>
-      <li><h3><a href="/zh/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 82</span></h3><a class="desc-link" href="/zh/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>对话内生成式 UI：模型把交互式 HTML 卡片直接画进会话流，带流式预览与沙箱渲染。</p></a></li>
+      <li><h3><a href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 2290</span></h3><a class="desc-link" href="/zh/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>DSH Web UI 插件与皮肤合集：任务看板、git 图、右侧面板、远程移动端 UI、桌宠、实时 token 统计与皮肤中心。</p></a></li>
+      <li><h3><a href="/zh/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 1065</span></h3><a class="desc-link" href="/zh/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code 风格全屏终端 UI：像素鲸鱼顶栏、实时工作状态行、思考流式展开。</p></a></li>
+      <li><h3><a href="/zh/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 935</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>侧边栏完整工作台：内置文件渲染编辑、终端、Git 与子代理，支持三方插件注册新 Tab。</p></a></li>
+      <li><h3><a href="/zh/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 173</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex 风格的 `@file` 文件引用，输入框里直接搜索并引用工作区文件。</p></a></li>
+      <li><h3><a href="/zh/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 143</span></h3><a class="desc-link" href="/zh/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>DeepSeek Harness 的终端 UI（TUI）。</p></a></li>
+      <li><h3><a href="/zh/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 92</span></h3><a class="desc-link" href="/zh/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>对话内生成式 UI：模型把交互式 HTML 卡片直接画进会话流，带流式预览与沙箱渲染。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/ui/">查看整个分类 →</a>
   </section>

@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">MAXeaglet/</span><wbr><span class="name">dsh-bash-terminal</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 1</b></span>
+        <span>Stars <b>★ 8</b></span>
         <span>Category <a href="/tools/">Tools & Capabilities</a></span>
         <span>Added <b>2026-08-14</b></span>
       </div>
@@ -226,7 +226,7 @@ footer p+p{margin-top:.5rem}
 <ul>
 <li><strong>User decides, the AI cannot override</strong>: pick the default terminal in Settings -&gt; General -&gt; Default terminal (PowerShell / Git Bash / WSL). The setting persists through the DSH settings system; the <code>shell</code> tool always obeys it.</li>
 <li><strong>Official sandbox seam</strong>: the <code>shell</code> tool resolves the DSH sandbox policy per call and confines PowerShell / Git Bash argv through <code>ctx.sandbox</code> — same fail-closed <code>SandboxUnavailableError</code> semantics as the shipped executors. WSL runs unconfined (its Linux-VM isolation IS the sandbox). Official <code>sandbox_permissions</code> / <code>justification</code> escalation and denial markers included.</li>
-<li><strong>Interactive terminal</strong>: the <code>terminal</code> tool opens persistent real-PTY sessions over the official <code>ctx.subprocess.spawnTerminal</code> seam (node-pty). Actions <code>open</code> / <code>send</code> / <code>read</code> / <code>signal</code> / <code>close</code>; shell state persists across calls; sessions are managed as background jobs and auto-close when idle.</li>
+<li><strong>Interactive terminal</strong>: the <code>terminal</code> tool opens persistent real-PTY sessions over node-pty — on non-Windows via the official <code>ctx.subprocess.spawnTerminal</code> seam, on Windows directly through node-pty because the upstream seam&#39;s process inspector is POSIX-only. Actions <code>open</code> / <code>send</code> / <code>read</code> / <code>signal</code> / <code>close</code>; shell state persists across calls; sessions are managed as background jobs and auto-close when idle.</li>
 <li><strong>Background execution</strong> via the generic jobs registry (<code>run_in_background</code> / <code>job_output</code> / <code>job_kill</code>).</li>
 </ul>
 <h3>Install</h3>
@@ -254,6 +254,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1 install   # patches the DSH
 <ul>
 <li><strong>Windows PowerShell 5.1 cannot start in a ConPTY</strong> (0x8009001d) — install <a href="https://github.com/PowerShell/PowerShell/releases">PowerShell 7</a> for interactive PowerShell (one-shot commands are unaffected).</li>
 <li><strong>wsl.exe interactive mode may hit a WSL service RPC error under ConPTY</strong> (0x8007072c, intermittent) — one-shot <code>wsl -e bash -lc ...</code> works; for interactive WSL prefer a real terminal (Windows Terminal / WSL app) or retry.</li>
+<li><strong>node-pty accepts no named signals on Windows</strong>: <code>signal</code> maps <code>SIGINT</code> to Ctrl+C (<code>\x03</code>); other signals (<code>SIGTERM</code> / <code>SIGKILL</code> / <code>SIGTSTP</code> / <code>SIGHUP</code>) degrade to terminating the session.</li>
 <li>Git Bash interactive sessions work fully.</li>
 </ul>
 <h3>Config</h3>
@@ -280,12 +281,12 @@ powershell -ExecutionPolicy Bypass -File install.ps1 install   # patches the DSH
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1261</span></h3><a class="desc-link" href="/p/liustack/modlens/" tabindex="-1"><p>Vision bridge for text-only models: paste an image, get structured JSON evidence (OCR, layout, semantics).</p></a></li>
-      <li><h3><a href="/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 323</span></h3><a class="desc-link" href="/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>Vision tasks for text-only models: intent-aware image Q&amp;A, long-screenshot OCR, UI reproduction, grounding, and pixel diff.</p></a></li>
-      <li><h3><a href="/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 138</span></h3><a class="desc-link" href="/p/zhaoolee/notes/" tabindex="-1"><p>Export DSH conversations as Smartisan Notes-style PNGs, or create and update Markdown notes in a configured account-scoped workspace.</p></a></li>
-      <li><h3><a href="/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 89</span></h3><a class="desc-link" href="/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome sidebar extension that lets DSH operate your browser directly, no vision capabilities required.</p></a></li>
-      <li><h3><a href="/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 88</span></h3><a class="desc-link" href="/p/liustack/modsearch/" tabindex="-1"><p>Web search bridge for text-only agents: ask the web or X, get structured JSON evidence (search, fetch, citations).</p></a></li>
-      <li><h3><a href="/p/taxueseek/argo/" translate="no">taxueseek/argo</a><span class="stars" translate="no">★ 69</span></h3><a class="desc-link" href="/p/taxueseek/argo/" tabindex="-1"><p>Search built for agents: multilingual coverage across web, academic, code, shopping, finance, news, and encyclopedias.</p></a></li>
+      <li><h3><a href="/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1565</span></h3><a class="desc-link" href="/p/liustack/modlens/" tabindex="-1"><p>Vision bridge for text-only models: paste an image, get structured JSON evidence (OCR, layout, semantics).</p></a></li>
+      <li><h3><a href="/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 390</span></h3><a class="desc-link" href="/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>Vision tasks for text-only models: intent-aware image Q&amp;A, long-screenshot OCR, UI reproduction, grounding, and pixel diff.</p></a></li>
+      <li><h3><a href="/p/dsh-market/dsh-market/" translate="no">dsh-market/dsh-market</a><span class="stars" translate="no">★ 170</span></h3><a class="desc-link" href="/p/dsh-market/dsh-market/" tabindex="-1"><p>The plugin market inside DSH: a Settings page to browse and search the full community catalog by category, with confirmed one-click installs and an installed-plugins view.</p></a></li>
+      <li><h3><a href="/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 141</span></h3><a class="desc-link" href="/p/zhaoolee/notes/" tabindex="-1"><p>Export DSH conversations as Smartisan Notes-style PNGs, or create and update Markdown notes in a configured account-scoped workspace.</p></a></li>
+      <li><h3><a href="/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 124</span></h3><a class="desc-link" href="/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome sidebar extension that lets DSH operate your browser directly, no vision capabilities required.</p></a></li>
+      <li><h3><a href="/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 101</span></h3><a class="desc-link" href="/p/liustack/modsearch/" tabindex="-1"><p>Web search bridge for text-only agents: ask the web or X, get structured JSON evidence (search, fetch, citations).</p></a></li>
     </ul>
     <a class="morelink" href="/tools/">View the whole category →</a>
   </section>

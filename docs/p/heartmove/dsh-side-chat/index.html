@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">heartmove/</span><wbr><span class="name">dsh-side-chat</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 4</b></span>
+        <span>Stars <b>★ 5</b></span>
         <span>Category <a href="/session/">Sessions & Messages</a></span>
         <span>Added <b>2026-08-14</b></span>
       </div>
@@ -189,11 +189,18 @@ footer p+p{margin-top:.5rem}
   <section class="panel readme">
     <h2>README</h2>
     <div class="md" translate="no">
-<p>A <a href="https://www.deepseek.com">DSH</a> web plugin that lets you select part of a
-conversation and ask about it in a <strong>side chat</strong> — a dedicated chat opened in a
-right-side panel, scoped to the conversation it was started from. Side-chat AI
-replies can also be <strong>brought back to the main conversation</strong> (directly or as a
-summary, into the composer draft or as a collapsed context row).</p>
+<p>An <strong>enhanced version of a Codex-style side chat</strong> for
+<a href="https://www.deepseek.com">DSH</a>: a dedicated, agentic chat in a right-side
+panel, scoped to the conversation it was started from and aware of its
+workspace. Select part of a conversation and ask about it in the side chat; the
+side chat inherits the main conversation&#39;s toolset, model, and permission
+preset, and its AI replies can be <strong>brought back to the main conversation</strong>
+(directly or as a summary, into the composer draft or as a collapsed context
+row).</p>
+<p>On top of the Codex-style base, it adds one extra capability: when the main
+agent asks you a <strong>question dialog</strong>, you can side-chat about the question and
+its options <strong>without interrupting the flow</strong> — let the AI help you think it
+through first, then bring the answer back and answer the dialog.</p>
 <blockquote>
 <p>中文文档见 <a href="https://github.com/heartmove/dsh-side-chat/blob/main/README.zh.md">README.zh.md</a>.</p>
 </blockquote>
@@ -208,7 +215,8 @@ and the session is archived so it never appears in the main session list).
 Every conversation gets its own side chat.</li>
 <li><strong>Inherits main-conversation context.</strong> The side chat is aware of the
 conversation it was started from and its working directory, and inherits the
-main conversation&#39;s model, thinking effort, and permission preset by default.</li>
+main conversation&#39;s toolset, model, thinking effort, and permission preset by
+default — so it can act on the same workspace as the main conversation.</li>
 <li><strong>Model / effort / permission are adjustable.</strong> A two-level model menu
 (provider → model → effort) and a permission menu are copied from the main
 conversation, so each side chat can be tuned independently.</li>
@@ -226,13 +234,13 @@ can choose <strong>&quot;Insert directly&quot;</strong> (verbatim) or <strong>&q
 side chat&#39;s inherited model summarizes it first). Where it lands is
 configurable: <strong>into the composer draft</strong>, or <strong>as a collapsed context row</strong>
 (injected as context — not into the composer, never sent).</li>
-<li><strong>Ask about the current question dialog.</strong> When the main conversation shows a
-question dialog (the agent asking you something), the side panel automatically
-lists the question and each option (no manual text selection needed). Each
-question has &quot;Bring all&quot; and each option has &quot;Bring&quot;, both offering to
-<strong>continue an existing side chat</strong> or <strong>start a new one</strong>. The list can be
-<strong>collapsed / expanded</strong>, and items can be <strong>deleted individually or all at
-once</strong> (deleted items stay gone).</li>
+<li><strong>Ask about the current question dialog — without interrupting the flow.</strong>
+When the main conversation shows a question dialog (the agent asking you
+something), the side panel automatically lists the question and each option
+(no manual text selection needed). Each question has &quot;Bring all&quot; and each
+option has &quot;Bring&quot;, both offering to <strong>continue an existing side chat</strong> or
+<strong>start a new one</strong>. The list can be <strong>collapsed / expanded</strong>, and items can
+be <strong>deleted individually or all at once</strong> (deleted items stay gone).</li>
 <li><strong>Deletable side chats.</strong> Each entry in the side-chat list can be deleted
 individually, or all of them at once via &quot;Delete all&quot;.</li>
 <li><strong>Resizable, collapsible panel.</strong> Drag to resize (280–720 px), collapse and
@@ -240,6 +248,35 @@ expand; no close button.</li>
 <li><strong>Language-aware.</strong> The plugin follows DSH&#39;s language setting (Chinese /
 English).</li>
 </ul>
+<h3>Codex-style side chat, enhanced</h3>
+<p>This plugin is an <strong>enhanced version of a Codex-style side chat</strong>: a second,
+agentic chat that works beside the main conversation — plus an extra capability
+on top of the Codex-style base: side-chatting about the current <strong>question
+dialog</strong> without interrupting the flow.</p>
+<p><strong>The Codex-style base.</strong> The side chat is a real DSH agent session, not a
+scratchpad:</p>
+<ul>
+<li>It <strong>inherits the main conversation&#39;s setup</strong> — toolset, permission preset,
+model / thinking effort, and working directory — so it can read and work with
+the same workspace as the main conversation, subject to the permission preset
+you choose for it.</li>
+<li>The <strong>&quot;Look up workspace / parent when needed&quot;</strong> switch (default off) lets it
+read workspace files and the parent conversation&#39;s records when the task needs
+more context.</li>
+<li><strong>Model / thinking effort / permission preset are adjustable per chat</strong>, so a
+hard task can be handed to a stronger model without touching the main
+conversation.</li>
+<li>The final reply (or a summary of it) can be <strong>brought back</strong> into the main
+conversation — into the composer draft or as a collapsed context row — the
+Codex-style &quot;hand the result over&quot; without copy-pasting.</li>
+</ul>
+<p><strong>The enhancement: question-dialog side chat, no flow interruption.</strong> When the
+main agent asks you something, the flow normally stops until you answer. This
+plugin lets you keep moving: the side panel automatically lists the question and
+every option; bring the whole question or any single option into a side chat
+(new or existing), let the AI analyze it for you, then bring the answer back and
+answer the dialog. The main conversation simply waits — nothing is interrupted,
+and you never have to answer before you&#39;re ready.</p>
 <h3>Requirements</h3>
 <ul>
 <li><a href="https://nodejs.org">Node.js</a> ≥ 20</li>
@@ -336,6 +373,7 @@ the main composer draft</strong> (edit before sending) or <strong>injected as a 
 context row</strong> (source-tagged, not into the composer; the model sees it next
 turn).</li>
 </ol>
+<p><img src="https://raw.githubusercontent.com/heartmove/dsh-side-chat/main/docs/bring-back.gif" alt="Bring-back demo"></p>
 <h4>Ask about the current question dialog</h4>
 <p>When the main conversation shows a question dialog, the side panel automatically
 lists the question and its options:</p>
@@ -347,6 +385,10 @@ header — click it to open the panel.</li>
 <li>The list can be <strong>collapsed / expanded</strong>, and items can be <strong>deleted
 individually or all at once</strong> (deleted items stay gone).</li>
 </ol>
+<p>The main conversation keeps waiting on the dialog — nothing is interrupted; do
+the research in the side chat first, then bring the answer back and answer the
+dialog.</p>
+<p><img src="https://raw.githubusercontent.com/heartmove/dsh-side-chat/main/docs/question-dialog.gif" alt="Question dialog demo"></p>
 <h4>Delete side chats</h4>
 <p>Each entry in the side-chat list has a &quot;×&quot; delete button; &quot;Delete all&quot; at the
 top-right removes every side chat of the current conversation.</p>
@@ -417,12 +459,12 @@ tsdown.config.ts      bundle config (client externals + CSS inlining)
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/Anionex/dsh-turn-rewind/" translate="no">Anionex/dsh-turn-rewind</a><span class="stars" translate="no">★ 39</span></h3><a class="desc-link" href="/p/Anionex/dsh-turn-rewind/" tabindex="-1"><p>Rewind conversation and workspace state, powered by a persistent Change Ledger.</p></a></li>
-      <li><h3><a href="/p/Chinesezjc/dsh-interconnect/" translate="no">Chinesezjc/dsh-interconnect</a><span class="stars" translate="no">★ 25</span></h3><a class="desc-link" href="/p/Chinesezjc/dsh-interconnect/" tabindex="-1"><p>Cross-instance message and event handoff between DSH instances via an interconnect server.</p></a></li>
-      <li><h3><a href="/p/Nwflower/dsh-chat-import/" translate="no">Nwflower/dsh-chat-import</a><span class="stars" translate="no">★ 24</span></h3><a class="desc-link" href="/p/Nwflower/dsh-chat-import/" tabindex="-1"><p>Import full-fidelity chat histories from 13 coding agents (Claude Code, Codex, ChatGPT, Cursor, Gemini, opencode, and more) as resumable DeepSeek Harness sessions, with reverse export back to Claude Code.</p></a></li>
+      <li><h3><a href="/p/Anionex/dsh-turn-rewind/" translate="no">Anionex/dsh-turn-rewind</a><span class="stars" translate="no">★ 51</span></h3><a class="desc-link" href="/p/Anionex/dsh-turn-rewind/" tabindex="-1"><p>Rewind conversation and workspace state, powered by a persistent Change Ledger.</p></a></li>
+      <li><h3><a href="/p/Nwflower/dsh-chat-import/" translate="no">Nwflower/dsh-chat-import</a><span class="stars" translate="no">★ 30</span></h3><a class="desc-link" href="/p/Nwflower/dsh-chat-import/" tabindex="-1"><p>Import full-fidelity chat histories from 13 coding agents (Claude Code, Codex, ChatGPT, Cursor, Gemini, opencode, and more) as resumable DeepSeek Harness sessions, with reverse export back to Claude Code.</p></a></li>
+      <li><h3><a href="/p/Chinesezjc/dsh-interconnect/" translate="no">Chinesezjc/dsh-interconnect</a><span class="stars" translate="no">★ 26</span></h3><a class="desc-link" href="/p/Chinesezjc/dsh-interconnect/" tabindex="-1"><p>Cross-instance message and event handoff between DSH instances via an interconnect server.</p></a></li>
+      <li><h3><a href="/p/whyihaveyou/dsh-suite--packages-plugins-plugin-session-export/" translate="no">whyihaveyou/dsh-suite#plugin-session-export</a><span class="stars" translate="no">★ 21</span></h3><a class="desc-link" href="/p/whyihaveyou/dsh-suite--packages-plugins-plugin-session-export/" tabindex="-1"><p>Export the append-only session log as human-readable Markdown or HTML, grouped by trajectory source.</p></a></li>
+      <li><h3><a href="/p/hellodigua/dsh-share/" translate="no">hellodigua/dsh-share</a><span class="stars" translate="no">★ 18</span></h3><a class="desc-link" href="/p/hellodigua/dsh-share/" tabindex="-1"><p>Share your conversations with one click.</p></a></li>
       <li><h3><a href="/p/Moeblack/dsh-message-edit/" translate="no">Moeblack/dsh-message-edit</a><span class="stars" translate="no">★ 18</span></h3><a class="desc-link" href="/p/Moeblack/dsh-message-edit/" tabindex="-1"><p>Branch-based message editing, reroll, retry, and a version timeline.</p></a></li>
-      <li><h3><a href="/p/hellodigua/dsh-share/" translate="no">hellodigua/dsh-share</a><span class="stars" translate="no">★ 17</span></h3><a class="desc-link" href="/p/hellodigua/dsh-share/" tabindex="-1"><p>Share your conversations with one click.</p></a></li>
-      <li><h3><a href="/p/whyihaveyou/dsh-suite--packages-plugins-plugin-session-export/" translate="no">whyihaveyou/dsh-suite#plugin-session-export</a><span class="stars" translate="no">★ 15</span></h3><a class="desc-link" href="/p/whyihaveyou/dsh-suite--packages-plugins-plugin-session-export/" tabindex="-1"><p>Export the append-only session log as human-readable Markdown or HTML, grouped by trajectory source.</p></a></li>
     </ul>
     <a class="morelink" href="/session/">View the whole category →</a>
   </section>

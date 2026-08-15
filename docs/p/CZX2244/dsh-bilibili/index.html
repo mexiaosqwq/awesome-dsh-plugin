@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">CZX2244/</span><wbr><span class="name">dsh-bilibili</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 2</b></span>
+        <span>Stars <b>★ 3</b></span>
         <span>Category <a href="/tools/">Tools & Capabilities</a></span>
         <span>Added <b>2026-08-14</b></span>
       </div>
@@ -218,7 +218,40 @@ dsh plugin --profile web add ./dsh-bilibili
 
 # Restart the web profile (dsh web); bilibili_extract becomes available in new sessions
 </code></pre>
-<p>After installation the tool joins the agent&#39;s toolchain: when the user sends a Bilibili link (<code>bilibili.com/video/BV...</code>, a <code>b23.tv</code> short link, or a bare BV id), the model can call it for analysis.</p>
+<p>After installation the tool joins the agent&#39;s toolchain: when the user sends a Bilibili link (<code>bilibili.com/video/BV...</code>, a <code>b23.tv</code> short link, or a bare BV id), the model can call it for analysis. The plugin also registers <code>bilibili_login</code> (QR-code login) and <code>bilibili_doctor</code> (environment check, below).</p>
+<hr>
+<h3>🩺 Environment check (first-run probe)</h3>
+<p>Before the first extraction the plugin runs a <strong>three-layer environment probe</strong> automatically; the report is cached for about an hour (invalidated when relevant config changes). It reports only what is missing, so nothing gets installed twice and no bandwidth is wasted:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Checks</th>
+<th>Behavior on failure</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Local dependencies</td>
+<td>ffmpeg / whisper-cli / sherpa-onnx binaries, model and tokens files, vision endpoint, output dir writability</td>
+<td><strong>ffmpeg missing → video download and frame capture are skipped</strong> (no more 800 MB download before a raw spawn error); a not-ready local ASR engine is skipped <strong>before</strong> downloading the audio stream</td>
+</tr>
+<tr>
+<td>Config</td>
+<td><code>asrProvider</code> validity, sherpa/whisper required fields, visionBaseUrl resolution</td>
+<td>Invalid/missing items are marked <code>error</code>/<code>warn</code> with fix hints</td>
+</tr>
+<tr>
+<td>Cloud</td>
+<td>Bilibili main API, Bijian ASR, login service reachability; SESSDATA validity (verified via nav <code>isLogin</code>, not just file existence)</td>
+<td>Unreachable/expired items are marked <code>unreachable</code>/<code>warn</code>; an unreachable Bilibili main API is flagged as &quot;plugin unusable&quot; (local ASR engines get their audio stream from playurl too)</td>
+</tr>
+</tbody></table>
+<ul>
+<li>The report is attached to every extraction result (an <code>Environment check</code> section); the agent relays the fix hints to the user, or a single line when everything passes;</li>
+<li><code>bilibili_doctor</code> re-checks on demand; <code>refresh=true</code> forces a fresh probe (use after installing/updating dependencies or changing config);</li>
+<li>Probes only check existence/reachability: no real ASR tasks are submitted and no media is downloaded; a failing check degrades, never blocks extraction;</li>
+<li>The report never contains raw credentials (SESSDATA validity only).</li>
+</ul>
 <hr>
 <h3>🎨 Custom output templates</h3>
 <p>The output format is a <strong>replaceable part</strong> of the plugin: the tool provides the data (transcript / frames / danmaku / comments), the template decides what it looks like.</p>
@@ -242,6 +275,9 @@ dsh plugin --profile web add ./dsh-bilibili
 </code></pre>
 <blockquote>
 <p>Fallback: only a <strong>single call</strong> (no <code>timestamps</code>) uses automatic selection — purely picture-driven: scene changes (sampled pass beyond 20 min) + even-interval backfill. That&#39;s insurance for &quot;the model skipped the two-pass flow&quot;, with no keyword guessing.</p>
+</blockquote>
+<blockquote>
+<p>Precision note: captured frame times may differ from the requested time by up to about ±0.5s (fast seek depends on keyframe spacing), and more after scene alignment and sharp-frame refinement — the exact requested moment is shown per frame as <code>原始请求</code> in the report.</p>
 </blockquote>
 <hr>
 <h3>🔧 Configuration</h3>
@@ -467,12 +503,12 @@ dsh plugin --profile web add ./dsh-bilibili
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1261</span></h3><a class="desc-link" href="/p/liustack/modlens/" tabindex="-1"><p>Vision bridge for text-only models: paste an image, get structured JSON evidence (OCR, layout, semantics).</p></a></li>
-      <li><h3><a href="/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 323</span></h3><a class="desc-link" href="/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>Vision tasks for text-only models: intent-aware image Q&amp;A, long-screenshot OCR, UI reproduction, grounding, and pixel diff.</p></a></li>
-      <li><h3><a href="/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 138</span></h3><a class="desc-link" href="/p/zhaoolee/notes/" tabindex="-1"><p>Export DSH conversations as Smartisan Notes-style PNGs, or create and update Markdown notes in a configured account-scoped workspace.</p></a></li>
-      <li><h3><a href="/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 89</span></h3><a class="desc-link" href="/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome sidebar extension that lets DSH operate your browser directly, no vision capabilities required.</p></a></li>
-      <li><h3><a href="/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 88</span></h3><a class="desc-link" href="/p/liustack/modsearch/" tabindex="-1"><p>Web search bridge for text-only agents: ask the web or X, get structured JSON evidence (search, fetch, citations).</p></a></li>
-      <li><h3><a href="/p/taxueseek/argo/" translate="no">taxueseek/argo</a><span class="stars" translate="no">★ 69</span></h3><a class="desc-link" href="/p/taxueseek/argo/" tabindex="-1"><p>Search built for agents: multilingual coverage across web, academic, code, shopping, finance, news, and encyclopedias.</p></a></li>
+      <li><h3><a href="/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1565</span></h3><a class="desc-link" href="/p/liustack/modlens/" tabindex="-1"><p>Vision bridge for text-only models: paste an image, get structured JSON evidence (OCR, layout, semantics).</p></a></li>
+      <li><h3><a href="/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 390</span></h3><a class="desc-link" href="/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>Vision tasks for text-only models: intent-aware image Q&amp;A, long-screenshot OCR, UI reproduction, grounding, and pixel diff.</p></a></li>
+      <li><h3><a href="/p/dsh-market/dsh-market/" translate="no">dsh-market/dsh-market</a><span class="stars" translate="no">★ 170</span></h3><a class="desc-link" href="/p/dsh-market/dsh-market/" tabindex="-1"><p>The plugin market inside DSH: a Settings page to browse and search the full community catalog by category, with confirmed one-click installs and an installed-plugins view.</p></a></li>
+      <li><h3><a href="/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 141</span></h3><a class="desc-link" href="/p/zhaoolee/notes/" tabindex="-1"><p>Export DSH conversations as Smartisan Notes-style PNGs, or create and update Markdown notes in a configured account-scoped workspace.</p></a></li>
+      <li><h3><a href="/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 124</span></h3><a class="desc-link" href="/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome sidebar extension that lets DSH operate your browser directly, no vision capabilities required.</p></a></li>
+      <li><h3><a href="/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 101</span></h3><a class="desc-link" href="/p/liustack/modsearch/" tabindex="-1"><p>Web search bridge for text-only agents: ask the web or X, get structured JSON evidence (search, fetch, citations).</p></a></li>
     </ul>
     <a class="morelink" href="/tools/">View the whole category →</a>
   </section>

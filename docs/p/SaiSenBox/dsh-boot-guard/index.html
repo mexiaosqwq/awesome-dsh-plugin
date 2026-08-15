@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">SaiSenBox/</span><wbr><span class="name">dsh-boot-guard</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 2</b></span>
+        <span>Stars <b>★ 4</b></span>
         <span>Category <a href="/dev/">Development & Runtime</a></span>
         <span>Added <b>2026-08-14</b></span>
         <span>npm <a href="https://www.npmjs.com/package/dsh-boot-guard" rel="noopener" translate="no">dsh-boot-guard</a></span>
@@ -213,9 +213,10 @@ footer p+p{margin-top:.5rem}
 <li>Restores a single plugin or all Boot Guard-managed skips with confirmation</li>
 <li>Keeps existing disabled configuration separate from Boot Guard&#39;s temporary changes</li>
 <li>Copies a small diagnostic report for bug reports</li>
+<li>Shows the complete rescue UI in Chinese or English, following the language selected in DSH settings</li>
 <li>Includes read-only dark, light, and narrow-screen self-check views</li>
 </ul>
-<p>Skipping does not uninstall a plugin or delete its data. Boot Guard only appends a marked <code>disabled: true</code> block to the active profile&#39;s <code>cordis.patch.yml</code>, and restoration removes only blocks carrying that marker.</p>
+<p>Skipping does not uninstall a plugin or delete its data. Boot Guard writes a marked <code>disabled: true</code> array item to the active profile&#39;s <code>cordis.patch.yml</code>; before writing, it handles empty files, <code>[]</code>, and existing arrays, and restoration removes only blocks carrying its marker.</p>
 <h3>Install</h3>
 <p>Install and run <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a> first.</p>
 <h4>From GitHub</h4>
@@ -250,18 +251,22 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 <p>The preview is read-only. Search, filters, selections, and action feedback work, but no configuration is written.</p>
 <h3>Safety boundaries</h3>
 <ul>
-<li>Mutation routes accept same-origin JSON <code>POST</code> requests only</li>
+<li>Mutation routes accept same-origin JSON <code>POST</code> requests and are loopback-only by default</li>
 <li>Body size, entry count, and IDs are validated</li>
 <li>Boot Guard refuses to disable itself</li>
-<li>Mutations are serialized and committed with a same-directory atomic rename</li>
+<li>Profile discovery fails closed unless a parent package explicitly declares <code>dsh.profile</code></li>
+<li>Writes require a top-level YAML array; empty files and <code>[]</code> are normalized safely, while other structures are rejected</li>
+<li>Mutations are serialized, committed with a same-directory atomic rename, and rebased if the file changes before commit</li>
 <li>Restore removes only Boot Guard-marked blocks</li>
 <li>No telemetry and no external transmission of loader errors</li>
 </ul>
+<p>To allow mutation requests from a non-loopback address, explicitly set <code>DSH_BOOT_GUARD_ALLOW_REMOTE_MUTATION=1</code> before starting DSH. This removes Boot Guard&#39;s local-only safeguard and is not recommended without a separate authentication layer.</p>
 <h3>Compatibility</h3>
-<p>Version 1.1.0 has been verified with DSH <code>0.1.0-rc.6</code>, Node.js <code>24.5.0</code>, and Windows. The package follows DSH&#39;s Node.js requirement: <code>^22.19.0 || &gt;=24.0.0</code>.</p>
+<p>Version 1.1.2 has been verified with DSH <code>0.1.0-rc.6</code>, Node.js <code>24.5.0</code>, and Windows. The package follows DSH&#39;s Node.js requirement: <code>^22.19.0 || &gt;=24.0.0</code>.</p>
 <p>DSH is still a developer preview and plugin APIs may change. If a new release breaks the recovery path, please open an issue with the DSH version and the copied Boot Guard diagnostics.</p>
 <h3>Development</h3>
 <pre><code class="language-sh">npm run check
+npm test
 npm run pack:check
 </code></pre>
 <p>The rescue client intentionally has no runtime dependencies. A recovery tool is most useful when it can still start after everything around it has not.</p>
@@ -284,10 +289,10 @@ npm run pack:check
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/hust-open-atom-club/oh-dsh/" translate="no">hust-open-atom-club/oh-dsh</a><span class="stars" translate="no">★ 165</span></h3><a class="desc-link" href="/p/hust-open-atom-club/oh-dsh/" tabindex="-1"><p>Community distribution: TUI, desktop, and Web UI as one bundle with layered installation.</p></a></li>
+      <li><h3><a href="/p/hust-open-atom-club/oh-dsh/" translate="no">hust-open-atom-club/oh-dsh</a><span class="stars" translate="no">★ 178</span></h3><a class="desc-link" href="/p/hust-open-atom-club/oh-dsh/" tabindex="-1"><p>Community distribution: TUI, desktop, and Web UI as one bundle with layered installation.</p></a></li>
       <li><h3><a href="/p/Jayden-X-L/forkprobe/" translate="no">Jayden-X-L/forkprobe</a><span class="stars" translate="no">★ 65</span></h3><a class="desc-link" href="/p/Jayden-X-L/forkprobe/" tabindex="-1"><p>Compare multiple skills on the same task and pick the winner.</p></a></li>
-      <li><h3><a href="/p/vlln/plugin-registry/" translate="no">vlln/plugin-registry</a><span class="stars" translate="no">★ 35</span></h3><a class="desc-link" href="/p/vlln/plugin-registry/" tabindex="-1"><p>Ecosystem infrastructure: a thin browser console for managing official repository plugins (zero patches) plus a make-dsh-plugin skill for guided plugin development.</p></a></li>
-      <li><h3><a href="/p/forrestchang/dsh-multica-runtime/" translate="no">forrestchang/dsh-multica-runtime</a><span class="stars" translate="no">★ 30</span></h3><a class="desc-link" href="/p/forrestchang/dsh-multica-runtime/" tabindex="-1"><p>Run the dsh runtime on Multica.</p></a></li>
+      <li><h3><a href="/p/vlln/plugin-registry/" translate="no">vlln/plugin-registry</a><span class="stars" translate="no">★ 40</span></h3><a class="desc-link" href="/p/vlln/plugin-registry/" tabindex="-1"><p>Ecosystem infrastructure: a thin browser console for managing official repository plugins (zero patches) plus a make-dsh-plugin skill for guided plugin development.</p></a></li>
+      <li><h3><a href="/p/forrestchang/dsh-multica-runtime/" translate="no">forrestchang/dsh-multica-runtime</a><span class="stars" translate="no">★ 33</span></h3><a class="desc-link" href="/p/forrestchang/dsh-multica-runtime/" tabindex="-1"><p>Run the dsh runtime on Multica.</p></a></li>
       <li><h3><a href="/p/DietCokewithSugar/dsh-user-experience/" translate="no">DietCokewithSugar/dsh-user-experience</a><span class="stars" translate="no">★ 18</span></h3><a class="desc-link" href="/p/DietCokewithSugar/dsh-user-experience/" tabindex="-1"><p>Finds potential UX issues in your project: automatically reviews React/TypeScript code, pinpoints each problem, and gives concrete suggestions.</p></a></li>
       <li><h3><a href="/p/omdsh-dev/dsh-plugin-check/" translate="no">omdsh-dev/dsh-plugin-check</a><span class="stars" translate="no">★ 17</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-plugin-check/" tabindex="-1"><p>Plugin health checks: manifest protocol / patch format / build traps, zero-dependency and read-only.</p></a></li>
     </ul>

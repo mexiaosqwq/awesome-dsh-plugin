@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">xiekai886/</span><wbr><span class="name">dsh-MusicPlayer</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 1</b></span>
+        <span>Stars <b>★ 2</b></span>
         <span>Category <a href="/fun/">Just for Fun</a></span>
         <span>Added <b>2026-08-14</b></span>
       </div>
@@ -189,13 +189,14 @@ footer p+p{margin-top:.5rem}
   <section class="panel readme">
     <h2>README</h2>
     <div class="md" translate="no">
+<p><a href="https://awesome-dsh-plugin.com"><img src="https://awesome-dsh-plugin.com/badge.svg" alt="Awesome DSH Plugin"></a></p>
 <p><strong>这是一个可以让你边对话边听歌的 DeepSeek Harness 插件</strong>，具有折叠和展开两种可自由拖动的悬浮窗口形态，利用 Meting API 等解析源接入网易云音乐，支持网易云歌单导入和按歌名或歌手搜索单曲导入。</p>
-<p>An APlayer-inspired floating music player plugin for DeepSeek Harness Web with a collapsible/expandable draggable frosted-glass card, deep NetEase Cloud Music integration (playlist import by link/ID, search by title/artist), a multi-layer audio source resolver (Meting → outer/url) that works around browser CORS and anti-leeching for maximum playable coverage, and an agent-facing music tool — queue, skip, pause, and control volume right from the chat. Zero external front-end dependencies.</p>
+<p>An animated floating music player plugin for DeepSeek Harness Web with a collapsible/expandable draggable frosted-glass card, deep NetEase Cloud Music integration (playlist import by link/ID, search by title/artist), a multi-layer audio source resolver (Meting → outer/url) that works around browser CORS and anti-leeching for maximum playable coverage, and an agent-facing music tool — queue, skip, pause, and control volume right from the chat. Zero external front-end dependencies.</p>
 <h3>Features</h3>
 <ul>
 <li><strong>悬浮播放器</strong>：右下角深色毛玻璃小卡片，<strong>可拖动记忆位置</strong>，展开/收起带物理曲线动画；播放/暂停、上下首、可点进度条、音量、列表循环/单曲循环/随机、播放列表</li>
 <li><strong>网易云音乐接入</strong>：一键<strong>导入/切换歌单</strong>（粘贴链接或 id）、<strong>搜索单曲</strong>（搜索 + 加入）；host 端代理搜索/歌单/音频流，绕过浏览器跨域与防盗链，支持解析 Meting 同源地址（能播 VIP 试听/下架类歌曲）</li>
-<li><strong>默认曲库可配置</strong>：通过环境变量 <code>DSH_MUSIC_PLAYLIST</code> 指定歌单 id，启动时自动加载为内置曲库（未配置则使用内置 SoundHelix 离线兜底曲目）</li>
+<li><strong>默认曲库可配置</strong>：通过环境变量 <code>DSH_MUSIC_PLAYLIST</code> 指定歌单 id，启动时自动加载为内置曲库（未配置则播放列表为空，可在播放器内手动导入）</li>
 <li><strong>agent 音乐工具</strong>：对模型说&quot;放首歌 / 把我的歌单放进去&quot;即可——<code>music</code> 工具支持播放指定歌曲（本地无匹配自动搜网易云）、导入歌单、搜索、切歌、暂停、调音量、切模式、恢复/隐藏默认歌单、查看/添加/移除队列</li>
 <li><strong>状态同步</strong>：浏览器播放器与 host 状态机通过 REST 同步（<code>/dsh-music/state</code> 轮询 + <code>/dsh-music/command</code> 控制），无持久化，每次启动全新加载默认曲库</li>
 <li><strong>零外部前端依赖</strong>：播放器为手写 <code>__ModuleLoader__</code> 格式，内联 SVG 图标，不依赖 CDN</li>
@@ -214,7 +215,7 @@ footer p+p{margin-top:.5rem}
 set DSH_MUSIC_PLAYLIST=13060319975
 dsh --profile web
 </code></pre>
-<p>未设置时内置曲库为 SoundHelix 免费示例曲目（离线兜底）。</p>
+<p>未设置时播放列表为空，可打开播放器 🔍 手动导入歌单。</p>
 <h3>Usage</h3>
 <ul>
 <li>点右下角 🎵 卡片展开播放器；拖动卡片顶部任意位置可移动（位置自动记忆）；点右上角箭头展开/收起（带动画）</li>
@@ -255,12 +256,12 @@ dsh --profile web
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/Nagi-ovo/dsh-ads/" translate="no">Nagi-ovo/dsh-ads</a><span class="stars" translate="no">★ 328</span></h3><a class="desc-link" href="/p/Nagi-ovo/dsh-ads/" tabindex="-1"><p>Parody ads in 2005-Chinese-web style: sidebar banners, in-chat feeds, corner popups, and a close button whose hit area is smaller than it looks. All fictional.</p></a></li>
-      <li><h3><a href="/p/vlln/whale-girl/" translate="no">vlln/whale-girl</a><span class="stars" translate="no">★ 126</span></h3><a class="desc-link" href="/p/vlln/whale-girl/" tabindex="-1"><p>Desktop pet (QQ-pet style): floats in the corner, draggable, feedable, playable.</p></a></li>
-      <li><h3><a href="/p/lhh010/dsh-minigames/" translate="no">lhh010/dsh-minigames</a><span class="stars" translate="no">★ 13</span></h3><a class="desc-link" href="/p/lhh010/dsh-minigames/" tabindex="-1"><p>Side-panel arcade: 18 offline mini-games to play while the model thinks.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/dsh-gomoku/" translate="no">omdsh-dev/dsh-gomoku</a><span class="stars" translate="no">★ 12</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-gomoku/" tabindex="-1"><p>Play Gomoku against the AI, or let two AIs battle it out.</p></a></li>
-      <li><h3><a href="/p/AnacondaKC/dsh-stock-market/" translate="no">AnacondaKC/dsh-stock-market</a><span class="stars" translate="no">★ 11</span></h3><a class="desc-link" href="/p/AnacondaKC/dsh-stock-market/" tabindex="-1"><p>Fixes the bug where your account can't lose money while you code.</p></a></li>
-      <li><h3><a href="/p/hellodigua/dsh-emoji/" translate="no">hellodigua/dsh-emoji</a><span class="stars" translate="no">★ 11</span></h3><a class="desc-link" href="/p/hellodigua/dsh-emoji/" tabindex="-1"><p>Automatically add emojis to AI replies.</p></a></li>
+      <li><h3><a href="/p/Nagi-ovo/dsh-ads/" translate="no">Nagi-ovo/dsh-ads</a><span class="stars" translate="no">★ 372</span></h3><a class="desc-link" href="/p/Nagi-ovo/dsh-ads/" tabindex="-1"><p>Parody ads in 2005-Chinese-web style: sidebar banners, in-chat feeds, corner popups, and a close button whose hit area is smaller than it looks. All fictional.</p></a></li>
+      <li><h3><a href="/p/vlln/whale-girl/" translate="no">vlln/whale-girl</a><span class="stars" translate="no">★ 153</span></h3><a class="desc-link" href="/p/vlln/whale-girl/" tabindex="-1"><p>Desktop pet (QQ-pet style): floats in the corner, draggable, feedable, playable.</p></a></li>
+      <li><h3><a href="/p/PC2005-cloud/dsh-pet--dsh-pet/" translate="no">PC2005-cloud/dsh-pet#dsh-pet</a><span class="stars" translate="no">★ 30</span></h3><a class="desc-link" href="/p/PC2005-cloud/dsh-pet--dsh-pet/" tabindex="-1"><p>Desktop pet for the DSH Web UI with 25 transparent animations, screen wandering, click reactions and drag, plus a reproducible asset-generation pipeline.</p></a></li>
+      <li><h3><a href="/p/lhh010/dsh-minigames/" translate="no">lhh010/dsh-minigames</a><span class="stars" translate="no">★ 18</span></h3><a class="desc-link" href="/p/lhh010/dsh-minigames/" tabindex="-1"><p>Side-panel arcade: 18 offline mini-games to play while the model thinks.</p></a></li>
+      <li><h3><a href="/p/hellodigua/dsh-emoji/" translate="no">hellodigua/dsh-emoji</a><span class="stars" translate="no">★ 17</span></h3><a class="desc-link" href="/p/hellodigua/dsh-emoji/" tabindex="-1"><p>Automatically add emojis to AI replies.</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/dsh-gomoku/" translate="no">omdsh-dev/dsh-gomoku</a><span class="stars" translate="no">★ 13</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-gomoku/" tabindex="-1"><p>Play Gomoku against the AI, or let two AIs battle it out.</p></a></li>
     </ul>
     <a class="morelink" href="/fun/">View the whole category →</a>
   </section>

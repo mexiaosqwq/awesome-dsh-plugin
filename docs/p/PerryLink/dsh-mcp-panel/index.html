@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">PerryLink/</span><wbr><span class="name">dsh-mcp-panel</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 3</b></span>
+        <span>Stars <b>★ 4</b></span>
         <span>Category <a href="/dev/">Development & Runtime</a></span>
         <span>Added <b>2026-08-14</b></span>
       </div>
@@ -192,6 +192,9 @@ footer p+p{margin-top:.5rem}
 <p><strong>Read-only runtime management panel for the official DeepSeek Harness MCP client — see every MCP server&#39;s status, tools, errors, and reconnect counts, without touching your config.</strong></p>
 <p><a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/README.md">English</a> · <a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/README.zh.md">简体中文</a> · <a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/README.es.md">Español</a> · <a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/README.pt.md">Português</a> · <a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/README.hi.md">हिन्दी</a></p>
 <p><a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="License"></a>
+<a href="https://www.npmjs.com/package/dsh-mcp-panel"><img src="https://img.shields.io/npm/v/dsh-mcp-panel" alt="npm"></a>
+<a href="https://www.npmjs.com/package/dsh-mcp-panel"><img src="https://img.shields.io/npm/dm/dsh-mcp-panel" alt="downloads"></a>
+<a href="https://github.com/PerryLink/dsh-mcp-panel/actions/workflows/ci.yml"><img src="https://github.com/PerryLink/dsh-mcp-panel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="https://github.com/topics/dsh-plugin"><img src="https://img.shields.io/badge/ecosystem-dsh--plugin-8b5cf6" alt="dsh-plugin"></a>
 <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/runtime-deepseek--harness-4f46e5" alt="deepseek-harness"></a></p>
 <blockquote>
@@ -200,6 +203,7 @@ footer p+p{margin-top:.5rem}
 <h3>Compatibility</h3>
 <ul>
 <li><strong>Runtime</strong>: DeepSeek Harness ≥ <code>0.1.0-rc.5</code> (peer dependencies pin the <code>0.1.0-rc.6</code> package line).</li>
+<li><strong>Latest release</strong>: v0.3.0 (2026-08-15) — full gate green on the TypeScript 7 / Vitest 4 / jsdom 30 toolchain, 109 tests.</li>
 <li><strong>Last verified</strong>: 2026-08-14 against a source checkout of deepseek-harness (workspace packages at <code>0.1.0-rc.5</code>, mainline <code>7b9644f</code>) — headless <code>/mcp</code> end-to-end plus a live web profile; evidence in <a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/docs/research-notes.zh.md">docs/research-notes.zh.md</a>. Re-verified the same day against mainline <code>47f9438</code> with the <code>mcp/status</code> seam branch (<code>feat/mcp-client-status-observability-seam</code>): a real <code>server-everything</code> row renders <code>status: connected (source: upstream-event)</code> through the packed plugin, plus the launcher-faithful compat flow; record in <a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/docs/optimization-plan-v2.zh.md">docs/optimization-plan-v2.zh.md</a>.</li>
 </ul>
 <h3>What you get</h3>
@@ -217,6 +221,10 @@ footer p+p{margin-top:.5rem}
 <tr>
 <td><strong>Settings → Plugins → MCP tab</strong></td>
 <td>the same snapshot read-only, with status badges, expandable tool lists, sanitized errors, probe results</td>
+</tr>
+<tr>
+<td><strong>At a glance</strong></td>
+<td>summary counts above the cards, a server search box, and expand-all / collapse-all buttons</td>
 </tr>
 <tr>
 <td><strong>Panel probe button</strong></td>
@@ -241,9 +249,9 @@ footer p+p{margin-top:.5rem}
 </tbody></table>
 <h3>Quick start</h3>
 <pre><code class="language-sh"># git channel (builds via the package&#39;s prepare script)
-dsh plugin --profile web add github:PerryLink/dsh-mcp-panel#v0.2.0
+dsh plugin --profile web add github:PerryLink/dsh-mcp-panel#v0.3.0
 # npm channel (published tarball, no build approval needed)
-dsh plugin --profile web add dsh-mcp-panel@0.2.0
+dsh plugin --profile web add dsh-mcp-panel@0.3.0
 </code></pre>
 <p>Then restart (or let the web surface hot-reload its <code>cordis.patch.yml</code>) and:</p>
 <pre><code class="language-text">/mcp
@@ -349,14 +357,19 @@ dsh plugin --profile web add dsh-mcp-panel@0.2.0
 <pre><code class="language-sh">pnpm install
 pnpm run typecheck    # local gate: resolves the harness checkout&#39;s fresh type faces via tsconfig paths
 pnpm run typecheck:ci # npm gate: resolves the published 0.1.0-rc.6 type faces (what CI runs)
-pnpm test             # 105 tests: sanitizer extremes, grouping, aggregation tolerance, command output (5 languages), probe gating, client wiring, presenter
+pnpm test             # 109 tests: sanitizer extremes, grouping, aggregation tolerance, command output (5 languages), probe gating, client wiring, presenter (badges, summary, filter)
 pnpm run build        # tsc declarations → lib/types; tsdown → lib/index.js + lib/typert.host.js + lib/client.js
 pnpm run verify:self-contained
 pnpm run verify:artifacts
 pnpm pack
 </code></pre>
+<p>Release: <code>node scripts/release.mjs &lt;x.y.z&gt;</code> bumps the version, stamps the changelog, re-runs the gate, commits and tags; pushing the tag publishes npm + the GitHub Release automatically (see <a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>).</p>
 <p>Verification against a real harness checkout:
 <code>node --import tsx/esm scripts/verify-headless.mjs</code> boots the full web profile in process (ephemeral port) and prints the exact <code>/mcp</code>, <code>/mcp &lt;server&gt; tools</code>, and <code>/mcp &lt;server&gt; disable</code> output.</p>
+<h3>Contributors</h3>
+<p>Thanks to everyone who reported issues, reviewed, or contributed code — in
+particular <a href="https://github.com/xiaoyuyu6420">xiaoyuyu6420</a>, who diagnosed the
+missing client devDependencies behind clean-checkout build failures (PR #5).</p>
 <h3>License</h3>
 <p><a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/LICENSE">Apache License 2.0</a> © 2026 dsh-mcp-panel contributors</p>
 
@@ -375,10 +388,10 @@ pnpm pack
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/hust-open-atom-club/oh-dsh/" translate="no">hust-open-atom-club/oh-dsh</a><span class="stars" translate="no">★ 165</span></h3><a class="desc-link" href="/p/hust-open-atom-club/oh-dsh/" tabindex="-1"><p>Community distribution: TUI, desktop, and Web UI as one bundle with layered installation.</p></a></li>
+      <li><h3><a href="/p/hust-open-atom-club/oh-dsh/" translate="no">hust-open-atom-club/oh-dsh</a><span class="stars" translate="no">★ 178</span></h3><a class="desc-link" href="/p/hust-open-atom-club/oh-dsh/" tabindex="-1"><p>Community distribution: TUI, desktop, and Web UI as one bundle with layered installation.</p></a></li>
       <li><h3><a href="/p/Jayden-X-L/forkprobe/" translate="no">Jayden-X-L/forkprobe</a><span class="stars" translate="no">★ 65</span></h3><a class="desc-link" href="/p/Jayden-X-L/forkprobe/" tabindex="-1"><p>Compare multiple skills on the same task and pick the winner.</p></a></li>
-      <li><h3><a href="/p/vlln/plugin-registry/" translate="no">vlln/plugin-registry</a><span class="stars" translate="no">★ 35</span></h3><a class="desc-link" href="/p/vlln/plugin-registry/" tabindex="-1"><p>Ecosystem infrastructure: a thin browser console for managing official repository plugins (zero patches) plus a make-dsh-plugin skill for guided plugin development.</p></a></li>
-      <li><h3><a href="/p/forrestchang/dsh-multica-runtime/" translate="no">forrestchang/dsh-multica-runtime</a><span class="stars" translate="no">★ 30</span></h3><a class="desc-link" href="/p/forrestchang/dsh-multica-runtime/" tabindex="-1"><p>Run the dsh runtime on Multica.</p></a></li>
+      <li><h3><a href="/p/vlln/plugin-registry/" translate="no">vlln/plugin-registry</a><span class="stars" translate="no">★ 40</span></h3><a class="desc-link" href="/p/vlln/plugin-registry/" tabindex="-1"><p>Ecosystem infrastructure: a thin browser console for managing official repository plugins (zero patches) plus a make-dsh-plugin skill for guided plugin development.</p></a></li>
+      <li><h3><a href="/p/forrestchang/dsh-multica-runtime/" translate="no">forrestchang/dsh-multica-runtime</a><span class="stars" translate="no">★ 33</span></h3><a class="desc-link" href="/p/forrestchang/dsh-multica-runtime/" tabindex="-1"><p>Run the dsh runtime on Multica.</p></a></li>
       <li><h3><a href="/p/DietCokewithSugar/dsh-user-experience/" translate="no">DietCokewithSugar/dsh-user-experience</a><span class="stars" translate="no">★ 18</span></h3><a class="desc-link" href="/p/DietCokewithSugar/dsh-user-experience/" tabindex="-1"><p>Finds potential UX issues in your project: automatically reviews React/TypeScript code, pinpoints each problem, and gives concrete suggestions.</p></a></li>
       <li><h3><a href="/p/omdsh-dev/dsh-plugin-check/" translate="no">omdsh-dev/dsh-plugin-check</a><span class="stars" translate="no">★ 17</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-plugin-check/" tabindex="-1"><p>Plugin health checks: manifest protocol / patch format / build traps, zero-dependency and read-only.</p></a></li>
     </ul>

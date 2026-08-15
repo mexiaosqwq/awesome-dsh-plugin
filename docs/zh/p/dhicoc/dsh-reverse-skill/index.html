@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness 插件</p>
       <h1 translate="no"><span class="owner">dhicoc/</span><wbr><span class="name">dsh-reverse-skill</span></h1>
       <div class="specrow">
-        <span>Star 数 <b>★ 2</b></span>
+        <span>Star 数 <b>★ 10</b></span>
         <span>分类 <a href="/zh/skill/">技能包</a></span>
         <span>收录于 <b>2026-08-14</b></span>
       </div>
@@ -189,6 +189,8 @@ footer p+p{margin-top:.5rem}
   <section class="panel readme">
     <h2>README</h2>
     <div class="md" translate="no">
+<p><a href="https://github.com/awesome-dsh-plugin/awesome-dsh-plugin"><img src="https://awesome-dsh-plugin.com/badge.svg" alt="awesome · DSH plugin"></a></p>
+<p><a href="https://github.com/awesome-dsh-plugin/awesome-dsh-plugin"><img src="https://awesome.re/badge.svg" alt="Awesome"></a></p>
 <blockquote>
 <p><strong>reverse-skill 的完整 DeepSeek Harness（dsh）插件版。</strong>
 把上游 <a href="https://github.com/zhaoxuya520/reverse-skill"><code>zhaoxuya520/reverse-skill</code></a>（25k★，MIT）全部 <strong>85 个 SKILL.md</strong> 原样封装成一个 dsh Cordis 插件，随包分发、随插件加载，无需手动维护候选清单。</p>
@@ -240,10 +242,10 @@ npm run build        # tsc → 生成 lib/ 与 lib/types/
 <pre><code class="language-bash"># 从 GitHub 安装并激活（推荐）
 dsh plugin add github:dhicoc/dsh-reverse-skill
 </code></pre>
-<p>安装后 dsh 会读取 <code>cordis.patch.yml</code> 把 <code>reverse-skill</code> 这个 Cordis 插件插入当前 profile，启动时自动注册 85 个技能。若你想在 profile / package 配置里手动引用，包名是 <code>@reverse-skill/dsh-reverse-skill</code>：</p>
+<p>安装后 dsh 会读取 <code>cordis.patch.yml</code> 把 <code>reverse-skill</code> 这个 Cordis 插件插入当前 profile，启动时自动注册 85 个技能。若你想在 profile / package 配置里手动引用，包名是 <code>@dhicoc/dsh-reverse-skill</code>：</p>
 <pre><code class="language-yaml"># dsh 配置（示例，键名可能因版本而异）
 plugins:
-  - &quot;@reverse-skill/dsh-reverse-skill&quot;
+  - &quot;@dhicoc/dsh-reverse-skill&quot;
 </code></pre>
 <p>加载后，插件在 <code>apply(ctx)</code> 里调用 <code>ctx.skills.registerProvider(...)</code>，把 85 个技能注册进 <code>ctx.skills</code>。模型可通过 <code>ctx.skills</code> → <code>tool-skill</code> 自动调用，用户也可通过技能名手动调用（受各 SKILL.md 的 <code>user-invocable</code> 控制）。</p>
 <h4>3. （可选）非插件回退：直接当 preset 用</h4>
@@ -278,13 +280,18 @@ plugins:
 </ul>
 <hr>
 <h3>发布（GitHub Actions 自动 npm publish）</h3>
-<p>本仓库自带 <code>.github/workflows/publish.yml</code>：在 GitHub 上 <strong>创建 Release（published）</strong> 或 <strong>推送 <code>v*</code> tag</strong>（如 <code>v1.0.1</code>）即自动 <code>npm ci</code> + <code>npm publish --access public</code>。</p>
+<p>本仓库自带 <code>.github/workflows/publish.yml</code>：在 GitHub 上 <strong>创建 Release（published）</strong> 或 <strong>推送 <code>v*</code> tag</strong>（如 <code>v1.0.2</code>）即自动 <code>npm install</code> + <code>npm publish --access public</code>。</p>
 <p>发布前需在本仓库 <strong>Settings → Secrets and variables → Actions</strong> 里配置一个仓库密钥：</p>
 <ul>
-<li><strong><code>NPM_TOKEN</code></strong>：具有 <code>publish</code> 权限的 npm token（Classic Token 勾选 <code>Publish</code>；或 Granular Access Token 对该包授予 <code>Read and write</code>）。</li>
+<li><strong><code>NPM_TOKEN</code></strong>：具有发布权限的 npm token。<strong>若 npm 账号开启了两步验证（2FA），必须用 Classic「Automation」类型令牌</strong>（npmjs.com → Access Tokens → Generate New Token → 选 <strong>Automation</strong>）。<ul>
+<li>⚠️ 默认的 Classic「Publish / auth-and-writes」令牌在 2FA 开启时会导致 CI 发布报 <code>code EOTP</code>（要求一次性密码，CI 无法输入）而失败；</li>
+<li>⚠️ Granular Access Token <strong>不能用于发布</strong>（仅读），同样不行。</li>
+<li>务必选 <strong>Automation</strong> 类型，才能免 OTP 从 CI 发布。</li>
+</ul>
+</li>
 </ul>
 <blockquote>
-<p>⚠️ <strong>npm scope 归属提醒</strong>：包名是 <code>@reverse-skill/dsh-reverse-skill</code>，作用域 <code>@reverse-skill</code> 必须由你（或 reverse-skill 组织）在 npm 上拥有，否则 <code>npm publish</code> 会报 403 无权限。若你个人没有该 scope，请先把 <code>package.json</code> 里的 <code>name</code> 改成你自己的 scope（例如 <code>@dhicoc/dsh-reverse-skill</code>）再发布——CI 直接读取 <code>package.json</code> 的 <code>name</code>，无需改 workflow。</p>
+<p>⚠️ <strong>npm scope 归属提醒</strong>：包名是 <code>@dhicoc/dsh-reverse-skill</code>，作用域 <code>@dhicoc</code> 必须由你在 npm 上拥有，否则 <code>npm publish</code> 会报 403 无权限。若你没有该 scope，请先把 <code>package.json</code> 里的 <code>name</code> 改成你自己的 scope 再发布——CI 直接读取 <code>package.json</code> 的 <code>name</code>，无需改 workflow。</p>
 </blockquote>
 <blockquote>
 <p>想做 npm provenance（发布来源证明）的话，可给 job 加 <code>permissions: { id-token: write }</code> 并在 <code>npm publish</code> 加 <code>--provenance</code>，并在 npm 配置 trusted publisher；非必须。</p>
@@ -308,11 +315,11 @@ plugins:
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/creght-dev/skills/" translate="no">creght-dev/skills</a><span class="stars" translate="no">★ 7</span></h3><a class="desc-link" href="/zh/p/creght-dev/skills/" tabindex="-1"><p>Creght 平台建站技能包：CLI 拉取/推送同步、页面与组件规范、CMS、表单、Auth、SEO、发布与版本回滚。</p></a></li>
-      <li><h3><a href="/zh/p/YTxue/dsh-skill-manager-ytxue/" translate="no">YTxue/dsh-skill-manager-ytxue</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/YTxue/dsh-skill-manager-ytxue/" tabindex="-1"><p>设置侧边栏的 Skill 管理器：池与启用目录启停、文件夹批量导入（重名询问）、状态驱动一键规范检查与自动修复、系统级/项目级来源标识。</p></a></li>
+      <li><h3><a href="/zh/p/creght-dev/skills/" translate="no">creght-dev/skills</a><span class="stars" translate="no">★ 8</span></h3><a class="desc-link" href="/zh/p/creght-dev/skills/" tabindex="-1"><p>Creght 平台建站技能包：CLI 拉取/推送同步、页面与组件规范、CMS、表单、Auth、SEO、发布与版本回滚。</p></a></li>
+      <li><h3><a href="/zh/p/zhaiyateng/dsh-design-skills/" translate="no">zhaiyateng/dsh-design-skills</a><span class="stars" translate="no">★ 7</span></h3><a class="desc-link" href="/zh/p/zhaiyateng/dsh-design-skills/" tabindex="-1"><p>设计美学技能包：10 种风格（深色 SaaS、极简白、新拟态、粗野主义、毛玻璃、日式极简、便当盒、赛博朋克、蒸汽波、装饰艺术），每种含 token、组件规则、禁用清单与验收清单，附可运行落地页 demo。</p></a></li>
+      <li><h3><a href="/zh/p/YTxue/dsh-skill-manager-ytxue/" translate="no">YTxue/dsh-skill-manager-ytxue</a><span class="stars" translate="no">★ 4</span></h3><a class="desc-link" href="/zh/p/YTxue/dsh-skill-manager-ytxue/" tabindex="-1"><p>设置侧边栏的 Skill 管理器：池与启用目录启停、文件夹批量导入（重名询问）、状态驱动一键规范检查与自动修复、系统级/项目级来源标识。</p></a></li>
+      <li><h3><a href="/zh/p/Cavan-Ou/hermes-dsh-collab/" translate="no">Cavan-Ou/hermes-dsh-collab</a><span class="stars" translate="no">★ 3</span></h3><a class="desc-link" href="/zh/p/Cavan-Ou/hermes-dsh-collab/" tabindex="-1"><p>把 DeepSeek Harness 接进 Hermes 管线：派单 spec 模板、模型档位路由、质量门、git 唯一写者约定，SKILL.md 技能包（bundle 可安装）。</p></a></li>
       <li><h3><a href="/zh/p/lunw/shopline-ai-toolkit-dsh/" translate="no">lunw/shopline-ai-toolkit-dsh</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/lunw/shopline-ai-toolkit-dsh/" tabindex="-1"><p>SHOPLINE AI 工具包：接入 SHOPLINE 官方开发者 MCP 服务器，内置七个 SHOPLINE 平台技能（Admin REST、GraphQL、OAuth、Webhook、Sline），是 Shopify AI Toolkit 的 SHOPLINE 对应版。</p></a></li>
-      <li><h3><a href="/zh/p/Cavan-Ou/hermes-dsh-collab/" translate="no">Cavan-Ou/hermes-dsh-collab</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/Cavan-Ou/hermes-dsh-collab/" tabindex="-1"><p>把 DeepSeek Harness 接进 Hermes 管线：派单 spec 模板、模型档位路由、质量门、git 唯一写者约定，SKILL.md 技能包（bundle 可安装）。</p></a></li>
-      <li><h3><a href="/zh/p/zhaiyateng/dsh-design-skills/" translate="no">zhaiyateng/dsh-design-skills</a><span class="stars" translate="no">★ 1</span></h3><a class="desc-link" href="/zh/p/zhaiyateng/dsh-design-skills/" tabindex="-1"><p>设计美学技能包：10 种风格（深色 SaaS、极简白、新拟态、粗野主义、毛玻璃、日式极简、便当盒、赛博朋克、蒸汽波、装饰艺术），每种含 token、组件规则、禁用清单与验收清单，附可运行落地页 demo。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/skill/">查看整个分类 →</a>
   </section>

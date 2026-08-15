@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness 插件</p>
       <h1 translate="no"><span class="owner">feibi-mochi/</span><wbr><span class="name">deepseek-harness-wallet</span></h1>
       <div class="specrow">
-        <span>Star 数 <b>★ 4</b></span>
+        <span>Star 数 <b>★ 8</b></span>
         <span>分类 <a href="/zh/model/">模型与账号接入</a></span>
         <span>收录于 <b>2026-08-14</b></span>
       </div>
@@ -198,7 +198,7 @@ footer p+p{margin-top:.5rem}
 <ul>
 <li><strong>官方 DeepSeek</strong>——余额（60 秒全局刷新 + 启动快速重试）、本会话花费（官方价格时间线计价，含 2026-08-17 峰谷价）、token 拆分。</li>
 <li><strong>第三方合计</strong>——本会话 token（输入 / 缓存读 / 输出）。不算钱、不猜余额、零配置。</li>
-<li><strong>点开面板</strong>——币种余额拆分、花费与 token 明细、可自由填写的低余额阈值（两位小数、全局持久化）、手动刷新、跳转官方充值页（首次点击显示域名确认，防钓鱼）。</li>
+<li><strong>点开面板</strong>——币种余额拆分、花费与 token 明细、可自由填写的低余额阈值（人民币、两位小数、全局持久化；标签始终用人民币余额对比，绝不混币种相加）、手动刷新、跳转官方充值页（首次点击显示域名确认，防钓鱼）。</li>
 <li><strong>悬浮窗口</strong>——从面板切出可自由拖动的悬浮钱包窗口（位置跨刷新记忆），或最小化为小圆点；低于阈值时圆点变红。</li>
 <li><strong>低余额提醒</strong>——低于阈值时标签变红呼吸 + 桌面通知一次，余额回升后自动复位。</li>
 <li><strong>跟随主题</strong>——全部使用 <code>--dsw-alias-*</code> 主题变量，浅色/深色主题自动适配；面板点外部自动关闭，靠边自动反向展开。</li>
@@ -222,6 +222,10 @@ footer p+p{margin-top:.5rem}
 </tr>
 </tbody></table>
 <h3>安装</h3>
+<p>从 npm 安装：</p>
+<pre><code class="language-sh">dsh plugin --profile web add deepseek-harness-wallet
+</code></pre>
+<p>或直接从 GitHub 安装：</p>
 <pre><code class="language-sh">dsh plugin --profile web add github:feibi-mochi/deepseek-harness-wallet
 </code></pre>
 <p>重启 <code>dsh web</code>，然后强制刷新页面。</p>
@@ -267,9 +271,14 @@ footer p+p{margin-top:.5rem}
 <p>CNY/百万 token，整理自官方公告（缓存写入不计费）：</p>
 <ul>
 <li>2025-02-09 起——deepseek-chat 2/8（缓存读 0.5）、deepseek-reasoner 4/16（缓存读 1）</li>
-<li>2026-05-22 起——v4-flash 1/2（缓存读 0.02）、v4-pro 3/6（缓存读 0.025）</li>
-<li>2026-08-17 起——峰谷价（北京 9:00–12:00 / 14:00–18:00 为高峰）</li>
+<li>2026-04-24 起——v4-flash 1/2（缓存读 0.02）、v4-pro 3/6（缓存读 0.025）</li>
+<li>2026-08-17 北京时间 00:00 起——v4 模型实行峰谷定价（高峰为北京时间 9:00–12:00 / 14:00–18:00；空闲时段价格为高峰的一半）：<ul>
+<li>v4-flash（空闲 / 高峰）：缓存读 0.05 / 0.10、输入 1.5 / 3、输出 4.5 / 9</li>
+<li>v4-pro（空闲 / 高峰）：缓存读 0.15 / 0.30、输入 4.5 / 9、输出 13.5 / 27</li>
 </ul>
+</li>
+</ul>
+<p>deepseek-chat 与 deepseek-reasoner 维持固定价格。花费为估算值，以官方接口返回的余额为准。</p>
 <h3>Roadmap</h3>
 <ul>
 <li><input disabled="" type="checkbox"> 第三方价格表（按 token 折算花费）</li>
@@ -294,12 +303,12 @@ footer p+p{margin-top:.5rem}
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/franksong2702/dsh-codex-connect/" translate="no">franksong2702/dsh-codex-connect</a><span class="stars" translate="no">★ 5</span></h3><a class="desc-link" href="/zh/p/franksong2702/dsh-codex-connect/" tabindex="-1"><p>通过 ChatGPT OAuth 将 OpenAI Codex 模型接入 DeepSeek Harness，并提供可选的搜索与图片工具。</p></a></li>
+      <li><h3><a href="/zh/p/franksong2702/dsh-codex-connect/" translate="no">franksong2702/dsh-codex-connect</a><span class="stars" translate="no">★ 7</span></h3><a class="desc-link" href="/zh/p/franksong2702/dsh-codex-connect/" tabindex="-1"><p>通过 ChatGPT OAuth 将 OpenAI Codex 模型接入 DeepSeek Harness，并提供可选的搜索与图片工具。</p></a></li>
+      <li><h3><a href="/zh/p/btspoony/dsh-llm-fallbacks/" translate="no">btspoony/dsh-llm-fallbacks</a><span class="stars" translate="no">★ 4</span></h3><a class="desc-link" href="/zh/p/btspoony/dsh-llm-fallbacks/" tabindex="-1"><p>基于角色的模型重试与备用策略。</p></a></li>
       <li><h3><a href="/zh/p/omdsh-dev/Qwen-MM-Plugins/" translate="no">omdsh-dev/Qwen-MM-Plugins</a><span class="stars" translate="no">★ 4</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/Qwen-MM-Plugins/" tabindex="-1"><p>Qwen 多模态插件支持。</p></a></li>
       <li><h3><a href="/zh/p/dylan121322/llm-adaptive/" translate="no">dylan121322/llm-adaptive</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/dylan121322/llm-adaptive/" tabindex="-1"><p>自适应模型路由：请求级复杂度分类，按配置链自动选择后端 provider。</p></a></li>
-      <li><h3><a href="/zh/p/btspoony/dsh-llm-fallbacks/" translate="no">btspoony/dsh-llm-fallbacks</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/btspoony/dsh-llm-fallbacks/" tabindex="-1"><p>基于角色的模型重试与备用策略。</p></a></li>
-      <li><h3><a href="/zh/p/kam74515-boop/dsh-everything-oauth/" translate="no">kam74515-boop/dsh-everything-oauth</a><span class="stars" translate="no">★ 1</span></h3><a class="desc-link" href="/zh/p/kam74515-boop/dsh-everything-oauth/" tabindex="-1"><p>把本机 Codex / Grok / Claude / OpenCode / CC Switch 登录态导入 DSH，在设置里自选来源并启用模型。</p></a></li>
-      <li><h3><a href="/zh/p/suntianc/dsh-codex-auth/" translate="no">suntianc/dsh-codex-auth</a><span class="stars" translate="no">★ 1</span></h3><a class="desc-link" href="/zh/p/suntianc/dsh-codex-auth/" tabindex="-1"><p>复用 Codex CLI 的 ChatGPT 登录态注册 `openai-codex` LLM 路由，并在 DSH Web 设置中提供 GPT Auth 控件。</p></a></li>
+      <li><h3><a href="/zh/p/suntianc/dsh-codex-auth/" translate="no">suntianc/dsh-codex-auth</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/suntianc/dsh-codex-auth/" tabindex="-1"><p>复用 Codex CLI 的 ChatGPT 登录态注册 `openai-codex` LLM 路由，并在 DSH Web 设置中提供 GPT Auth 控件。</p></a></li>
+      <li><h3><a href="/zh/p/superboy911/dsh-model-router/" translate="no">superboy911/dsh-model-router</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/zh/p/superboy911/dsh-model-router/" tabindex="-1"><p>DSH 关键词路由与隔离生图插件：确定性关键词路由、白名单模型切换与隔离的 image_gen 生图通道。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/model/">查看整个分类 →</a>
   </section>

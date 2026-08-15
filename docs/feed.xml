@@ -4,7 +4,14 @@
   <id>https://awesome-dsh-plugin.com/</id>
   <link href="https://awesome-dsh-plugin.com/"/>
   <link rel="self" href="https://awesome-dsh-plugin.com/feed.xml"/>
-  <updated>2026-08-14T17:58:35.167Z</updated>
+  <updated>2026-08-15T00:00:00Z</updated>
+  <entry>
+    <title>mexiaosqwq/want-a-init</title>
+    <id>https://github.com/mexiaosqwq/want-a-init</id>
+    <link href="https://github.com/mexiaosqwq/want-a-init"/>
+    <updated>2026-08-15T00:00:00Z</updated>
+    <summary>Model-driven /init command: the agent analyzes the current repo and generates/updates a high-signal AGENTS.md, with a persistent system-prompt reminder to keep it maintained.</summary>
+  </entry>
   <entry>
     <title>609476965/dsh-LorebookMD</title>
     <id>https://github.com/609476965/dsh-LorebookMD</id>
@@ -207,12 +214,5 @@
     <link href="https://github.com/GooodWei/context-vista"/>
     <updated>2026-08-14T00:00:00Z</updated>
     <summary>A right-side floating panel and /context command for DeepSeek Harness — a live donut chart of context token usage, allocation, and estimated cost.</summary>
-  </entry>
-  <entry>
-    <title>taxueseek/dsh-files</title>
-    <id>https://github.com/taxueseek/dsh-files</id>
-    <link href="https://github.com/taxueseek/dsh-files"/>
-    <updated>2026-08-14T00:00:00Z</updated>
-    <summary>File upload with color-coded attachment cards (session-isolated storage, sha256 dedup, TTL sweep) plus a content-sniffing read_document tool for PDF/DOCX/XLSX/TXT.</summary>
   </entry>
 </feed>

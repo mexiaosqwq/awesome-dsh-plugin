@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness 插件</p>
       <h1 translate="no"><span class="owner">xiaoyuyu6420/</span><wbr><span class="name">dsh-backup</span></h1>
       <div class="specrow">
-        <span>Star 数 <b>★ 0</b></span>
+        <span>Star 数 <b>★ 1</b></span>
         <span>分类 <a href="/zh/tools/">工具与能力</a></span>
         <span>收录于 <b>2026-08-14</b></span>
       </div>
@@ -190,33 +190,59 @@ footer p+p{margin-top:.5rem}
     <h2>README</h2>
     <div class="md" translate="no">
 <p><a href="https://github.com/topics/dsh-plugin"><img src="https://img.shields.io/badge/ecosystem-dsh--plugin-8b5cf6" alt="dsh-plugin"></a></p>
-<p>一键备份 DeepSeek Harness 用户数据——<code>~/.dsh</code> 下的会话、设置、凭据、技能与
-插件配置（排除可重装的 node_modules），自动生成 sha256 校验和、自动轮换，
-并支持定时自动备份。</p>
-<h3>功能</h3>
+<p>一键备份<strong>与恢复</strong> DeepSeek Harness 用户数据——<code>~/.dsh</code> 下的会话、设置、凭据、
+技能与插件配置（排除可重装的 node_modules），自动生成 sha256 校验和、完整性
+校验、自动轮换，定时自动备份状态落盘、重启续跑。支持 macOS / Linux / Windows。</p>
+<h3>命令</h3>
 <ul>
 <li><strong><code>/backup</code></strong> —— 立即备份 <code>~/.dsh</code> 到 <code>~/Desktop/dsh-backups/dsh-&lt;时间戳&gt;.tar.gz</code></li>
-<li><strong><code>/backup list</code></strong> —— 列出已有备份与自动备份状态</li>
-<li><strong><code>/backup auto &lt;N&gt;</code></strong> —— 每 N 小时自动备份（1~720；&lt;24h 保留 3 份，否则 7 份）</li>
-<li><strong><code>/backup auto</code> / <code>/backup auto off</code></strong> —— 查询状态 / 关闭</li>
+<li><strong><code>/backup list</code></strong> —— 列出已有备份（名称 + 大小）与自动备份状态</li>
+<li><strong><code>/backup verify [前缀|all]</code></strong> —— 校验归档完整性（缺省校验最新一份）</li>
+<li><strong><code>/backup restore &lt;前缀|latest&gt; [--dry-run]</code></strong> —— 从归档恢复 <code>~/.dsh</code></li>
+<li><strong><code>/backup auto &lt;N小时&gt;|off|status</code></strong> —— 每 N 小时自动备份（1~720；&lt;24h 保留 3 份，否则 7 份；状态持久化，重启续跑）</li>
 <li><strong><code>/backup --keep N</code></strong> —— 覆盖轮换保留份数（默认 7）</li>
-<li><strong><code>backup_dsh</code> 工具</strong> —— 模型可调用同一能力（<code>mode=backup|list|auto</code>）</li>
+<li><strong><code>backup_dsh</code> 工具</strong> —— 模型可调用同一能力（<code>mode=backup|list|verify|restore|auto</code>）</li>
 </ul>
-<p>每次备份都会生成同名 <code>.sha256</code> 校验和文件；轮换会自动删除超出保留份数的
-旧备份。</p>
+<h3>恢复的工作方式</h3>
+<p>恢复安全性是设计出来的：</p>
+<ol>
+<li>先校验归档 sha256——损坏的归档绝不触碰现有数据。</li>
+<li>列出归档条目，任何超出备份根目录的路径都会拒绝恢复（tar 路径穿越防护）。</li>
+<li>当前 <code>~/.dsh</code> 先自动快照，再移动到 <code>~/.dsh.pre-restore-&lt;时间戳&gt;</code>——恢复是替换而不是合并。</li>
+<li>解压归档后重启 <code>dsh</code>，恢复的会话与配置即生效。</li>
+</ol>
+<p><code>--dry-run</code> 只显示归档概要，不写入任何内容。</p>
+<h3>配置（可选）</h3>
+<p>在生效的 cordis profile 中为插件声明 <code>config</code>：</p>
+<pre><code class="language-yaml">- id: dsh-backup
+  name: &#39;dsh-backup&#39;
+  config:
+    destination: &#39;~/Backups/dsh&#39;   # 默认 ~/Desktop/dsh-backups
+    keep: 10                       # 默认轮换保留份数
+    exclude:                       # 额外的 tar --exclude 模式
+      - &#39;*cache*&#39;
+</code></pre>
+<p>自动备份状态保存在 <code>&lt;destination&gt;/auto.json</code>，重启后续跑。</p>
 <h3>安全说明</h3>
-<p>备份包含明文凭据（<code>.credentials.yaml</code>、<code>qq-bridge/config.json</code>）。备份文件
-已设为 <code>chmod 600</code>（仅本人可读写），但请<strong>不要</strong>把备份目录同步到不受信的
-位置，并像对待 API key 一样对待备份文件。</p>
+<p>备份包含明文凭据（<code>.credentials.yaml</code>、<code>qq-bridge/config.json</code>）。归档与校验
+文件在 POSIX 上为 <code>chmod 600</code>（Windows 依赖用户目录 ACL），但请<strong>不要</strong>把备份
+目录同步到不受信的位置，并像对待 API key 一样对待备份文件。</p>
 <h3>安装</h3>
 <pre><code class="language-sh">dsh plugin --profile web add dsh-backup
 </code></pre>
 <p>然后重启 <code>dsh web</code>，输入 <code>/backup</code> 即可。</p>
 <h3>依赖</h3>
 <ul>
-<li>macOS 或 Linux，PATH 中有 <code>tar</code>（校验和优先 <code>sha256sum</code>，macOS 回退 <code>shasum</code>）</li>
+<li>macOS、Linux 或 Windows 10+，PATH 中有 <code>tar</code>（Windows 自带 System32 的
+bsdtar，Git Bash 的 GNU tar 也可以；校验和优先 <code>sha256sum</code>/<code>shasum</code>，
+Windows 上回退进程内哈希）</li>
 <li>DSH <code>0.1.0-rc.6</code> 或兼容版本</li>
 </ul>
+<h3>开发</h3>
+<p>零依赖、无构建——插件本体就是 <code>lib/index.js</code>。运行跨平台冒烟测试
+（真实临时目录 + 模拟的 DSH 服务）：</p>
+<pre><code class="language-sh">node scripts/smoke.mjs
+</code></pre>
 <h3>许可证</h3>
 <p>MIT</p>
 
@@ -235,12 +261,12 @@ footer p+p{margin-top:.5rem}
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1261</span></h3><a class="desc-link" href="/zh/p/liustack/modlens/" tabindex="-1"><p>为纯文本模型架起视觉桥梁：粘贴图片，输出结构化 JSON 证据（OCR、版面、语义）。</p></a></li>
-      <li><h3><a href="/zh/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 323</span></h3><a class="desc-link" href="/zh/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>让纯文本模型更好地做视觉任务：带意图的图片问答、长截图 OCR、UI 还原等。</p></a></li>
-      <li><h3><a href="/zh/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 138</span></h3><a class="desc-link" href="/zh/p/zhaoolee/notes/" tabindex="-1"><p>将 DSH 对话导出为锤子便签风格 PNG，或在配置的账号工作区中新建和更新 Markdown 便签。</p></a></li>
-      <li><h3><a href="/zh/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 89</span></h3><a class="desc-link" href="/zh/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome 侧边栏扩展，让 DSH 直接操控你的浏览器，无需视觉能力。</p></a></li>
-      <li><h3><a href="/zh/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 88</span></h3><a class="desc-link" href="/zh/p/liustack/modsearch/" tabindex="-1"><p>纯文本 agent 的联网搜索桥：搜索网页与 X，返回结构化 JSON 证据（search/fetch/引用）。</p></a></li>
-      <li><h3><a href="/zh/p/taxueseek/argo/" translate="no">taxueseek/argo</a><span class="stars" translate="no">★ 69</span></h3><a class="desc-link" href="/zh/p/taxueseek/argo/" tabindex="-1"><p>专为 agent 打造的搜索工具：多语言，覆盖中文/英文/学术/代码/购物/金融/新闻/百科。</p></a></li>
+      <li><h3><a href="/zh/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1565</span></h3><a class="desc-link" href="/zh/p/liustack/modlens/" tabindex="-1"><p>为纯文本模型架起视觉桥梁：粘贴图片，输出结构化 JSON 证据（OCR、版面、语义）。</p></a></li>
+      <li><h3><a href="/zh/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 390</span></h3><a class="desc-link" href="/zh/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>让纯文本模型更好地做视觉任务：带意图的图片问答、长截图 OCR、UI 还原等。</p></a></li>
+      <li><h3><a href="/zh/p/dsh-market/dsh-market/" translate="no">dsh-market/dsh-market</a><span class="stars" translate="no">★ 170</span></h3><a class="desc-link" href="/zh/p/dsh-market/dsh-market/" tabindex="-1"><p>装在 DSH 里的插件市场：设置页内逛/搜全部社区插件，按分类筛选，确认后一键安装，已装插件一目了然。</p></a></li>
+      <li><h3><a href="/zh/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 141</span></h3><a class="desc-link" href="/zh/p/zhaoolee/notes/" tabindex="-1"><p>将 DSH 对话导出为锤子便签风格 PNG，或在配置的账号工作区中新建和更新 Markdown 便签。</p></a></li>
+      <li><h3><a href="/zh/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 124</span></h3><a class="desc-link" href="/zh/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome 侧边栏扩展，让 DSH 直接操控你的浏览器，无需视觉能力。</p></a></li>
+      <li><h3><a href="/zh/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 101</span></h3><a class="desc-link" href="/zh/p/liustack/modsearch/" tabindex="-1"><p>纯文本 agent 的联网搜索桥：搜索网页与 X，返回结构化 JSON 证据（search/fetch/引用）。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/tools/">查看整个分类 →</a>
   </section>

@@ -193,9 +193,9 @@ footer p+p{margin-top:.5rem}
 <a href="https://github.com/Han-1413141/dsh-sticky-disclosure/actions/workflows/test.yml"><img src="https://github.com/Han-1413141/dsh-sticky-disclosure/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
 <a href="https://awesome-dsh-plugin.com"><img src="https://awesome-dsh-plugin.com/badge.svg" alt="awesome · DSH plugin"></a>
 English | <a href="https://github.com/Han-1413141/dsh-sticky-disclosure/blob/main/README.md">中文</a></p>
-<p><img src="https://raw.githubusercontent.com/Han-1413141/dsh-sticky-disclosure/main/docs/assets/promo.webp" alt="Promo art: whale girl collapsing an expanded Think with her gourd"></p>
-<p>A DeepSeek Harness (DSH) Web client plugin: <strong>collapse every expanded collapsible section in the conversation in one click</strong> — <code>Think</code> reasoning rows, tool-call cards, command cards, context-injection rows, i.e. every <code>DisclosureRow</code> — via an always-visible pill with a live count and a <strong>customizable hotkey</strong>.</p>
-<p><img src="https://raw.githubusercontent.com/Han-1413141/dsh-sticky-disclosure/main/docs/assets/demo.gif" alt="demo"></p>
+<p><img src="https://raw.githubusercontent.com/Han-1413141/dsh-sticky-disclosure/main/docs/assets/promo.webp" alt="Promo: collapse all expanded sections and pin off-screen Think labels"></p>
+<p>A DeepSeek Harness (DSH) Web client plugin: <strong>collapse every expanded collapsible section in the conversation in one click</strong> — <code>Think</code> reasoning rows, tool-call cards, command cards, context-injection rows, i.e. every <code>DisclosureRow</code> — via an always-visible pill with a live count and a <strong>customizable hotkey</strong>. When an expanded section scrolls off the top, its header is pinned to the top of the conversation so you can still collapse it.</p>
+<p><img src="https://raw.githubusercontent.com/Han-1413141/dsh-sticky-disclosure/main/docs/assets/pinning-diagram.webp" alt="Pinning diagram: off-screen Think labels are pinned to the top"></p>
 <h3>✨ Features</h3>
 <table>
 <thead>
@@ -205,6 +205,10 @@ English | <a href="https://github.com/Han-1413141/dsh-sticky-disclosure/blob/mai
 </tr>
 </thead>
 <tbody><tr>
+<td>📌 Pin off-screen labels</td>
+<td>Expanded Think / tool / command labels that slide off the top get pinned as chips; click a chip to collapse the original section</td>
+</tr>
+<tr>
 <td>🔘 Collapse-all pill</td>
 <td>Always-visible pill at the bottom-right of the chat with a live count (<code>·N</code> = expanded sections); one click collapses them all</td>
 </tr>
@@ -229,9 +233,10 @@ English | <a href="https://github.com/Han-1413141/dsh-sticky-disclosure/blob/mai
 <p><strong>After one click — the count drops to zero</strong>:</p>
 <p><img src="https://raw.githubusercontent.com/Han-1413141/dsh-sticky-disclosure/main/docs/assets/screenshot-05-collapsed.png" alt="collapsed"></p>
 <h3>Why</h3>
-<p>Long conversations accumulate expanded Think rows and tool cards, and collapsing them means hunting down each header one by one. This plugin puts a permanent &quot;collapse all&quot; pill at the bottom-right of the chat — with a live count of how many sections are expanded — plus a customizable hotkey: <strong>one click or one keystroke returns the conversation to its clean, collapsed view</strong>.</p>
+<p>Long conversations accumulate expanded Think rows and tool cards, and collapsing them means hunting down each header one by one — often after it has already scrolled out of view. This plugin puts a permanent &quot;collapse all&quot; pill at the bottom-right of the chat — with a live count of how many sections are expanded — plus a customizable hotkey: <strong>one click or one keystroke returns the conversation to its clean, collapsed view</strong>. When a section scrolls off the top, its header is pinned at the top of the conversation so you never lose the collapse control.</p>
 <h3>Behavior</h3>
 <ul>
+<li><strong>Off-screen pinning</strong>: once an expanded header fully slides past the top edge of the conversation scrollport, a chip appears at the top labelled with the section title (<code>Think</code>, tool name, …); clicking the chip collapses the original section, and the chip disappears when the header scrolls back into view or the section is collapsed.</li>
 <li>The <strong>collapse-all pill</strong> sits at the bottom-right of the conversation scrollport with a live count (<code>·N</code>); clicking it collapses <strong>every</strong> expanded disclosure in the conversation.</li>
 <li>The <strong>hotkey</strong> (default <code>Ctrl+Alt+C</code>, macOS <code>⌘⌥C</code>) does the same thing, so pressing it always has an immediately observable effect.</li>
 <li>Expand/collapse state, streaming output, and session switches are tracked via <code>MutationObserver</code> + scroll/resize listening so the count stays accurate; plugin disposal (HMR/stop) restores everything.</li>
@@ -411,12 +416,12 @@ dsh plugin --profile web remove dsh-sticky-disclosure  # uninstall
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 1880</span></h3><a class="desc-link" href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>Plugin and skin collection for the DSH Web UI: task board, Git graph, right-side panel, remote mobile UI, pet, live token stats, and a skin center.</p></a></li>
-      <li><h3><a href="/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 876</span></h3><a class="desc-link" href="/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code-style full-screen terminal UI: pixel-whale header, live status line, and streaming thought expansion.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 740</span></h3><a class="desc-link" href="/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>Full sidebar workbench with file rendering and editing, terminal, Git, and subagents; third-party plugins can register new tabs.</p></a></li>
-      <li><h3><a href="/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 132</span></h3><a class="desc-link" href="/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>A terminal UI (TUI) for DeepSeek Harness.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 126</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex-style `@file` mentions: search workspace files in the composer and attach their contents to prompts.</p></a></li>
-      <li><h3><a href="/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 82</span></h3><a class="desc-link" href="/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>In-conversation generative UI: the model renders interactive HTML cards into the chat stream, with streaming preview and sandboxed rendering.</p></a></li>
+      <li><h3><a href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 2290</span></h3><a class="desc-link" href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>Plugin and skin collection for the DSH Web UI: task board, Git graph, right-side panel, remote mobile UI, pet, live token stats, and a skin center.</p></a></li>
+      <li><h3><a href="/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 1065</span></h3><a class="desc-link" href="/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code-style full-screen terminal UI: pixel-whale header, live status line, and streaming thought expansion.</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 935</span></h3><a class="desc-link" href="/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>Full sidebar workbench with file rendering and editing, terminal, Git, and subagents; third-party plugins can register new tabs.</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 173</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex-style `@file` mentions: search workspace files in the composer and attach their contents to prompts.</p></a></li>
+      <li><h3><a href="/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 143</span></h3><a class="desc-link" href="/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>A terminal UI (TUI) for DeepSeek Harness.</p></a></li>
+      <li><h3><a href="/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 92</span></h3><a class="desc-link" href="/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>In-conversation generative UI: the model renders interactive HTML cards into the chat stream, with streaming preview and sandboxed rendering.</p></a></li>
     </ul>
     <a class="morelink" href="/ui/">View the whole category →</a>
   </section>

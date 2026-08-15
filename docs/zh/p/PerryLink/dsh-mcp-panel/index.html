@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness 插件</p>
       <h1 translate="no"><span class="owner">PerryLink/</span><wbr><span class="name">dsh-mcp-panel</span></h1>
       <div class="specrow">
-        <span>Star 数 <b>★ 3</b></span>
+        <span>Star 数 <b>★ 4</b></span>
         <span>分类 <a href="/zh/dev/">开发与运行时</a></span>
         <span>收录于 <b>2026-08-14</b></span>
       </div>
@@ -192,6 +192,9 @@ footer p+p{margin-top:.5rem}
 <p><strong>DeepSeek Harness 官方 MCP 客户端的只读运行时管理面板——一眼看清每个 MCP 服务器的状态、工具、错误与重连计数，绝不改动你的配置。</strong></p>
 <p><a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/README.md">English</a> · <a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/README.zh.md">简体中文</a> · <a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/README.es.md">Español</a> · <a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/README.pt.md">Português</a> · <a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/README.hi.md">हिन्दी</a></p>
 <p><a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="License"></a>
+<a href="https://www.npmjs.com/package/dsh-mcp-panel"><img src="https://img.shields.io/npm/v/dsh-mcp-panel" alt="npm"></a>
+<a href="https://www.npmjs.com/package/dsh-mcp-panel"><img src="https://img.shields.io/npm/dm/dsh-mcp-panel" alt="downloads"></a>
+<a href="https://github.com/PerryLink/dsh-mcp-panel/actions/workflows/ci.yml"><img src="https://github.com/PerryLink/dsh-mcp-panel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="https://github.com/topics/dsh-plugin"><img src="https://img.shields.io/badge/ecosystem-dsh--plugin-8b5cf6" alt="dsh-plugin"></a>
 <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/runtime-deepseek--harness-4f46e5" alt="deepseek-harness"></a></p>
 <blockquote>
@@ -200,6 +203,7 @@ footer p+p{margin-top:.5rem}
 <h3>兼容性</h3>
 <ul>
 <li><strong>运行时</strong>：DeepSeek Harness ≥ <code>0.1.0-rc.5</code>（peerDependencies 固定 <code>0.1.0-rc.6</code> 包线）。</li>
+<li><strong>最新版本</strong>：v0.3.0（2026-08-15）——TypeScript 7 / Vitest 4 / jsdom 30 工具链下全门禁通过，109 个测试。</li>
 <li><strong>最后验证</strong>：2026-08-14，针对 deepseek-harness 源码 checkout（workspace 包 <code>0.1.0-rc.5</code>，mainline <code>7b9644f</code>）——headless <code>/mcp</code> 端到端 + 实时 web profile；证据见 <a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/docs/research-notes.zh.md">docs/research-notes.zh.md</a>。同日对 mainline <code>47f9438</code> + <code>mcp/status</code> seam 分支（<code>feat/mcp-client-status-observability-seam</code>）复验：真实 <code>server-everything</code> 行经打包插件渲染 <code>status: connected (source: upstream-event)</code>，并跑通与启动器一致的全流程；记录见 <a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/docs/optimization-plan-v2.zh.md">docs/optimization-plan-v2.zh.md</a>。</li>
 </ul>
 <h3>你能得到什么</h3>
@@ -217,6 +221,10 @@ footer p+p{margin-top:.5rem}
 <tr>
 <td><strong>设置 → 插件 → MCP 页签</strong></td>
 <td>同一快照的只读视图：状态徽标、可展开工具清单、脱敏错误、探测结果</td>
+</tr>
+<tr>
+<td><strong>一览即得</strong></td>
+<td>卡片上方的统计汇总、服务器搜索框、全部展开/折叠按钮</td>
 </tr>
 <tr>
 <td><strong>面板探测按钮</strong></td>
@@ -241,9 +249,9 @@ footer p+p{margin-top:.5rem}
 </tbody></table>
 <h3>快速上手</h3>
 <pre><code class="language-sh"># git 通道（经包的 prepare 脚本构建）
-dsh plugin --profile web add github:PerryLink/dsh-mcp-panel#v0.2.0
+dsh plugin --profile web add github:PerryLink/dsh-mcp-panel#v0.3.0
 # npm 通道（已发布产物，免构建放行）
-dsh plugin --profile web add dsh-mcp-panel@0.2.0
+dsh plugin --profile web add dsh-mcp-panel@0.3.0
 </code></pre>
 <p>重启（或让 web 面板热重载 <code>cordis.patch.yml</code>），然后：</p>
 <pre><code class="language-text">/mcp
@@ -349,14 +357,17 @@ dsh plugin --profile web add dsh-mcp-panel@0.2.0
 <pre><code class="language-sh">pnpm install
 pnpm run typecheck    # 本地门禁：经 tsconfig paths 解析 harness checkout 的最新类型面
 pnpm run typecheck:ci # npm 门禁：解析已发布的 0.1.0-rc.6 类型面（CI 实际执行）
-pnpm test             # 105 个测试：脱敏极端用例、分组、聚合容错、命令输出（五语言）、探测门控、客户端接线、presenter
+pnpm test             # 109 个测试：脱敏极端用例、分组、聚合容错、命令输出（五语言）、探测门控、客户端接线、presenter（徽标/汇总/过滤）
 pnpm run build        # tsc 声明 → lib/types；tsdown → lib/index.js + lib/typert.host.js + lib/client.js
 pnpm run verify:self-contained
 pnpm run verify:artifacts
 pnpm pack
 </code></pre>
+<p>发布：<code>node scripts/release.mjs &lt;x.y.z&gt;</code> 会改版本号、盖章 CHANGELOG、重跑门禁并提交打 tag；推送 tag 后自动发布 npm 与 GitHub Release（见 <a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>）。</p>
 <p>对真实 harness checkout 的验证：
 <code>node --import tsx/esm scripts/verify-headless.mjs</code> 在进程内启动完整 web profile（临时端口），打印真实的 <code>/mcp</code>、<code>/mcp &lt;server&gt; tools</code>、<code>/mcp &lt;server&gt; disable</code> 输出。</p>
+<h3>贡献者</h3>
+<p>感谢所有反馈问题、参与评审或贡献代码的人——特别感谢 <a href="https://github.com/xiaoyuyu6420">xiaoyuyu6420</a>，他定位了干净 checkout 构建失败背后缺失的 client devDependencies（PR #5）。</p>
 <h3>License</h3>
 <p><a href="https://github.com/PerryLink/dsh-mcp-panel/blob/main/LICENSE">Apache License 2.0</a> © 2026 dsh-mcp-panel contributors</p>
 
@@ -375,10 +386,10 @@ pnpm pack
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/hust-open-atom-club/oh-dsh/" translate="no">hust-open-atom-club/oh-dsh</a><span class="stars" translate="no">★ 165</span></h3><a class="desc-link" href="/zh/p/hust-open-atom-club/oh-dsh/" tabindex="-1"><p>社区发行版：TUI、桌面端与 Web UI 统一体验，分层安装、一步到位。</p></a></li>
+      <li><h3><a href="/zh/p/hust-open-atom-club/oh-dsh/" translate="no">hust-open-atom-club/oh-dsh</a><span class="stars" translate="no">★ 178</span></h3><a class="desc-link" href="/zh/p/hust-open-atom-club/oh-dsh/" tabindex="-1"><p>社区发行版：TUI、桌面端与 Web UI 统一体验，分层安装、一步到位。</p></a></li>
       <li><h3><a href="/zh/p/Jayden-X-L/forkprobe/" translate="no">Jayden-X-L/forkprobe</a><span class="stars" translate="no">★ 65</span></h3><a class="desc-link" href="/zh/p/Jayden-X-L/forkprobe/" tabindex="-1"><p>同一任务并行试跑多个技能，对比结果选出最优。</p></a></li>
-      <li><h3><a href="/zh/p/vlln/plugin-registry/" translate="no">vlln/plugin-registry</a><span class="stars" translate="no">★ 35</span></h3><a class="desc-link" href="/zh/p/vlln/plugin-registry/" tabindex="-1"><p>插件生态基建：浏览器面板管理官方 repository 插件（0 patch）+ make-dsh-plugin 插件开发引导技能。</p></a></li>
-      <li><h3><a href="/zh/p/forrestchang/dsh-multica-runtime/" translate="no">forrestchang/dsh-multica-runtime</a><span class="stars" translate="no">★ 30</span></h3><a class="desc-link" href="/zh/p/forrestchang/dsh-multica-runtime/" tabindex="-1"><p>让 dsh 运行时跑在 Multica 上。</p></a></li>
+      <li><h3><a href="/zh/p/vlln/plugin-registry/" translate="no">vlln/plugin-registry</a><span class="stars" translate="no">★ 40</span></h3><a class="desc-link" href="/zh/p/vlln/plugin-registry/" tabindex="-1"><p>插件生态基建：浏览器面板管理官方 repository 插件（0 patch）+ make-dsh-plugin 插件开发引导技能。</p></a></li>
+      <li><h3><a href="/zh/p/forrestchang/dsh-multica-runtime/" translate="no">forrestchang/dsh-multica-runtime</a><span class="stars" translate="no">★ 33</span></h3><a class="desc-link" href="/zh/p/forrestchang/dsh-multica-runtime/" tabindex="-1"><p>让 dsh 运行时跑在 Multica 上。</p></a></li>
       <li><h3><a href="/zh/p/DietCokewithSugar/dsh-user-experience/" translate="no">DietCokewithSugar/dsh-user-experience</a><span class="stars" translate="no">★ 18</span></h3><a class="desc-link" href="/zh/p/DietCokewithSugar/dsh-user-experience/" tabindex="-1"><p>帮你发现项目中可能存在的用户体验问题：自动走查 React/TypeScript 源码，定位问题并给出具体优化建议。</p></a></li>
       <li><h3><a href="/zh/p/omdsh-dev/dsh-plugin-check/" translate="no">omdsh-dev/dsh-plugin-check</a><span class="stars" translate="no">★ 17</span></h3><a class="desc-link" href="/zh/p/omdsh-dev/dsh-plugin-check/" tabindex="-1"><p>插件健康检查：扫描清单协议/patch 格式/构建陷阱，零依赖只读。</p></a></li>
     </ul>

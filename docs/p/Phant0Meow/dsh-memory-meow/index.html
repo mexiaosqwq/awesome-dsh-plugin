@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">Phant0Meow/</span><wbr><span class="name">dsh-memory-meow</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 1</b></span>
+        <span>Stars <b>★ 2</b></span>
         <span>Category <a href="/memory/">Memory</a></span>
         <span>Added <b>2026-08-14</b></span>
       </div>
@@ -192,17 +192,18 @@ footer p+p{margin-top:.5rem}
 <p>Cross-session project memory for <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a> (DSH).
 Born from the &quot;meow&quot; fork — hence the name — but works on any DSH profile.</p>
 <p><strong>The idea</strong>: every workspace keeps one human-readable memory file (<code>.dsh-meow/PROJECT.md</code>).
-New sessions get it injected into the <strong>first user message</strong> (not the system prompt), so the
-prompt prefix — and your LLM provider&#39;s KV/context cache — stays untouched. When the model
-finishes a task (a ReAct turn that used tools), the plugin gently asks it to reflect and save
-what&#39;s worth remembering.</p>
+New sessions get it injected as a <strong>prefix of the first user message</strong> (not the system prompt), so
+the prompt prefix — and your LLM provider&#39;s KV/context cache — stays untouched. The full file is
+injected, never truncated. When the model finishes a task (a ReAct turn that used tools), the
+plugin gently asks it to reflect and save what&#39;s worth remembering.</p>
 <h3>✨ Features</h3>
 <ul>
-<li><strong>Cache-friendly by design</strong>: memory is injected as a plain user-message suffix on the
-session&#39;s first user message. The system prompt never changes, and the snapshot is frozen
-for the whole session — later memory updates cannot invalidate the request prefix.</li>
+<li><strong>Cache-friendly by design</strong>: memory is injected as a plain user-message prefix on the
+session&#39;s first user message — the complete memory content comes first, then the user&#39;s own
+text. The system prompt never changes, and the snapshot is frozen for the whole session —
+later memory updates cannot invalidate the request prefix.</li>
 <li><strong>Human-owned memory</strong>: <code>.dsh-meow/PROJECT.md</code> per workspace. Plain Markdown, human-editable,
-git-diffable, deletable with <code>rm</code>.</li>
+git-diffable. Injected in full on the first user message — no truncation.</li>
 <li><strong><code>memory_remember</code> tool</strong>: the model can write a memory anytime (categories: fact / mistake /
 preference / user_said / lesson / detail), appended atomically to the right section.</li>
 <li><strong>Automatic reflection</strong>: after a task turn ends (model stopped calling tools), the plugin
@@ -218,6 +219,20 @@ schemastery / dsh-tools / dsh-llm into <code>lib/index.js</code>).</li>
 <h4>Via <code>dsh plugin</code> (requires the package to be published / linked)</h4>
 <pre><code class="language-sh">dsh plugin --profile web add meow-memory
 dsh web
+</code></pre>
+<h4>Via npm (published package)</h4>
+<pre><code class="language-sh"># 1. Install into the profile&#39;s node_modules (the loader resolves plugins there)
+cd $DSH_HOME/profiles/web          # default home: ~/.dsh/profiles/web
+npm install meow-memory
+
+# 2. Register in the profile&#39;s cordis.patch.yml:
+#    - insert:
+#        - id: meow-memory
+#          name: &#39;meow-memory&#39;
+#          config:
+#            enabled: true
+
+# 3. Restart dsh web. New sessions pick up the plugin automatically.
 </code></pre>
 <h4>By hand (any DSH install, no npm needed)</h4>
 <ol>
@@ -243,16 +258,15 @@ ln -s /path/to/meow-memory ~/.dsh/profiles/web/node_modules/meow-memory
     enabled: true          # master switch (false = no injection, no tool, no reflection)
     projectDir: &#39;.dsh-meow&#39; # memory directory, relative to the workspace
     projectFile: &#39;PROJECT.md&#39; # memory file name
-    maxInjectChars: 4000   # max chars injected into the first user message (truncated beyond)
     reflect: true          # auto-reflection after ReAct task turns
 </code></pre>
 <h3>🧠 How it works</h3>
 <pre><code>First user message            memory_remember tool             task end
 ┌──────────────────┐          ┌──────────────────┐            ┌──────────────────────┐
-│ [user text]      │          │ model calls it   │            │ agent/turn-stopping  │
-│ ─────────────    │          │ → append to       │            │ saw tool calls?      │
-│ [PROJECT.md      │          │   .dsh-meow/      │            │ last tool memory_*?  │
-│  snapshot]       │          │   PROJECT.md      │            │ already reflected?   │
+│ [PROJECT.md      │          │ model calls it   │            │ agent/turn-stopping  │
+│  snapshot]       │          │ → append to       │            │ saw tool calls?      │
+│ ─────────────    │          │   .dsh-meow/      │            │ last tool memory_*?  │
+│ [user text]      │          │   PROJECT.md      │            │ already reflected?   │
 └──────────────────┘          └──────────────────┘            │ → agent.steer(reflect│
    injected once per                atomic write              │   prompt) if yes     │
    session, never again                                       └──────────────────────┘
@@ -270,7 +284,7 @@ ln -s /path/to/meow-memory ~/.dsh/profiles/web/node_modules/meow-memory
 <h3>🛠 Development</h3>
 <pre><code class="language-sh">npm install
 npm run build          # esbuild bundle → lib/index.js (self-contained)
-npm run test           # 22 logic tests: tool, store, injection, reflection, recursion guard
+npm run test           # 25 logic tests: tool, store, injection, reflection, recursion guard
 </code></pre>
 <p>The <code>@deepseek-ai/*</code> packages live in the dsh-meow pnpm workspace, not in this package&#39;s
 <code>node_modules</code>. On Windows, <code>npm run link-workspace</code> (or <code>scripts/link-workspace.ps1</code>)
@@ -294,12 +308,12 @@ creates junction mirrors of the workspace packages so esbuild can resolve them;
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/LoserFox/distill/" translate="no">LoserFox/distill</a><span class="stars" translate="no">★ 15</span></h3><a class="desc-link" href="/p/LoserFox/distill/" tabindex="-1"><p>Automatic conversation distillation: background subagent reflection + skill create/update.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/dsh-mnemon/" translate="no">omdsh-dev/dsh-mnemon</a><span class="stars" translate="no">★ 14</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-mnemon/" tabindex="-1"><p>Deep Mnemon integration: local three-tier memory (Runtime Memory, retrievable Documents, supervised Memory Spaces).</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/dsh-mnemon/" translate="no">omdsh-dev/dsh-mnemon</a><span class="stars" translate="no">★ 23</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-mnemon/" tabindex="-1"><p>Deep Mnemon integration: local three-tier memory (Runtime Memory, retrievable Documents, supervised Memory Spaces).</p></a></li>
+      <li><h3><a href="/p/LoserFox/distill/" translate="no">LoserFox/distill</a><span class="stars" translate="no">★ 16</span></h3><a class="desc-link" href="/p/LoserFox/distill/" tabindex="-1"><p>Automatic conversation distillation: background subagent reflection + skill create/update.</p></a></li>
       <li><h3><a href="/p/modusensus/dsh-mneme/" translate="no">modusensus/dsh-mneme</a><span class="stars" translate="no">★ 8</span></h3><a class="desc-link" href="/p/modusensus/dsh-mneme/" tabindex="-1"><p>Cross-session memory: SQLite with a human-editable Markdown mirror, background consolidation (dedup, merge, conflict resolution), and six memory tools.</p></a></li>
       <li><h3><a href="/p/nowledge-co/nowledge-mem-deepseek-harness/" translate="no">nowledge-co/nowledge-mem-deepseek-harness</a><span class="stars" translate="no">★ 5</span></h3><a class="desc-link" href="/p/nowledge-co/nowledge-mem-deepseek-harness/" tabindex="-1"><p>One memory layer for every AI tool and agent: Context Bundle injection, prompt-time recall, MCP tools, and turn-end DSH thread capture.</p></a></li>
+      <li><h3><a href="/p/PerryLink/dsh-memento/" translate="no">PerryLink/dsh-memento</a><span class="stars" translate="no">★ 3</span></h3><a class="desc-link" href="/p/PerryLink/dsh-memento/" tabindex="-1"><p>Bounded, layered, approval-gated, auditable cross-session memory: a typed `ctx.memory` seam with a zero-dependency SQLite provider, a `memory` tool, and frozen snapshot injection; every write passes the approval gate and stays reconstructable from the session log.</p></a></li>
       <li><h3><a href="/p/Jesse-njx/dsh-memory/" translate="no">Jesse-njx/dsh-memory</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/p/Jesse-njx/dsh-memory/" tabindex="-1"><p>Cited memory over DSH's lossless session log: distilled facts carry `(sessionId, eventRange)` citations that expand back to the exact original log excerpt.</p></a></li>
-      <li><h3><a href="/p/PerryLink/dsh-memento/" translate="no">PerryLink/dsh-memento</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/p/PerryLink/dsh-memento/" tabindex="-1"><p>Bounded, layered, approval-gated, auditable cross-session memory: a typed `ctx.memory` seam with a zero-dependency SQLite provider, a `memory` tool, and frozen snapshot injection; every write passes the approval gate and stays reconstructable from the session log.</p></a></li>
     </ul>
     <a class="morelink" href="/memory/">View the whole category →</a>
   </section>

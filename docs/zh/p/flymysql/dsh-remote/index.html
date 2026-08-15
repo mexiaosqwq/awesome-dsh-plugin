@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness 插件</p>
       <h1 translate="no"><span class="owner">flymysql/</span><wbr><span class="name">dsh-remote</span></h1>
       <div class="specrow">
-        <span>Star 数 <b>★ 6</b></span>
+        <span>Star 数 <b>★ 11</b></span>
         <span>分类 <a href="/zh/tools/">工具与能力</a></span>
         <span>收录于 <b>2026-08-14</b></span>
       </div>
@@ -189,23 +189,35 @@ footer p+p{margin-top:.5rem}
   <section class="panel readme">
     <h2>README</h2>
     <div class="md" translate="no">
+<p><a href="https://github.com/flymysql/dsh-remote/blob/main/README.md">English</a> · <strong>中文</strong></p>
+<hr>
+<h2>dsh-remote</h2>
+<p><a href="https://www.npmjs.com/package/dsh-remote"><img src="https://img.shields.io/npm/v/dsh-remote" alt="npm version"></a>
+<a href="https://github.com/flymysql/dsh-remote/blob/main/LICENSE"><img src="https://img.shields.io/github/license/flymysql/dsh-remote" alt="license"></a>
+<a href="https://github.com/topics/dsh-plugin"><img src="https://img.shields.io/badge/topic-dsh--plugin-7a" alt="dsh-plugin"></a></p>
 <p><strong>为 <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a>（DSH）打造的远程工作助手。</strong></p>
 <p>维护多台 SSH 机器，然后在「选择工作区」时选一个<strong>远程工作区</strong>（或<strong>本地工作区</strong>），Agent 就能在不离开 harness 的情况下直接操作——列文件、读代码、在远程主机上跑构建/命令，并把远程目录镜像成一个真实的本地工作区对象。</p>
 <p>DSH 的 Web 界面刻意只监听 <code>127.0.0.1</code>（CLI 为安全拒绝 <code>--host 0.0.0.0</code>）。本插件反过来：<strong>由你主动连出</strong>到你维护的机器，选一个工作区，然后通过 DSH 原生的工作区 + 文件流来工作——<strong>不改动 <code>dsh-workspace</code> 核心</strong>。</p>
 <h3>界面预览</h3>
 <p>设置 → <strong>远程工作区</strong> —— 多机 SSH 列表（增/删/改/设为当前，密码本地保存、不回显）：</p>
-<p>原生 <strong>「Add workspace / 选择工作区」</strong> 流程 —— 一个对话框两个 tab（本地+远程）：</p>
+<p>原生 <strong>「Add workspace / 选择工作区」</strong> 流程 —— <strong>居中弹窗</strong>、两个 tab，<strong>默认落在「本机」</strong>；切到 <strong>「远程」</strong>：</p>
+<ul>
+<li><strong>远程</strong> —— 一个<strong>机器下拉</strong>；路径输入框<strong>自动预填 <code>/</code> 并实时补全目录</strong>（点选一个目录后<strong>立即列出它的下一级</strong>，像系统/VSCode 逐级选目录）；另外有**「浏览…」浮窗**，选中仅回填到输入框（不直接提交），你复核 / 修改后点「设为远程工作区」。</li>
+</ul>
+<p>真实截图（机器已打码为占位）：</p>
 <hr>
 <h3>功能</h3>
 <ul>
 <li><strong>多机 SSH</strong> —— 可存任意多台主机（host/port/user + <strong>私钥</strong>或<strong>密码</strong>）。密码只存在本地，界面不回显；在设置里一键切当前机。</li>
 <li><strong>双 tab 工作区选择器</strong>（填充原生「Add workspace」流程）：<ul>
 <li><strong>本机</strong> —— 走 <strong>host 端原生系统文件夹对话框</strong>选本地目录（或直接输入本地路径）→ 直接成为普通 DSH 本地工作区（与本地工作区共存）。</li>
-<li><strong>远程</strong> —— 先<strong>选机器</strong>，再浏览其目录（或输入路径）🡺 确定后会创建<strong>真实本地镜像</strong>（<code>~/.dsh/remote-workspaces/&lt;host&gt;/&lt;basename&gt;-&lt;hash&gt;</code>，<code>fs.realpath</code> 通过）→ harness 把它当真实工作区收养，同时 dsh-remote 通过 SFTP 保持同步。</li>
+<li><strong>远程</strong> —— 选择器是<strong>居中弹窗</strong>（窄侧边栏也不会被挤压）。先<strong>选机器</strong> → 路径框<strong>自动预填 <code>/</code></strong> 并<strong>实时补全</strong>目录；<strong>选中一个目录立即列出它下一级</strong>（OS/VSCode 式级联）。另有 <strong>「浏览…」浮层</strong>（不透明、定高、内部滚动、跟随软链），选中<strong>回填输入框不提交</strong>，你复核/修改后再确定。确定会创建<strong>真实本地镜像</strong>（<code>~/.dsh/remote-workspaces/&lt;host&gt;/&lt;basename&gt;-&lt;hash&gt;</code>，<code>fs.realpath</code> 通过）→ harness 把它当真实工作区收养，同时 dsh-remote 通过 SFTP 保持同步。</li>
 </ul>
 </li>
 <li><strong>双向 SFTP 同步</strong> —— <code>rw_sync</code>（远程→镜像）、<code>rw_push</code>（镜像→远程），本地镜像改动可回传机器。</li>
-<li><strong>模型工具</strong> —— <code>rw_info</code>、<code>rw_connect</code>、<code>rw_pick_workspace</code>、<code>rw_list_dir</code>、<code>rw_read_file</code>、<code>rw_exec</code>、<code>rw_sync</code>、<code>rw_push</code>。</li>
+<li><strong>模型工具</strong> —— <code>rw_info</code>、<code>rw_connect</code>、<code>rw_pick_workspace</code>、<code>rw_list_dir</code>、<code>rw_read_file</code>、<code>rw_write_file</code>、<code>rw_exec</code>、<code>rw_sync</code>、<code>rw_push</code>、<code>rw_disconnect</code>。</li>
+<li><strong>直接写远程文件</strong> —— <code>rw_write_file</code> 直接创建/覆盖远程文件（自动建父目录），单个文件改动不必绕本地镜像来回同步。</li>
+<li><strong>连接体检</strong> —— 设置页提供「测试连接」按钮，在保存机器之前先验证 host/user/密码/私钥是否可用。</li>
 <li>当前 <code>user@host:/path</code> 会注入每次系统提示，让 Agent 明确自己的工作根。</li>
 <li><strong>不改任何 <code>dsh-workspace</code> 官方代码</strong> —— 全部作为普通插件实现（client 半以 <code>priority -100</code> 填充 directory-flow holes）。</li>
 </ul>
@@ -223,6 +235,7 @@ footer p+p{margin-top:.5rem}
 </li>
 <li><strong>让 Agent 工作</strong> —— 把它当普通工作区用：<ul>
 <li><code>rw_list_dir(path?)</code> / <code>rw_read_file</code> —— 查看远程文件</li>
+<li><code>rw_write_file(path, content)</code> —— 直接创建或覆盖远程文件</li>
 <li><code>rw_exec(command)</code> —— 在远程执行命令</li>
 <li><code>rw_sync</code> / <code>rw_push</code> —— 拉取/推送本地镜像 &lt;-&gt; 远程</li>
 </ul>
@@ -326,6 +339,8 @@ npx --yes @deepseek-ai/dsh plugin --profile web remove dsh-remote   # 恢复用�
 <p>把机器凭据交给插件，等于允许 Agent 以你的用户身份在主机上执行 <strong>shell 命令</strong>。只添加你可信的机器。密码保存在本机文件里，请当作敏感数据处理（可收紧文件 ACL）。</p>
 <h3>License</h3>
 <p>MIT</p>
+<h3>变更记录</h3>
+<p>见 <a href="https://github.com/flymysql/dsh-remote/blob/main/CHANGELOG.md">CHANGELOG.md</a>。</p>
 
     </div>
     <p class="note"><a href="https://github.com/flymysql/dsh-remote/blob/main/README.zh.md" rel="noopener">内容来自项目 README（GitHub）↗</a></p>
@@ -342,12 +357,12 @@ npx --yes @deepseek-ai/dsh plugin --profile web remove dsh-remote   # 恢复用�
   <section class="panel">
     <h2>同类插件</h2>
     <ul class="rel">
-      <li><h3><a href="/zh/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1261</span></h3><a class="desc-link" href="/zh/p/liustack/modlens/" tabindex="-1"><p>为纯文本模型架起视觉桥梁：粘贴图片，输出结构化 JSON 证据（OCR、版面、语义）。</p></a></li>
-      <li><h3><a href="/zh/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 323</span></h3><a class="desc-link" href="/zh/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>让纯文本模型更好地做视觉任务：带意图的图片问答、长截图 OCR、UI 还原等。</p></a></li>
-      <li><h3><a href="/zh/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 138</span></h3><a class="desc-link" href="/zh/p/zhaoolee/notes/" tabindex="-1"><p>将 DSH 对话导出为锤子便签风格 PNG，或在配置的账号工作区中新建和更新 Markdown 便签。</p></a></li>
-      <li><h3><a href="/zh/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 89</span></h3><a class="desc-link" href="/zh/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome 侧边栏扩展，让 DSH 直接操控你的浏览器，无需视觉能力。</p></a></li>
-      <li><h3><a href="/zh/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 88</span></h3><a class="desc-link" href="/zh/p/liustack/modsearch/" tabindex="-1"><p>纯文本 agent 的联网搜索桥：搜索网页与 X，返回结构化 JSON 证据（search/fetch/引用）。</p></a></li>
-      <li><h3><a href="/zh/p/taxueseek/argo/" translate="no">taxueseek/argo</a><span class="stars" translate="no">★ 69</span></h3><a class="desc-link" href="/zh/p/taxueseek/argo/" tabindex="-1"><p>专为 agent 打造的搜索工具：多语言，覆盖中文/英文/学术/代码/购物/金融/新闻/百科。</p></a></li>
+      <li><h3><a href="/zh/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1565</span></h3><a class="desc-link" href="/zh/p/liustack/modlens/" tabindex="-1"><p>为纯文本模型架起视觉桥梁：粘贴图片，输出结构化 JSON 证据（OCR、版面、语义）。</p></a></li>
+      <li><h3><a href="/zh/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 390</span></h3><a class="desc-link" href="/zh/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>让纯文本模型更好地做视觉任务：带意图的图片问答、长截图 OCR、UI 还原等。</p></a></li>
+      <li><h3><a href="/zh/p/dsh-market/dsh-market/" translate="no">dsh-market/dsh-market</a><span class="stars" translate="no">★ 170</span></h3><a class="desc-link" href="/zh/p/dsh-market/dsh-market/" tabindex="-1"><p>装在 DSH 里的插件市场：设置页内逛/搜全部社区插件，按分类筛选，确认后一键安装，已装插件一目了然。</p></a></li>
+      <li><h3><a href="/zh/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 141</span></h3><a class="desc-link" href="/zh/p/zhaoolee/notes/" tabindex="-1"><p>将 DSH 对话导出为锤子便签风格 PNG，或在配置的账号工作区中新建和更新 Markdown 便签。</p></a></li>
+      <li><h3><a href="/zh/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 124</span></h3><a class="desc-link" href="/zh/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome 侧边栏扩展，让 DSH 直接操控你的浏览器，无需视觉能力。</p></a></li>
+      <li><h3><a href="/zh/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 101</span></h3><a class="desc-link" href="/zh/p/liustack/modsearch/" tabindex="-1"><p>纯文本 agent 的联网搜索桥：搜索网页与 X，返回结构化 JSON 证据（search/fetch/引用）。</p></a></li>
     </ul>
     <a class="morelink" href="/zh/tools/">查看整个分类 →</a>
   </section>

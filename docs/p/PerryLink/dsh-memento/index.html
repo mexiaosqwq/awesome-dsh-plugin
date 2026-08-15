@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">PerryLink/</span><wbr><span class="name">dsh-memento</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 2</b></span>
+        <span>Stars <b>★ 3</b></span>
         <span>Category <a href="/memory/">Memory</a></span>
         <span>Added <b>2026-08-14</b></span>
       </div>
@@ -194,7 +194,10 @@ footer p+p{margin-top:.5rem}
 <a href="https://www.npmjs.com/package/@deepseek-ai/dsh"><img src="https://img.shields.io/badge/dsh-0.1.0--rc.6-4e51e8" alt="dsh"></a>
 <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933" alt="node"></a>
 <a href=""><img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey" alt="platform"></a>
-<a href=""><img src="https://img.shields.io/badge/build-none%20%28pure%20ESM%29-8a6d3b" alt="no build step"></a></p>
+<a href=""><img src="https://img.shields.io/badge/build-none%20%28pure%20ESM%29-8a6d3b" alt="no build step"></a>
+<a href="https://www.npmjs.com/package/dsh-memento"><img src="https://img.shields.io/npm/v/dsh-memento" alt="npm version"></a>
+<a href="https://www.npmjs.com/package/dsh-memento"><img src="https://img.shields.io/npm/dm/dsh-memento" alt="npm downloads"></a>
+<a href="https://github.com/PerryLink/dsh-memento/actions/workflows/ci.yml"><img src="https://github.com/PerryLink/dsh-memento/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
 <p><a href="https://github.com/PerryLink/dsh-memento/blob/main/README.md">English</a> · <a href="https://github.com/PerryLink/dsh-memento/blob/main/README.zh.md">中文</a> · <a href="https://github.com/PerryLink/dsh-memento/blob/main/README.es.md">Español</a> · <a href="https://github.com/PerryLink/dsh-memento/blob/main/README.pt.md">Português</a> · <a href="https://github.com/PerryLink/dsh-memento/blob/main/README.hi.md">हिन्दी</a></p>
 <blockquote>
 <p>Other memory plugins sell a <strong>warehouse</strong>. dsh-memento sells the <strong>seam</strong>: a typed <code>ctx.memory</code> service, a write approval gate no model path can bypass, and audit trails you can rebuild from the session log. Native-first memory for DeepSeek Harness — protocol + trust gate + audit, with zero network and zero credentials.</p>
@@ -202,7 +205,7 @@ footer p+p{margin-top:.5rem}
 <h3>✨ Why dsh-memento?</h3>
 <ul>
 <li><strong>It&#39;s a capability seam, not another store.</strong> Service Definition (<code>ctx.memory</code>), local SQLite Provider (<code>node:sqlite</code>, WAL, <code>0600</code>), and Consumers (<code>memory</code> tool + frozen snapshot injection). Any future plugin — a <code>dsh-claude-move</code> seed integration, a bridge, a panel — feeds and reads the <strong>same store through the same gate</strong>.</li>
-<li><strong>The gate cannot be bypassed.</strong> Every write path (<code>add</code>/<code>replace</code>/<code>remove</code>/<code>seed</code>) is forced through the approval waterfall <strong>inside the service</strong>, not in the tool layer. <code>writePolicy: ask | auto | off</code> is configuration the model can neither see nor change; a session-level <code>never</code> stance still pre-empts everything.</li>
+<li><strong>The gate cannot be bypassed.</strong> Every write path (<code>add</code>/<code>replace</code>/<code>remove</code>/<code>seed</code>) is forced through the approval waterfall <strong>inside the service</strong>, not in the tool layer. <code>writePolicy: ask | auto | off</code> is configuration the model can neither see nor change; a session-level <code>never</code> stance still pre-empts everything. <code>replace</code>/<code>remove</code>/<code>consolidate</code> carry the full text of the entries they will change in the approval payload — what you approve is what you see, and a denied write still lands a <code>*-denied</code> audit row.</li>
 <li><strong>Model-visible ⟺ logged.</strong> The injected snapshot lands verbatim in <code>request/header.system</code>; every write is reconstructable from <code>approval/asked</code> (full payload) + <code>approval/decided</code> (outcome) + the plugin&#39;s own audit table.</li>
 <li><strong>Bounded and honest.</strong> Hard per-track/per-layer character budgets (default user 2000 / agent 4000). A full store <strong>fails with a structured error</strong> (usage + limit) — the model consolidates and retries. Never truncated, never auto-compacted.</li>
 </ul>
@@ -245,7 +248,7 @@ dsh --profile web --dump-config               # expect a &quot;# == dsh-memento&
 <td>Model-facing writes/reads, budget-headed frozen snapshot, two-part recall, user-side command, browser drawer</td>
 </tr>
 </tbody></table>
-<p><strong>Two tracks × two layers × per-agent key.</strong> <code>user</code> track = facts about the user (preferences, communication style, landmines); <code>agent</code> track = environment facts, project conventions, lessons learned. Each track has <code>user-global</code> (cross-workspace) and <code>workspace</code> (per-session cwd) layers — Codex-style merged layering, not Hermes-style global-only. A third dimension isolates entries by the session&#39;s <code>agentPreset</code> (per-agent scope); entries without a preset stay in the shared layer visible to everyone.</p>
+<p><strong>Two tracks × two layers × per-agent key.</strong> <code>user</code> track = facts about the user (preferences, communication style, landmines); <code>agent</code> track = environment facts, project conventions, lessons learned. Each track has <code>user-global</code> (cross-workspace) and <code>workspace</code> (per-session cwd) layers — Codex-style merged layering, not Hermes-style global-only. A third dimension isolates entries by the session&#39;s <code>agentPreset</code> (per-agent scope); entries without a preset stay in the shared layer visible to everyone. Session-scoped reads and write targeting follow the same visibility: a session sees — and <code>replace</code>/<code>remove</code> can only touch — shared entries plus its own agent&#39;s entries, and <code>workspace</code> entries only for its own cwd. The management surfaces (<code>/memory</code>, the panel) keep the full cross-agent view.</p>
 <p><strong>Frozen snapshots.</strong> The snapshot is rendered once per session at first prompt assembly (synchronous SQLite read + per-session cache) and never changes mid-session — prefix-cache stable by construction. Session-internal changes persist to disk + audit only.</p>
 <pre><code>Consumer: memory tool          Consumer: frozen snapshot (systemPrompt section, order -50)
    add/replace/remove/query       per-session freeze, budget-headed
@@ -259,7 +262,8 @@ Provider: lib/store.mjs — node:sqlite (WAL, 0600), entries + audit tables, uni
 </code></pre>
 <h3>🧰 Install &amp; uninstall</h3>
 <pre><code class="language-sh">dsh plugin --profile &lt;name&gt; add ./dsh-memento        # local checkout (no build step)
-dsh plugin --profile &lt;name&gt; add git+https://github.com/PerryLink/dsh-memento.git   # GitHub install; npm after first release
+dsh plugin --profile &lt;name&gt; add dsh-memento          # npm package (0.2.0+, published)
+dsh plugin --profile &lt;name&gt; add git+https://github.com/PerryLink/dsh-memento.git   # GitHub install
 dsh plugin --profile &lt;name&gt; remove dsh-memento       # uninstall: DB + session logs are kept
 </code></pre>
 <p>After uninstall the memory database and the session logs that recorded memory activity remain; old sessions stay loadable.</p>
@@ -281,7 +285,7 @@ dsh plugin --profile &lt;name&gt; remove dsh-memento       # uninstall: DB + ses
 <tr>
 <td><code>dbPath</code></td>
 <td><code>&#39;&#39;</code> → <code>$DSH_HOME/dsh-memento/memory.db</code></td>
-<td>absolute, or relative to <code>$DSH_HOME</code></td>
+<td>absolute, or relative to <code>$DSH_HOME</code>; when <code>$DSH_HOME</code> is not exported (the Windows default — <code>dsh web</code> does not write the resolved home back to the env), both fall back to <code>~/.dsh</code></td>
 </tr>
 <tr>
 <td><code>budgets.user.userGlobal</code> / <code>budgets.user.workspace</code></td>
@@ -358,7 +362,7 @@ dsh plugin --profile &lt;name&gt; remove dsh-memento       # uninstall: DB + ses
 <ul>
 <li><strong><code>memory</code></strong> — add/replace/remove/consolidate/query with Save/Skip guidance embedded in the description (save user preferences, corrections, environment facts, conventions, lessons; skip trivia, re-derivable facts, dumps, one-off paths). Writes ride the approval gate; reads are free; replace/remove target a <strong>unique substring</strong> (ambiguous matches fail with the candidate list); consolidate merges 1..20 entries into one with a single approval and one atomic write.</li>
 <li><strong><code>memory_recall</code></strong> — two-part recall: bounded memory matches <strong>plus</strong> recent session-history matches via <code>ctx.sessionQuery</code> (degrades gracefully to memory-only where the service is absent).</li>
-<li><strong><code>/memory</code></strong> — user-triggered command (not a model turn): <code>list</code> · <code>query &lt;word&gt;</code> · <code>add [--track=user|agent] [--scope=user-global|workspace] &lt;text&gt;</code> · <code>remove [flags] &lt;substring&gt;</code> · <code>consolidate [flags] &lt;substring...&gt; =&gt; &lt;text&gt;</code> · <code>proposals [approve|dismiss &lt;id&gt;]</code> · <code>budgets</code> · <code>audit</code> · <code>export</code>. Command writes ride the same waterfall + policy; audit lands in the plugin audit table + <code>command/done</code>. <code>export</code> is read-only and dumps all entries + budgets as one JSON document (backup / migration).</li>
+<li><strong><code>/memory</code></strong> — user-triggered command (not a model turn): <code>list</code> · <code>query &lt;word&gt;</code> · <code>add [--track=user|agent] [--scope=user-global|workspace] &lt;text&gt;</code> · <code>remove [flags] &lt;substring&gt;</code> · <code>consolidate [flags] &lt;substring...&gt; =&gt; &lt;text&gt;</code> · <code>proposals [approve|dismiss &lt;id&gt;]</code> · <code>budgets</code> · <code>audit</code> · <code>export</code> · <code>import &lt;path&gt;</code>. Command writes ride the same waterfall + policy; audit lands in the plugin audit table + <code>command/done</code>. <code>export</code> is read-only and dumps all entries + budgets as one JSON document; <code>import</code> restores it (file path or inline JSON, single approval, budget pre-checked) — a complete backup/migration round-trip. Imported entries get fresh ids and timestamps; proposals, audit rows and recall counts are not migrated.</li>
 <li><strong>Auto-capture proposals</strong> — after a successful session compaction, the summary lands as a pending memory proposal (<code>agent/workspace</code>); approving writes it through the approval gate, dismissing drops it. Pending proposals appear in the frozen snapshot and the panel.</li>
 <li><strong>Web panel</strong> — zero-build <code>dsh.client</code> drawer: browse entries by track/layer, search, budget bars, audit tail. Read-only by design: writes and approval happen through the <code>memory</code> tool and the built-in approval UI.</li>
 </ul>
@@ -435,7 +439,7 @@ dsh plugin --profile &lt;name&gt; remove dsh-memento       # uninstall: DB + ses
 <td>the <strong>native first-party</strong> complement: same goal, no external server; both coexist</td>
 </tr>
 </tbody></table>
-<p>The name is <strong><code>dsh-memento</code></strong> (free on npm and GitHub). Not <code>dsh-recall</code> (confusable with dsh-external/Recall), not the deleted legacy name <code>dsh-memory</code>.</p>
+<p>The name is <strong><code>dsh-memento</code></strong> (published on npm and GitHub). Not <code>dsh-recall</code> (confusable with dsh-external/Recall), not the deleted legacy name <code>dsh-memory</code>.</p>
 <h3>🔒 Security boundaries</h3>
 <ul>
 <li><strong>Public services only</strong> (<code>tools</code>, <code>systemPrompt</code>, the approval seam). No engine / agent-loop / apiproxy / official-UI changes.</li>
@@ -451,7 +455,7 @@ dsh plugin --profile &lt;name&gt; remove dsh-memento       # uninstall: DB + ses
 </ul>
 <h3>🧪 Development</h3>
 <pre><code class="language-sh">npm install
-npm test                # node --test: 103 tests — budget, unique-substring, gate policy, store, snapshot, mock-ctx integration (S2/S3 invariants), V2 command/recall/panel
+npm test                # node --test: 115 tests — budget, unique-substring, gate policy, store, snapshot, mock-ctx integration (S2/S3 invariants), V2 command/recall/panel/import
 npm run typecheck       # tsc --checkJs gate over index.mjs / lib / scripts
 npm run check:coverage  # line-coverage gate: lib ≥90%, index.mjs ≥85%, all files ≥90%
 npm run check:readmes   # five-language README consistency gate
@@ -459,6 +463,8 @@ npm run check:readmes   # five-language README consistency gate
 <p><code>lib/</code> is zero-DSH-dependency (node: builtins only); DSH imports exist only in <code>index.mjs</code>. Full discipline in <a href="https://github.com/PerryLink/dsh-memento/blob/main/AGENTS.md">AGENTS.md</a>; design decisions in <a href="https://github.com/PerryLink/dsh-memento/blob/main/ARCHITECTURE.md">ARCHITECTURE.md</a>.</p>
 <h3>🏷 Topics</h3>
 <p>Suggested GitHub topics: <code>dsh</code> · <code>dsh-plugin</code> · <code>deepseek-harness</code> · <code>memory</code> · <code>agent-memory</code> · <code>approval</code> · <code>audit</code> · <code>sqlite</code> · <code>cordis</code> · <code>llm</code></p>
+<h3>👥 Contributors</h3>
+<p>Special thanks to <a href="https://github.com/Niuniu-Sir">@Niuniu-Sir</a> for issue <a href="https://github.com/PerryLink/dsh-memento/issues/1">#1</a> — the thorough boot-crash report that led to the <code>~/.dsh</code> fallback shipped in 0.3.1.</p>
 <h3>📄 License</h3>
 <p>Apache License 2.0 — see <a href="https://github.com/PerryLink/dsh-memento/blob/main/LICENSE">LICENSE</a>. No third-party code is redistributed; see <a href="https://github.com/PerryLink/dsh-memento/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>.</p>
 
@@ -477,12 +483,12 @@ npm run check:readmes   # five-language README consistency gate
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/LoserFox/distill/" translate="no">LoserFox/distill</a><span class="stars" translate="no">★ 15</span></h3><a class="desc-link" href="/p/LoserFox/distill/" tabindex="-1"><p>Automatic conversation distillation: background subagent reflection + skill create/update.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/dsh-mnemon/" translate="no">omdsh-dev/dsh-mnemon</a><span class="stars" translate="no">★ 14</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-mnemon/" tabindex="-1"><p>Deep Mnemon integration: local three-tier memory (Runtime Memory, retrievable Documents, supervised Memory Spaces).</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/dsh-mnemon/" translate="no">omdsh-dev/dsh-mnemon</a><span class="stars" translate="no">★ 23</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-mnemon/" tabindex="-1"><p>Deep Mnemon integration: local three-tier memory (Runtime Memory, retrievable Documents, supervised Memory Spaces).</p></a></li>
+      <li><h3><a href="/p/LoserFox/distill/" translate="no">LoserFox/distill</a><span class="stars" translate="no">★ 16</span></h3><a class="desc-link" href="/p/LoserFox/distill/" tabindex="-1"><p>Automatic conversation distillation: background subagent reflection + skill create/update.</p></a></li>
       <li><h3><a href="/p/modusensus/dsh-mneme/" translate="no">modusensus/dsh-mneme</a><span class="stars" translate="no">★ 8</span></h3><a class="desc-link" href="/p/modusensus/dsh-mneme/" tabindex="-1"><p>Cross-session memory: SQLite with a human-editable Markdown mirror, background consolidation (dedup, merge, conflict resolution), and six memory tools.</p></a></li>
       <li><h3><a href="/p/nowledge-co/nowledge-mem-deepseek-harness/" translate="no">nowledge-co/nowledge-mem-deepseek-harness</a><span class="stars" translate="no">★ 5</span></h3><a class="desc-link" href="/p/nowledge-co/nowledge-mem-deepseek-harness/" tabindex="-1"><p>One memory layer for every AI tool and agent: Context Bundle injection, prompt-time recall, MCP tools, and turn-end DSH thread capture.</p></a></li>
       <li><h3><a href="/p/Jesse-njx/dsh-memory/" translate="no">Jesse-njx/dsh-memory</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/p/Jesse-njx/dsh-memory/" tabindex="-1"><p>Cited memory over DSH's lossless session log: distilled facts carry `(sessionId, eventRange)` citations that expand back to the exact original log excerpt.</p></a></li>
-      <li><h3><a href="/p/Noelune/unified-agent-memory/" translate="no">Noelune/unified-agent-memory</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/p/Noelune/unified-agent-memory/" tabindex="-1"><p>One shared Obsidian vault for every agent: dependency-free Python core (search/promote/adjudicate/forget), vault template, dsh plugin (memory_search/show/submit/status).</p></a></li>
+      <li><h3><a href="/p/GIT121995/dsh-memory-gate/" translate="no">GIT121995/dsh-memory-gate</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/p/GIT121995/dsh-memory-gate/" tabindex="-1"><p>Bounded local memory with CBDC authority gating: SQLite + FTS5 claims, scoped recall with explainable use/verify/ignore decisions and a full audit trail, /memory commands, ≤3-claim/1200-char injection per call, no extra model call.</p></a></li>
     </ul>
     <a class="morelink" href="/memory/">View the whole category →</a>
   </section>

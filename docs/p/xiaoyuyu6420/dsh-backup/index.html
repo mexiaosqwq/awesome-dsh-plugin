@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">xiaoyuyu6420/</span><wbr><span class="name">dsh-backup</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 0</b></span>
+        <span>Stars <b>★ 1</b></span>
         <span>Category <a href="/tools/">Tools & Capabilities</a></span>
         <span>Added <b>2026-08-14</b></span>
       </div>
@@ -190,34 +190,62 @@ footer p+p{margin-top:.5rem}
     <h2>README</h2>
     <div class="md" translate="no">
 <p><a href="https://github.com/topics/dsh-plugin"><img src="https://img.shields.io/badge/ecosystem-dsh--plugin-8b5cf6" alt="dsh-plugin"></a></p>
-<p>One-command backup for DeepSeek Harness user data — sessions, settings,
-credentials, skills, and plugin config under <code>~/.dsh</code>, excluding reinstallable
-<code>node_modules</code> — with sha256 checksums, automatic rotation, and scheduled
-auto-backup.</p>
-<h3>Features</h3>
+<p>One-command backup <strong>and restore</strong> for DeepSeek Harness user data — sessions,
+settings, credentials, skills, and plugin config under <code>~/.dsh</code>, excluding
+reinstallable <code>node_modules</code> — with sha256 checksums, integrity verification,
+automatic rotation, and scheduled auto-backup that survives restarts. Works on
+macOS, Linux, and Windows.</p>
+<h3>Commands</h3>
 <ul>
 <li><strong><code>/backup</code></strong> — immediately back up <code>~/.dsh</code> to <code>~/Desktop/dsh-backups/dsh-&lt;timestamp&gt;.tar.gz</code></li>
-<li><strong><code>/backup list</code></strong> — list existing backups and auto-backup status</li>
-<li><strong><code>/backup auto &lt;N&gt;</code></strong> — auto-backup every N hours (1–720; keeps 3 copies below 24h, 7 otherwise)</li>
-<li><strong><code>/backup auto</code> / <code>/backup auto off</code></strong> — query status / disable</li>
+<li><strong><code>/backup list</code></strong> — list existing backups (name + size) and auto-backup status</li>
+<li><strong><code>/backup verify [prefix|all]</code></strong> — validate archive checksums (default: the newest)</li>
+<li><strong><code>/backup restore &lt;prefix|latest&gt; [--dry-run]</code></strong> — restore <code>~/.dsh</code> from an archive</li>
+<li><strong><code>/backup auto &lt;N&gt;|off|status</code></strong> — auto-backup every N hours (1–720; keeps 3 copies below 24h, 7 otherwise; persisted across restarts)</li>
 <li><strong><code>/backup --keep N</code></strong> — override the rotation count (default 7)</li>
-<li><strong><code>backup_dsh</code> tool</strong> — same capability for the model (<code>mode=backup|list|auto</code>)</li>
+<li><strong><code>backup_dsh</code> tool</strong> — same capability for the model (<code>mode=backup|list|verify|restore|auto</code>)</li>
 </ul>
-<p>Every backup writes a sidecar <code>*.sha256</code> checksum file. Rotation deletes the
-oldest archives beyond the keep count.</p>
+<h3>How restore works</h3>
+<p>Restore is safe by construction:</p>
+<ol>
+<li>The archive&#39;s sha256 is verified first — a corrupt archive never touches existing data.</li>
+<li>Entries are listed and any path outside the backup root rejects the restore (tar path-traversal guard).</li>
+<li>The current <code>~/.dsh</code> is snapshotted, then moved aside to <code>~/.dsh.pre-restore-&lt;timestamp&gt;</code> — restore replaces rather than merges.</li>
+<li>The archive is extracted; restart <code>dsh</code> afterwards so restored sessions and settings take effect.</li>
+</ol>
+<p><code>--dry-run</code> shows the archive summary without writing anything.</p>
+<h3>Configuration (optional)</h3>
+<p>Plugin <code>config</code> in the active cordis profile:</p>
+<pre><code class="language-yaml">- id: dsh-backup
+  name: &#39;dsh-backup&#39;
+  config:
+    destination: &#39;~/Backups/dsh&#39;   # default ~/Desktop/dsh-backups
+    keep: 10                       # default rotation count
+    exclude:                       # extra tar --exclude patterns
+      - &#39;*cache*&#39;
+</code></pre>
+<p>Auto-backup state lives in <code>&lt;destination&gt;/auto.json</code> and resumes after restart.</p>
 <h3>Security note</h3>
 <p>Backups contain plaintext credentials (<code>.credentials.yaml</code>, <code>qq-bridge/config.json</code>).
-Archives are chmod 600 (owner read/write only), but do <strong>not</strong> sync the backup
-directory to untrusted locations, and treat archives as sensitive as your API keys.</p>
+Archives and checksum sidecars are chmod 600 on POSIX (Windows relies on
+per-user profile ACLs), but do <strong>not</strong> sync the backup directory to untrusted
+locations, and treat archives as sensitive as your API keys.</p>
 <h3>Install</h3>
 <pre><code class="language-sh">dsh plugin --profile web add dsh-backup
 </code></pre>
 <p>Then restart <code>dsh web</code> and run <code>/backup</code>.</p>
 <h3>Requirements</h3>
 <ul>
-<li>macOS or Linux with <code>tar</code> in PATH (checksum prefers <code>sha256sum</code>, falls back to <code>shasum</code> on macOS)</li>
+<li>macOS, Linux, or Windows 10+ with <code>tar</code> in PATH (Windows ships bsdtar in
+System32; Git Bash&#39;s GNU tar also works — checksums prefer <code>sha256sum</code>/<code>shasum</code>
+and fall back to an in-process hash on Windows)</li>
 <li>DSH <code>0.1.0-rc.6</code> or compatible</li>
 </ul>
+<h3>Development</h3>
+<p>Zero dependencies, no build step — the plugin is <code>lib/index.js</code>. Run the
+cross-platform smoke suite (real temp dir, mocked DSH services):</p>
+<pre><code class="language-sh">node scripts/smoke.mjs
+</code></pre>
 <h3>License</h3>
 <p>MIT</p>
 
@@ -236,12 +264,12 @@ directory to untrusted locations, and treat archives as sensitive as your API ke
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1261</span></h3><a class="desc-link" href="/p/liustack/modlens/" tabindex="-1"><p>Vision bridge for text-only models: paste an image, get structured JSON evidence (OCR, layout, semantics).</p></a></li>
-      <li><h3><a href="/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 323</span></h3><a class="desc-link" href="/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>Vision tasks for text-only models: intent-aware image Q&amp;A, long-screenshot OCR, UI reproduction, grounding, and pixel diff.</p></a></li>
-      <li><h3><a href="/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 138</span></h3><a class="desc-link" href="/p/zhaoolee/notes/" tabindex="-1"><p>Export DSH conversations as Smartisan Notes-style PNGs, or create and update Markdown notes in a configured account-scoped workspace.</p></a></li>
-      <li><h3><a href="/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 89</span></h3><a class="desc-link" href="/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome sidebar extension that lets DSH operate your browser directly, no vision capabilities required.</p></a></li>
-      <li><h3><a href="/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 88</span></h3><a class="desc-link" href="/p/liustack/modsearch/" tabindex="-1"><p>Web search bridge for text-only agents: ask the web or X, get structured JSON evidence (search, fetch, citations).</p></a></li>
-      <li><h3><a href="/p/taxueseek/argo/" translate="no">taxueseek/argo</a><span class="stars" translate="no">★ 69</span></h3><a class="desc-link" href="/p/taxueseek/argo/" tabindex="-1"><p>Search built for agents: multilingual coverage across web, academic, code, shopping, finance, news, and encyclopedias.</p></a></li>
+      <li><h3><a href="/p/liustack/modlens/" translate="no">liustack/modlens</a><span class="stars" translate="no">★ 1565</span></h3><a class="desc-link" href="/p/liustack/modlens/" tabindex="-1"><p>Vision bridge for text-only models: paste an image, get structured JSON evidence (OCR, layout, semantics).</p></a></li>
+      <li><h3><a href="/p/Anionex/dsh-vision-toolkit/" translate="no">Anionex/dsh-vision-toolkit</a><span class="stars" translate="no">★ 390</span></h3><a class="desc-link" href="/p/Anionex/dsh-vision-toolkit/" tabindex="-1"><p>Vision tasks for text-only models: intent-aware image Q&amp;A, long-screenshot OCR, UI reproduction, grounding, and pixel diff.</p></a></li>
+      <li><h3><a href="/p/dsh-market/dsh-market/" translate="no">dsh-market/dsh-market</a><span class="stars" translate="no">★ 170</span></h3><a class="desc-link" href="/p/dsh-market/dsh-market/" tabindex="-1"><p>The plugin market inside DSH: a Settings page to browse and search the full community catalog by category, with confirmed one-click installs and an installed-plugins view.</p></a></li>
+      <li><h3><a href="/p/zhaoolee/notes/" translate="no">zhaoolee/notes</a><span class="stars" translate="no">★ 141</span></h3><a class="desc-link" href="/p/zhaoolee/notes/" tabindex="-1"><p>Export DSH conversations as Smartisan Notes-style PNGs, or create and update Markdown notes in a configured account-scoped workspace.</p></a></li>
+      <li><h3><a href="/p/Lum1104/dsh-browser/" translate="no">Lum1104/dsh-browser</a><span class="stars" translate="no">★ 124</span></h3><a class="desc-link" href="/p/Lum1104/dsh-browser/" tabindex="-1"><p>Chrome sidebar extension that lets DSH operate your browser directly, no vision capabilities required.</p></a></li>
+      <li><h3><a href="/p/liustack/modsearch/" translate="no">liustack/modsearch</a><span class="stars" translate="no">★ 101</span></h3><a class="desc-link" href="/p/liustack/modsearch/" tabindex="-1"><p>Web search bridge for text-only agents: ask the web or X, get structured JSON evidence (search, fetch, citations).</p></a></li>
     </ul>
     <a class="morelink" href="/tools/">View the whole category →</a>
   </section>

@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">Han-1413141/</span><wbr><span class="name">dsh-cost-meter</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 11</b></span>
+        <span>Stars <b>★ 23</b></span>
         <span>Category <a href="/ui/">UI Enhancements</a></span>
         <span>Added <b>2026-08-14</b></span>
       </div>
@@ -216,6 +216,11 @@ footer p+p{margin-top:.5rem}
 <td>Official balance</td>
 <td>Sidebar top / Settings page (configurable)</td>
 <td>Total / granted / topped-up balance, auto-refresh + manual refresh</td>
+</tr>
+<tr>
+<td>OpenCode Go quota</td>
+<td>Sidebar / Settings page (configurable)</td>
+<td>Rolling-5h / weekly / monthly usage percent and reset times; key auto-discovered (opencode login / OPENCODE_API_KEY) or entered manually</td>
 </tr>
 <tr>
 <td>Today&#39;s cost</td>
@@ -333,20 +338,20 @@ footer p+p{margin-top:.5rem}
 <p>Requirements: Node.js ≥ 20 + DeepSeek Harness (a version with the <code>dsh plugin</code> command; <code>npm install -g @deepseek-ai/dsh</code>).</p>
 </blockquote>
 <h4>One-click install (recommended)</h4>
-<p><strong>PowerShell one-click script</strong> (copy the whole line, paste, press Enter; pnpm is provisioned automatically, git is auto-detected — no clone needed):</p>
-<pre><code class="language-powershell">irm https://raw.githubusercontent.com/Han-1413141/dsh-cost-meter/master/install.ps1 | iex
+<p><strong>PowerShell one-click script</strong> (copy the whole line, paste, press Enter; pnpm is provisioned automatically, git is auto-detected — no clone needed; the install chain is <strong>pinned to the release tag <code>v1.2.0</code></strong> — review the script before running):</p>
+<pre><code class="language-powershell">irm https://raw.githubusercontent.com/Han-1413141/dsh-cost-meter/v1.2.0/install.ps1 | iex
 </code></pre>
-<p><strong>Or a plain command line</strong> (the machine must already have pnpm and git):</p>
-<pre><code class="language-sh">dsh plugin --profile web add github:Han-1413141/dsh-cost-meter
+<p><strong>Or a plain command line</strong> (the machine must already have pnpm and git; also pinned to the tag):</p>
+<pre><code class="language-sh">dsh plugin --profile web add github:Han-1413141/dsh-cost-meter#v1.2.0
 </code></pre>
-<p>Without git, use the GitHub archive tarball (update by remove-then-add):</p>
-<pre><code class="language-sh">dsh plugin --profile web add https://github.com/Han-1413141/dsh-cost-meter/archive/refs/heads/master.tar.gz
+<p>Without git, use the GitHub tag archive:</p>
+<pre><code class="language-sh">dsh plugin --profile web add https://github.com/Han-1413141/dsh-cost-meter/archive/refs/tags/v1.2.0.tar.gz
 </code></pre>
 <p>After installing, <strong>restart</strong> <code>dsh web</code> (plugin rows, the Typert manifest and the client bundle are all scanned at startup):</p>
 <pre><code class="language-sh">dsh web
 </code></pre>
 <h4>Update / Uninstall</h4>
-<pre><code class="language-sh">dsh plugin --profile web update dsh-cost-meter  # update to the latest commit (git form; or re-run the one-click script)
+<pre><code class="language-sh"># update: re-run the new release&#39;s install.ps1 (the pinned tag inside it moves with the release)
 dsh plugin --profile web remove dsh-cost-meter  # uninstall
 </code></pre>
 <h4>Local development</h4>
@@ -420,7 +425,8 @@ dsh --profile web --port 3099                           # real startup (watch lo
 <li>Official-page parsing depends on the current page structure; after a redesign, “Sync prices from official docs” fails — edit the price table manually as a fallback;</li>
 <li>The session badge is estimated at the current price tier; exact figures come from the ledger;</li>
 <li>Price sync overwrites the same-named models listed on the official page; custom model entries are unaffected;</li>
-<li>Balance lookup needs network access to api.deepseek.com and a valid API key;</li>
+<li>Balance lookup needs network access to api.deepseek.com and a valid API key; <strong>the API key is only ever sent to the official domain</strong> (if baseURL points at a non-official host, balance queries refuse to run — model requests are unaffected);</li>
+<li>The OpenCode Go quota endpoint is the official opencode.ai endpoint (community-documented); if its response shape changes, the Settings page shows an error and the display can be turned off in Display settings;</li>
 <li>A restart of <code>dsh web</code> is required after installing/updating the plugin.</li>
 </ul>
 <h3>License</h3>
@@ -441,12 +447,12 @@ dsh --profile web --port 3099                           # real startup (watch lo
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 1880</span></h3><a class="desc-link" href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>Plugin and skin collection for the DSH Web UI: task board, Git graph, right-side panel, remote mobile UI, pet, live token stats, and a skin center.</p></a></li>
-      <li><h3><a href="/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 876</span></h3><a class="desc-link" href="/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code-style full-screen terminal UI: pixel-whale header, live status line, and streaming thought expansion.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 740</span></h3><a class="desc-link" href="/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>Full sidebar workbench with file rendering and editing, terminal, Git, and subagents; third-party plugins can register new tabs.</p></a></li>
-      <li><h3><a href="/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 132</span></h3><a class="desc-link" href="/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>A terminal UI (TUI) for DeepSeek Harness.</p></a></li>
-      <li><h3><a href="/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 126</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex-style `@file` mentions: search workspace files in the composer and attach their contents to prompts.</p></a></li>
-      <li><h3><a href="/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 82</span></h3><a class="desc-link" href="/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>In-conversation generative UI: the model renders interactive HTML cards into the chat stream, with streaming preview and sandboxed rendering.</p></a></li>
+      <li><h3><a href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" translate="no">zhu1090093659/dsh-web-ui#packages/dsh-web-ui-all</a><span class="stars" translate="no">★ 2290</span></h3><a class="desc-link" href="/p/zhu1090093659/dsh-web-ui--packages-dsh-web-ui-all/" tabindex="-1"><p>Plugin and skin collection for the DSH Web UI: task board, Git graph, right-side panel, remote mobile UI, pet, live token stats, and a skin center.</p></a></li>
+      <li><h3><a href="/p/ccch1mneyyy/dsh-TUI/" translate="no">ccch1mneyyy/dsh-TUI</a><span class="stars" translate="no">★ 1065</span></h3><a class="desc-link" href="/p/ccch1mneyyy/dsh-TUI/" tabindex="-1"><p>Claude Code-style full-screen terminal UI: pixel-whale header, live status line, and streaming thought expansion.</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/DSH-better-sidebar/" translate="no">omdsh-dev/DSH-better-sidebar</a><span class="stars" translate="no">★ 935</span></h3><a class="desc-link" href="/p/omdsh-dev/DSH-better-sidebar/" tabindex="-1"><p>Full sidebar workbench with file rendering and editing, terminal, Git, and subagents; third-party plugins can register new tabs.</p></a></li>
+      <li><h3><a href="/p/omdsh-dev/dsh-at-file/" translate="no">omdsh-dev/dsh-at-file</a><span class="stars" translate="no">★ 173</span></h3><a class="desc-link" href="/p/omdsh-dev/dsh-at-file/" tabindex="-1"><p>Codex-style `@file` mentions: search workspace files in the composer and attach their contents to prompts.</p></a></li>
+      <li><h3><a href="/p/huiliyi37/dsh-tianshu-tui/" translate="no">huiliyi37/dsh-tianshu-tui</a><span class="stars" translate="no">★ 143</span></h3><a class="desc-link" href="/p/huiliyi37/dsh-tianshu-tui/" tabindex="-1"><p>A terminal UI (TUI) for DeepSeek Harness.</p></a></li>
+      <li><h3><a href="/p/Nagi-ovo/dsh-visualize/" translate="no">Nagi-ovo/dsh-visualize</a><span class="stars" translate="no">★ 92</span></h3><a class="desc-link" href="/p/Nagi-ovo/dsh-visualize/" tabindex="-1"><p>In-conversation generative UI: the model renders interactive HTML cards into the chat stream, with streaming preview and sandboxed rendering.</p></a></li>
     </ul>
     <a class="morelink" href="/ui/">View the whole category →</a>
   </section>

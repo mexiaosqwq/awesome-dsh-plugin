@@ -168,7 +168,7 @@ footer p+p{margin-top:.5rem}
       <p class="kicker">DeepSeek Harness Plugin</p>
       <h1 translate="no"><span class="owner">PAKIKNOWLEDGE/</span><wbr><span class="name">dsh-client-ui-skin-claude</span></h1>
       <div class="specrow">
-        <span>Stars <b>★ 1</b></span>
+        <span>Stars <b>★ 3</b></span>
         <span>Category <a href="/theme/">Themes & Appearance</a></span>
         <span>Added <b>2026-08-14</b></span>
       </div>
@@ -200,6 +200,10 @@ footer p+p{margin-top:.5rem}
 <li>Light and dark variants that follow the system theme</li>
 </ul>
 <h3>Install</h3>
+<p>From npm (recommended, prebuilt, no build permission needed):</p>
+<pre><code class="language-sh">dsh plugin --profile web add @pakiknowledge/dsh-client-ui-skin-claude
+</code></pre>
+<p>Or from GitHub:</p>
 <pre><code class="language-sh">dsh plugin --profile web add github:PAKIKNOWLEDGE/dsh-client-ui-skin-claude
 </code></pre>
 <p>Restart <code>dsh web</code>, then refresh the page.</p>
@@ -208,13 +212,13 @@ footer p+p{margin-top:.5rem}
 <pre><code class="language-yaml"># outside the dsh-skin managed section
 - insert:
     - id: ui-skin-claude
-      name: &#39;@dsh-external/dsh-client-ui-skin-claude&#39;
+      name: &#39;@pakiknowledge/dsh-client-ui-skin-claude&#39;
 </code></pre>
 <p>(and add <code>disabled: true</code> to the currently active skin&#39;s row). The config watcher hot-reloads within seconds; refresh the page.</p>
 <h3>Uninstall</h3>
 <ol>
 <li>Remove the <code>ui-skin-claude</code> insert row from <code>~/.dsh/cordis.patch.yml</code>.</li>
-<li><code>dsh plugin --profile web remove @dsh-external/dsh-client-ui-skin-claude</code></li>
+<li><code>dsh plugin --profile web remove @pakiknowledge/dsh-client-ui-skin-claude</code></li>
 <li>Restart <code>dsh web</code>.</li>
 </ol>
 <h3>License</h3>
@@ -235,11 +239,11 @@ footer p+p{margin-top:.5rem}
   <section class="panel">
     <h2>More in this category</h2>
     <ul class="rel">
-      <li><h3><a href="/p/Small-tailqwq/dsh-deep-whale/" translate="no">Small-tailqwq/dsh-deep-whale</a><span class="stars" translate="no">★ 574</span></h3><a class="desc-link" href="/p/Small-tailqwq/dsh-deep-whale/" tabindex="-1"><p>Whale-girl skin series for the DSH Web UI (maid-atelier).</p></a></li>
-      <li><h3><a href="/p/KinGao294/dsh-skin/" translate="no">KinGao294/dsh-skin</a><span class="stars" translate="no">★ 9</span></h3><a class="desc-link" href="/p/KinGao294/dsh-skin/" tabindex="-1"><p>Codex-style skin switcher plus a custom wallpaper layer with opacity and blur controls.</p></a></li>
-      <li><h3><a href="/p/starslittle/dsh-blue-whale/" translate="no">starslittle/dsh-blue-whale</a><span class="stars" translate="no">★ 2</span></h3><a class="desc-link" href="/p/starslittle/dsh-blue-whale/" tabindex="-1"><p>DeepSeek-Chat-style blue-whale skin: brand #4D6BFE on light and dark, following the built-in appearance.</p></a></li>
+      <li><h3><a href="/p/Small-tailqwq/dsh-deep-whale/" translate="no">Small-tailqwq/dsh-deep-whale</a><span class="stars" translate="no">★ 762</span></h3><a class="desc-link" href="/p/Small-tailqwq/dsh-deep-whale/" tabindex="-1"><p>Whale-girl skin series for the DSH Web UI (maid-atelier).</p></a></li>
+      <li><h3><a href="/p/KinGao294/dsh-skin/" translate="no">KinGao294/dsh-skin</a><span class="stars" translate="no">★ 11</span></h3><a class="desc-link" href="/p/KinGao294/dsh-skin/" tabindex="-1"><p>Codex-style skin switcher plus a custom wallpaper layer with opacity and blur controls.</p></a></li>
+      <li><h3><a href="/p/tianyhjg-lab/dsh-font/" translate="no">tianyhjg-lab/dsh-font</a><span class="stars" translate="no">★ 5</span></h3><a class="desc-link" href="/p/tianyhjg-lab/dsh-font/" tabindex="-1"><p>Font switcher for the DSH Web GUI: 99 UI fonts and 31 code fonts with CJK-Latin pairing stacks, instant apply and localStorage persistence.</p></a></li>
+      <li><h3><a href="/p/starslittle/dsh-blue-whale/" translate="no">starslittle/dsh-blue-whale</a><span class="stars" translate="no">★ 4</span></h3><a class="desc-link" href="/p/starslittle/dsh-blue-whale/" tabindex="-1"><p>DeepSeek-Chat-style blue-whale skin: brand #4D6BFE on light and dark, following the built-in appearance.</p></a></li>
       <li><h3><a href="/p/wsxwj123/dsh-plugins--packages-theme-gallery/" translate="no">wsxwj123/dsh-plugins#theme-gallery</a><span class="stars" translate="no">★ 1</span></h3><a class="desc-link" href="/p/wsxwj123/dsh-plugins--packages-theme-gallery/" tabindex="-1"><p>Fifteen curated theme families with complete light and dark palettes that follow the native Light, Dark, and Follow system modes.</p></a></li>
-      <li><h3><a href="/p/tianyhjg-lab/dsh-font/" translate="no">tianyhjg-lab/dsh-font</a><span class="stars" translate="no">★ 1</span></h3><a class="desc-link" href="/p/tianyhjg-lab/dsh-font/" tabindex="-1"><p>Font switcher for the DSH Web GUI: 99 UI fonts and 31 code fonts with CJK-Latin pairing stacks, instant apply and localStorage persistence.</p></a></li>
     </ul>
     <a class="morelink" href="/theme/">View the whole category →</a>
   </section>
